@@ -1734,8 +1734,10 @@ async function finish() {
       return;
     }
     const cf = Math.min(1, (nkn + 3) / 13);
+    // olmazsa olmaz kontrolü için "biliniyor": yazısız modda yalnız öğrencinin doğrudan cevapladığı boyutlar
+    const kc = S.t ? kn : kn.map((k, i) => k && !!(S.ve && S.ve[i] != null));
     const all = P.map((p) => {
-      const cs = coreState(p, v, kn),
+      const cs = coreState(p, v, kc),
         s = Math.round(score(p, v, av, kn) * cf + 50 * (1 - cf));
       return { p, cs, s: Math.max(1, s - corePen(cs)) };
     });
@@ -1778,7 +1780,7 @@ async function finish() {
     dv.sort((a, b) => b.s - a.s);
     const show = [...wxs, ...dv],
       oth = lf.slice(0, 20);
-    if (coreGate(show, v, kn)) {
+    if (coreGate(show, v, kc)) {
       setMsg("Birkaç şeyi netleştirelim. Aşağıdaki soruları cevapla ve Devam'a bas.");
       return;
     }

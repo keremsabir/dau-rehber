@@ -216,7 +216,7 @@ test("çekirdek yetenek kapısı: İç Mimarlık için yaratıcılık çekirdekt
   const { T } = appYukle();
   const p = T.P.find((q) => q.n.startsWith("İç Mimarlık"));
   assert.ok(T.coreDims(p).includes(1), "yaratıcılık çekirdek olmalı");
-  const v = Array(14).fill(5), kn = Array(14).fill(true);
+  const v = Array(14).fill(7), kn = Array(14).fill(true);
   v[1] = 2;
   let cs = T.coreState(p, v, kn);
   assert.equal(JSON.stringify(cs.low), "[1]");
@@ -226,7 +226,7 @@ test("çekirdek yetenek kapısı: İç Mimarlık için yaratıcılık çekirdekt
   assert.equal(JSON.stringify(cs.low), "[]");
   assert.equal(JSON.stringify(cs.unk), "[1]");
   assert.equal(T.corePen(cs), T.CORE_PEN_UNK);
-  v[1] = 9; kn[1] = true;
+  v.fill(7); v[1] = 9; kn.fill(true);
   assert.equal(T.corePen(T.coreState(p, v, kn)), 0);
 });
 
@@ -235,4 +235,26 @@ test("çekirdek kapısı: çalışma koşulu (T) boyutları çekirdek sayılmaz;
   T.P.forEach((p) => T.coreDims(p).forEach((i) => assert.notEqual(T.GR[i], "T", p.n)));
   const v = Array(14).fill(1), kn = Array(14).fill(true);
   T.P.forEach((p) => assert.ok(T.corePen(T.coreState(p, v, kn)) <= 45, p.n));
+});
+
+test("olmazsa olmaz listesi: 92 bölümün hepsi tanımlı, boyutlar geçerli ve sorulabilir", () => {
+  const { T } = appYukle();
+  T.P.forEach((p) => {
+    const r = T.REQ[p.n];
+    assert.ok(r && r.length >= 1 && r.length <= 4, "eksik: " + p.n);
+    r.forEach((i) => { assert.ok(i >= 0 && i < 14 && T.GR[i] !== "T", p.n); assert.ok(T.CORE_SORU[i], p.n + " soru yok"); });
+  });
+  assert.equal(Object.keys(T.REQ).length, T.P.length);
+});
+
+test("sadece tek yönü güçlü öğrenci o mesleğe önerilmez: sayısalı 10 ama bilimi/detayı düşük → Fizik elenir; yaratıcı 9 ama sayısal/detay düşük → Mimarlık elenir", () => {
+  const { T } = appYukle();
+  const kn = Array(14).fill(true);
+  const fizik = T.P.find((q) => q.n === "Fizik"), mim = T.P.find((q) => q.n === "Mimarlık");
+  let v = Array(14).fill(5); v[0] = 10; v[7] = 2;
+  assert.ok(T.coreState(fizik, v, kn).low.length > 0);
+  v = Array(14).fill(5); v[1] = 9; v[0] = 2;
+  assert.ok(T.coreState(mim, v, kn).low.length > 0);
+  v = Array(14).fill(5); v[1] = 9;
+  assert.equal(T.coreState(mim, v, kn).low.length, 0);
 });

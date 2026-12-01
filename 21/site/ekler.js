@@ -686,12 +686,46 @@ function dreamCard(x) {
 const CORE_ESIK = 8,
   CORE_LOW = 3,
   CORE_PEN_UNK = 8;
-const coreDims = (p) => p.v.map((x, i) => [x, i]).filter(([x, i]) => x >= CORE_ESIK && GR[i] != "T").map(([, i]) => i);
+// Bölüme özel "olmazsa olmaz" yetenekler (boyut no: 0 Sayısal,1 Yaratıcılık,2 İnsanlarla,3 Uygulama,4 Okuma-yazma,5 Teknoloji,6 Girişimcilik,7 Bilim,12 Detaycılık).
+// Öğrenci bunların HEPSİNDE yeterli olmalı; biri güçlü diye öbürü eksikliği kapatmaz.
+const REQ = {
+  "Bilgisayar Mühendisliği": [0, 5, 12], "Yazılım Mühendisliği": [0, 5, 12], "Yapay Zeka Mühendisliği": [0, 5, 7, 12],
+  "Bilişim Sistemleri Mühendisliği": [0, 5], "Bilişim Sistemleri ve Teknolojileri": [0, 5], "Bilgi Güvenliği Teknolojisi": [0, 5, 12],
+  "Elektrik ve Elektronik Mühendisliği": [0, 12, 7], "Elektronik ve Haberleşme Mühendisliği": [0, 12, 7],
+  "Elektrik ve Yenilenebilir Enerji Mühendisliği": [0, 12, 7], "Enerji Sistemleri Mühendisliği": [0, 12, 7],
+  "Makine Mühendisliği": [0, 3, 12], "Mekatronik Mühendisliği": [0, 3, 5], "İnşaat Mühendisliği": [0, 3, 12],
+  "Endüstri Mühendisliği": [0, 6], "İşletme Mühendisliği": [0, 6], "Biyomedikal Mühendisliği": [0, 7, 3],
+  "Mimarlık": [1, 0, 12, 3], "İç Mimarlık": [1, 12, 3],
+  "Hukuk": [4, 12, 2], "Psikoloji": [2, 7, 4], "Rehberlik ve Psikolojik Danışmanlık": [2, 4],
+  "Fizik": [0, 7, 12], "Kimya": [7, 3, 12], "Matematik ve Bilgisayar Bilimleri": [0, 7], "İstatistik ve Bilgisayar Bilimleri": [0, 7],
+  "Aktüerya Bilimleri": [0, 12], "Moleküler Biyoloji ve Genetik": [7, 3, 12], "Arkeoloji ve Sanat Tarihi": [7, 4],
+  "İngilizce Mütercim-Tercümanlık": [4], "Türk Dili ve Edebiyatı": [4, 1],
+  "Tıp": [7, 2, 12, 4], "Diş Hekimliği": [2, 3, 12, 7], "Eczacılık": [7, 12, 3], "Hemşirelik": [2, 3], "Fizyoterapi ve Rehabilitasyon": [2, 3, 7],
+  "Beslenme ve Diyetetik": [2, 7], "Ebelik": [2, 3, 7], "Paramedik": [2, 3], "Egzersiz ve Spor Bilimleri": [2, 3], "Sağlık Yönetimi": [6, 2],
+  "İşletme": [6], "İktisat": [0, 4], "Finans, Bankacılık ve Sigortacılık": [0, 12], "Muhasebe ve Finans Yönetimi": [0, 12],
+  "Pazarlama": [6, 2, 1], "İnsan Kaynakları Yönetimi": [2, 6], "Uluslararası İlişkiler": [4, 2], "Siyaset Bilimi": [4, 2],
+  "Kamu Yönetimi": [2, 4], "Uluslararası Ticaret ve İşletmecilik": [6], "Yönetim Bilişim Sistemleri": [5, 0],
+  "Halkla İlişkiler ve Reklamcılık": [2, 4, 1], "Radyo, Televizyon ve Sinema": [1], "Görsel İletişim Tasarımı": [1, 3],
+  "Dijital Oyun Tasarımı": [1, 5], "Yeni Medya ve İletişim": [1, 5, 4], "Gastronomi ve Mutfak Sanatları": [3, 1],
+  "Turizm İşletmeciliği": [2, 6], "Rekreasyon": [2, 3], "Okul Öncesi Öğretmenliği": [2, 1, 3], "Sınıf Öğretmenliği": [2, 4],
+  "Özel Eğitim Öğretmenliği": [2, 3], "İngilizce Öğretmenliği": [4, 2], "Türkçe Öğretmenliği": [4, 2],
+  "İlköğretim Matematik Öğretmenliği": [0, 2], "Müzik Öğretmenliği": [1, 2],
+  "Bilgisayar ve Öğretim Teknolojileri Öğretmenliği": [5, 2], "Sosyal Bilgiler Öğretmenliği": [4, 2],
+  "Bilgisayar Programcılığı": [5, 0], "Bilişim Güvenliği Teknolojisi": [5], "Biyomedikal Cihaz Teknolojisi": [3, 0],
+  "Bilgisayar Teknolojileri ve Programlama": [5], "Aşçılık": [3], "Pastacılık ve Ekmekçilik": [3, 1],
+  "Sivil Havacılık Kabin Hizmetleri": [2], "Turizm ve Otel İşletmeciliği": [2], "Ağız ve Diş Sağlığı": [2, 3],
+  "Ameliyathane Hizmetleri": [3, 12, 2], "Anestezi": [3, 12, 7], "Diyaliz": [2, 3], "Fizyoterapi": [2, 3],
+  "Elektrik ve Elektronik Teknolojisi": [3, 0], "Harita ve Kadastro": [0, 3], "İnşaat Teknolojisi": [3, 0],
+  "Kurumsal Bilişim Uzmanlığı": [5], "Muhasebe ve Vergi Uygulamaları": [0, 12], "Tıbbi Dökümantasyon ve Sekreterlik": [12, 4],
+  "Yapay Zeka Operatörlüğü": [5], "Radyoterapi": [3, 12, 2], "İlk ve Acil Yardım": [2, 3], "Ortopedik Protez ve Ortez": [3, 2],
+  "Tıbbi Görüntüleme Teknikleri": [3, 12, 2],
+};
+const coreDims = (p) => REQ[p.n] || p.v.map((x, i) => [x, i]).filter(([x, i]) => x >= CORE_ESIK && GR[i] != "T").map(([, i]) => i);
 const coreState = (p, v, kn) => {
   const c = coreDims(p);
-  return { low: c.filter((i) => kn[i] && v[i] <= CORE_LOW), unk: c.filter((i) => !kn[i]) };
+  return { low: c.filter((i) => kn[i] && v[i] <= CORE_LOW), unk: c.filter((i) => !kn[i]), mid: c.filter((i) => kn[i] && v[i] > CORE_LOW && v[i] < 6).map((i) => [i, v[i]]) };
 };
-const corePen = (cs) => (cs.low.length ? Math.min(45, 25 + 10 * (cs.low.length - 1)) : 0) + (cs.unk.length ? CORE_PEN_UNK : 0);
+const corePen = (cs) => (cs.low.length ? Math.min(45, 25 + 10 * (cs.low.length - 1)) : 0) + (cs.unk.length ? CORE_PEN_UNK : 0) + (cs.mid ? cs.mid.reduce((a, [, x]) => a + 7 * (6 - x), 0) : 0);
 const CORE_SORU = [
   "Matematik ve sayılarla uğraşmada kendini nasıl görüyorsun?",
   "Çizim, tasarım ve yeni fikir üretmede kendini nasıl görüyorsun?",
@@ -709,18 +743,18 @@ const CORE_SORU = [
   "",
 ];
 function coreGate(show, v, kn) {
-  if (S.coreDone) return false;
+  if ((S.coreRound || 0) >= 3) return false;
   const say = new Map();
   show.forEach((x) => coreState(x.p, v, kn).unk.forEach((d) => say.set(d, (say.get(d) || 0) + 1)));
-  const dims = [...say.keys()].filter((d) => CORE_SORU[d]).sort((a, b) => say.get(b) - say.get(a)).slice(0, 2);
-  S.coreDone = 1;
+  const dims = [...say.keys()].filter((d) => CORE_SORU[d]).sort((a, b) => say.get(b) - say.get(a));
+  S.coreRound = (S.coreRound || 0) + 1;
   if (!dims.length) return false;
   const ps = (d) => show.filter((x) => coreState(x.p, v, kn).unk.includes(d)).map((x) => nm(x.p)).slice(0, 3).join(", ");
   if (dq("cg")) dq("cg").remove();
   const rd = (n, i, t) => '<label class="rd"><input type="radio" name="' + n + '" value="' + i + '">' + esc2(t) + "</label>";
   dq("qa").insertAdjacentHTML(
     "beforeend",
-    '<div class="card" id="cg"><h2>Bir şeyi netleştirelim</h2><p class="mu">Önerdiğimiz bölümlerin asıl istediği bazı yetenekler cevaplarında görünmedi. Yanlış öneri vermemek için soruyoruz.</p>' +
+    '<div class="card" id="cg"><h2>Bir şeyi netleştirelim</h2><p class="mu">Önerdiğimiz bölümlerin asıl istediği bazı yetenekler cevaplarında görünmedi. Yanlış öneri vermemek için bu soruların hepsini cevaplaman gerekiyor.</p>' +
       dims.map((d) => '<div class="qb" style="margin-bottom:12px"><p style="font-weight:600;margin:0 0 4px">' + esc2(CORE_SORU[d]) + '</p><p class="mu" style="margin:0 0 8px"><small>Örneğin: ' + esc2(ps(d)) + '</small></p><div class="opts" style="grid-template-columns:repeat(3,1fr)">' + rd("cg" + d, 0, "İyiyim") + rd("cg" + d, 1, "Orta") + rd("cg" + d, 2, "Zorlanırım") + "</div></div>").join("") +
       '<button id="cgb" type="button">Devam</button></div>',
   );
@@ -730,6 +764,11 @@ function coreGate(show, v, kn) {
       const c = document.querySelector("input[name=cg" + d + "]:checked");
       if (c) S.ve[d] = [8, 5, 2][+c.value];
     });
+    if (dims.some((d) => S.ve[d] == null)) {
+      setMsg("Devam etmek için bütün soruları cevapla. Bu bölümlerin olmazsa olmaz yetenekleri bunlar.");
+      return;
+    }
+    setMsg("");
     dq("cg").remove();
     dq("out").scrollIntoView({ behavior: "smooth" });
     finish();
