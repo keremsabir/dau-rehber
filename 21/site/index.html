@@ -22,9 +22,11 @@ button{margin-top:16px;width:100%;padding:14px;border:0;border-radius:12px;backg
 ul{margin:.3em 0;padding-left:1.2em}.pro b{color:var(--ok)}.con b{color:var(--no)}.is{background:var(--sf);border-radius:12px;padding:10px 12px;border-left:4px solid var(--ac)}.is b{color:var(--ac)}
 .qb{border-top:1px solid var(--bd);padding:12px 0}.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.rd{position:relative;display:flex;align-items:center;justify-content:center;min-height:50px;margin:0;padding:8px;border:1.5px solid var(--bd);border-radius:12px;background:var(--sf);font-weight:600;font-size:.95rem;line-height:1.2;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}.rd input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}.rd:hover{border-color:var(--ac)}.rd:has(input:checked){background:var(--btn);border-color:var(--btn);color:#fff}.rd:has(input:focus-visible){outline:2px solid var(--a2);outline-offset:2px}summary{cursor:pointer;color:var(--ac);font-weight:600}
 .err{color:var(--no)}small{color:var(--mu)}
+#kv{position:fixed;inset:0;background:rgba(20,33,61,.62);z-index:50;display:none;align-items:center;justify-content:center;padding:12px}#kv.on{display:flex}#kv .bx{background:#fff;border-radius:18px;max-width:580px;width:100%;max-height:92vh;overflow:auto;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.3)}#kv ul{margin:.4em 0}#kv li{margin:.3em 0}#kv .ck{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:14px 0 0}#kv .ck input{width:22px;height:22px;flex:none;margin-top:2px}
+@media print{.hero,#inp,#ibc,#adm,#qa,#kv,#msg,button,.noprint,footer,main>p.mu{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
 </style></head><body><header class="hero"><div class="in"><h1>Sana Uygun Bölümü Bul</h1><p>Nelerden hoşlandığını, ilgi alanlarını ve neleri tercih etmediğini bizimle paylaş; sana en uygun bölümleri keşfedelim. Güçlü yönlerini, bölüm seçeneklerinin avantajlarını ve kariyer fırsatlarını birlikte değerlendirelim.</p><a href="#kktc" id="kkb" style="display:inline-block;margin-top:12px;padding:9px 16px;border-radius:999px;background:rgba(22,39,95,.08);color:inherit;text-decoration:none;font-weight:600">KKTC’li misin? KKTC’ye özel sayfaya geç</a></div></header><main>
 
-<div class="card">
+<div class="card" id="inp">
 <label for="t">Kendini anlat</label>
 <textarea id="t" placeholder="Örn: Matematiği severim ama ezber yapmaktan hoşlanmam. Oyun oynarken nasıl çalıştığını merak ederim. Kalabalık ortamda sunum yapmak beni yorar. İleride yurt dışında çalışmak istiyorum..."></textarea>
 <div class="row"><div><label for="u">Uyruğun</label><select id="u"><option value="TC">T.C.</option><option value="KKTC">KKTC</option><option value="KKTC4">Kesintisiz 4 yıl KKTC’de okudum</option><option value="D">Diğer</option></select></div>
@@ -32,10 +34,30 @@ ul{margin:.3em 0;padding-left:1.2em}.pro b{color:var(--ok)}.con b{color:var(--no
 <div class="row"><div><label for="d">İstediğin bölüm (varsa)</label><select id="d"><option value="">Henüz karar vermedim</option></select></div><div><label for="d2">İkinci bölüm (kararsızsan)</label><select id="d2"><option value="">Yok</option></select></div></div>
 <div class="row"><div><label for="pt">Puan türün (T.C. adayları için, isteğe bağlı)</label><select id="pt"><option value="">Puanım yok</option><option value="SAY">Sayısal</option><option value="EA">Eşit Ağırlık</option><option value="SÖZ">Sözel</option><option value="DİL">Dil</option><option value="TYT">TYT (ön lisans)</option></select></div><div><label for="pn">YKS yerleştirme puanın</label><input id="pn" inputmode="decimal" placeholder="Örn: 312,5"></div></div><label for="sr">YKS başarı sıran (isteğe bağlı)</label><input id="sr" inputmode="numeric" placeholder="Örn: 310000"><button id="go">Uyumumu hesapla</button><div id="msg" class="mu"></div><p class="mu"><small id="lim">Her IP adresinden 12 saatte en fazla 3 değerlendirme yapılabilir.</small> <a href="#" id="ow" style="text-decoration:none" title="Yönetici">🔑</a></p><div id="owb" style="display:none"><input id="pw" type="password" autocomplete="off" placeholder="Yönetici şifresi"><button id="pws">Sınırsız aç</button><div id="pwm" class="mu"></div></div></div>
 <div id="qa"></div><div id="out"></div>
-<div class="card"><h2>📋 Bölüm bilgileri</h2><p class="mu">Puan girmeden de bakabilirsin: bir bölüm seç, süresini, akreditasyonlarını ve burs seçeneklerini gör.</p><select id="ib"><option value="">Bölüm seç</option></select><div id="ibo"></div><details style="margin-top:12px"><summary>Üniversitemizin akreditasyonları</summary><div id="aca" class="mu"></div></details></div>
-<p class="mu"><small>Bu araç bir yönlendirme aracıdır, kesin karar vermez. Avantaj, dezavantaj ve iş potansiyeli metinleri yapay zekâ tarafından yazılır; Okula özgü bilgi yalnızca etiketinde belirtilen kaynak notlarından gelir, diğerleri genel bilgidir. Kontenjan, ücret ve müfredat için okulun resmi sayfalarına ve Tanıtım Ofisi’ne bakın. Yazdıkların değerlendirme için DeepSeek yapay zekâ hizmetine gönderilir, okulun sunucularında kaydedilmez.</small></p>
+<div class="card" id="ibc"><h2>📋 Bölüm bilgileri</h2><p class="mu">Puan girmeden de bakabilirsin: bir bölüm seç, süresini, akreditasyonlarını ve burs seçeneklerini gör.</p><select id="ib"><option value="">Bölüm seç</option></select><div id="ibo"></div><details style="margin-top:12px"><summary>Üniversitemizin akreditasyonları</summary><div id="aca" class="mu"></div></details></div>
+<p class="mu"><small>Bu araç bir yönlendirme aracıdır, kesin karar vermez. Avantaj, dezavantaj ve iş potansiyeli metinleri yapay zekâ tarafından yazılır; Okula özgü bilgi yalnızca etiketinde belirtilen kaynak notlarından gelir, diğerleri genel bilgidir. Kontenjan, ücret ve müfredat için okulun resmi sayfalarına ve Tanıtım Ofisi’ne bakın. Yazdıkların değerlendirme için DeepSeek yapay zekâ hizmetine gönderilir, okulun sunucularında kaydedilmez. <a href="#" id="kva">Aydınlatma metni</a><span id="dsv"></span></small></p>
 </main>
 <section class="card" id="adm" style="display:none"><h2>Yönetici: kullanım</h2><div id="admt" class="mu"></div><button id="admr" style="margin-top:8px">Yenile</button></section>
+<!-- AYDINLATMA METNİ: veri sorumlusu adı ve iletişim bilgisini aşağıdaki "Bize ulaş" satırına yazmayı unutma. Metni bir hukuk danışmanına kontrol ettirmen önerilir. -->
+<div id="kv" role="dialog" aria-modal="true" aria-labelledby="kvh"><div class="bx">
+<h2 id="kvh">Başlamadan önce: verilerin nasıl kullanılır?</h2>
+<p class="mu">Bu araç, bölüm seçimine yardımcı olmak için yazdıklarını ve cevaplarını yapay zekâ ile değerlendirir. Kısaca:</p>
+<ul>
+<li><b>Ne gönderilir?</b> Yazdığın metin, soru cevapların, seçtiğin uyruk, program türü ve bölümler; girdiysen puan türün, puanın ve başarı sıran.</li>
+<li><b>Nereye?</b> Değerlendirme için yurt dışında bulunan yapay zekâ hizmeti <b>DeepSeek</b>'e iletilir. Orada geçerli olan kuralları DeepSeek'in kendi gizlilik politikası belirler.</li>
+<li><b>Biz ne saklıyoruz?</b> Yazdıkların ve cevapların sunucumuzda <b>kaydedilmez</b>. Yalnızca anonim sayaçlar tutulur: kaç değerlendirme yapıldığı, hangi aşamaya gelindiği, hangi bölümlerin önerildiği ve geri bildirim tuşları. Kötüye kullanımı önlemek için IP adresin geri döndürülemeyen bir koda çevrilip en çok 10 gün saklanır; IP adresin düz yazı olarak tutulmaz.</li>
+<li><b>Bu cihazda:</b> Sayfa yenilense kaybolmasın diye yazdıkların ve cevapların bu cihazın tarayıcısına kaydedilir. Ortak bir bilgisayardaysan aşağıdaki düğmeyle silebilirsin.</li>
+<li><b>Dikkat:</b> Ad-soyad, T.C. kimlik no, telefon, adres, okul adı gibi seni belli eden bilgileri yazma.</li>
+<li><b>Yaş:</b> 18 yaşından küçüksen bu aracı ebeveyninin ya da velinin bilgisi dahilinde kullan.</li>
+<li><b>Sonuçlar</b> yönlendirme amaçlıdır; kabul veya başarı garantisi vermez.</li>
+</ul>
+<p class="mu"><small>Seni belirleyen bir kayıt tutmadığımız için kayıtlar sana bağlanamaz. Bize ulaş: <!-- BURAYA e-posta veya kurum adı --></small></p>
+<label class="ck" for="kvx"><input type="checkbox" id="kvx">Aydınlatma metnini okudum; yazdıklarımın DeepSeek'e gönderilmesini kabul ediyorum. 18 yaşından küçüksem velimin bilgisi dahilinde kullanıyorum.</label>
+<button id="kvb" disabled>Kabul ediyorum, başla</button>
+<button id="kvk" style="background:#fff;color:var(--ac);border:1.5px solid var(--ac);box-shadow:none">Kapat</button>
+<button id="kvd" style="background:#fff;color:var(--no);border:1.5px solid var(--no);box-shadow:none">Bu cihazdaki kayıtlı bilgileri sil</button>
+</div></div>
 <script src="kartlar.js"></script>
+<script src="ekler.js"></script>
 <script src="app.js"></script>
 </body></html>

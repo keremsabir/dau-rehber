@@ -16,3 +16,12 @@ Bu klasörde:
     npx wrangler pages deploy site --project-name dau-rehber --branch main
 
 Gizli değerler dosyada tutulmaz: `DEEPSEEK_API_KEY`, `TOKEN_SECRET`, `OWNER_KEY` (`npx wrangler secret put ...`).
+
+## Testler
+Kurulum gerektirmez (Node 18 veya üstü): `21` klasöründe `node --test` yaz.
+- `tests/uygulama.test.js`: bölüm verisi bütünlüğü, `score()`, `cc()`, `bl()`, eleme mantığı.
+- `tests/worker.test.js`: hız sınırı, günlük tavan, jeton, hata iadesi, yönetici sayaçları (sahte Durable Object ile).
+
+## Dosyalar
+- `site/ekler.js`: aydınlatma/onay, kaldığı yerden devam, sonucu kaydet/paylaş, bölüm karşılaştırma, yönetici paneli yardımcıları.
+- `site/kartlar.js`: 92 bölümün kısa bilgi kartları.

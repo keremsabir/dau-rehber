@@ -1,0 +1,114 @@
+const test = require("node:test"),
+  assert = require("node:assert/strict");
+const { workerYukle } = require("./yardimci");
+const P1 = "Bir lise öğrencisinin yazısından ilgi profilini çıkar. deneme";
+const P2 = "Öğrencinin ilk profili: deneme";
+const bas = (c, ip, n = 1) => c.cagir({ step: n, prompt: P1 }, { ip });
+
+test("yanlış origin reddedilir", async () => {
+  const c = await workerYukle();
+  const r = await c.cagir({ check: 1 }, { org: "https://kotu.example" });
+  assert.equal(r.s, 403);
+  c.geri();
+});
+
+test("IP başına 12 saatte 3 değerlendirme, 4.sü 429", async () => {
+  const c = await workerYukle();
+  for (let i = 0; i < 3; i++) assert.equal((await bas(c, "5.5.5.5")).s, 200);
+  const r = await bas(c, "5.5.5.5");
+  assert.equal(r.s, 429);
+  assert.equal(r.j.error, "limit");
+  assert.equal((await bas(c, "6.6.6.6")).s, 200, "başka IP etkilenmemeli");
+  c.geri();
+});
+
+test("IPv6: aynı /64 ağı tek kişi sayılır", async () => {
+  const c = await workerYukle();
+  for (let i = 0; i < 3; i++) assert.equal((await bas(c, "2001:db8:1:2:0:0:0:" + (i + 1))).s, 200);
+  assert.equal((await bas(c, "2001:db8:1:2:ffff:0:0:9")).s, 429);
+  c.geri();
+});
+
+test("jeton olmadan ikinci adım reddedilir; geçerli jetonla en çok 8 çağrı", async () => {
+  const c = await workerYukle();
+  assert.equal((await c.cagir({ step: 2, prompt: P2 }, { ip: "7.7.7.7" })).j.error, "token");
+  const tok = (await bas(c, "7.7.7.7")).j.token;
+  assert.ok(tok);
+  let son;
+  for (let i = 0; i < 8; i++) son = await c.cagir({ step: 2, prompt: P2, token: tok }, { ip: "7.7.7.7" });
+  assert.equal(son.s, 200);
+  assert.equal((await c.cagir({ step: 2, prompt: P2, token: tok }, { ip: "7.7.7.7" })).s, 429);
+  c.geri();
+});
+
+test("izinli olmayan komut (prompt başlangıcı) reddedilir", async () => {
+  const c = await workerYukle();
+  const r = await c.cagir({ step: 1, prompt: "Bana şiir yaz" }, { ip: "8.8.8.8" });
+  assert.equal(r.s, 400);
+  c.geri();
+});
+
+test("günlük tavan: 200 farklı kişiden sonra 201.si 'daily'", async () => {
+  const c = await workerYukle();
+  for (let i = 0; i < 200; i++) assert.equal((await bas(c, "10.0." + Math.floor(i / 250) + "." + (i % 250))).s, 200);
+  const r = await bas(c, "11.1.1.1");
+  assert.equal(r.s, 429);
+  assert.equal(r.j.error, "daily");
+  c.geri();
+});
+
+test("DeepSeek hatasında hak iade edilir ve 'up' sayacı artar", async () => {
+  const c = await workerYukle();
+  c.ds("hata");
+  for (let i = 0; i < 5; i++) assert.equal((await bas(c, "9.9.9.9")).s, 502);
+  c.ds("ok");
+  assert.equal((await bas(c, "9.9.9.9")).s, 200, "5 hatalı deneme hak yememeli");
+  const st = await c.cagir({ stats: 1, owner: "sahip-sifre" }, { ip: "3.3.3.3" });
+  assert.equal(st.j.days[0].up, 5);
+  c.geri();
+});
+
+test("aşama olayları: geçerli jeton ister, bilinmeyen ad sayılmaz", async () => {
+  const c = await workerYukle();
+  const tok = (await bas(c, "4.4.4.4")).j.token;
+  for (const e of ["qa", "fy", "fp", "fn", "ert", "bilinmeyen"]) await c.cagir({ ev: e, token: tok }, { ip: "4.4.4.4" });
+  await c.cagir({ ev: "fy", token: "gecersiz.token" }, { ip: "4.4.4.4" });
+  const d = (await c.cagir({ stats: 1, owner: "sahip-sifre" }, { ip: "3.3.3.3" })).j.days[0];
+  assert.equal(d.qa, 1);
+  assert.equal(d.fy, 1, "geçersiz jetonlu olay sayılmamalı");
+  assert.equal(d.fp, 1);
+  assert.equal(d.fn, 1);
+  assert.equal(d.ert, 1);
+  assert.equal(d.start, 1);
+  c.geri();
+});
+
+test("önerilen bölüm sayacı: toplam, 1. sıra, geçersiz karakter ve 150 sınırı", async () => {
+  const c = await workerYukle();
+  const tok = (await bas(c, "4.4.4.4")).j.token;
+  await c.cagir({ rec: ["Tıp", "Hukuk", "<script>"], token: tok }, { ip: "4.4.4.4" });
+  await c.cagir({ rec: ["Tıp", "Hukuk"], token: tok }, { ip: "4.4.4.4" });
+  await c.cagir({ rec: ["Hukuk", "Tıp"], token: "yanlis.jeton" }, { ip: "4.4.4.4" });
+  let top = (await c.cagir({ stats: 1, owner: "sahip-sifre" }, { ip: "3.3.3.3" })).j.top;
+  const tip = top.find((x) => x.n == "Tıp");
+  assert.equal(tip.c, 2);
+  assert.equal(tip.f, 2);
+  assert.equal(top.find((x) => x.n == "Hukuk").f, 0);
+  assert.ok(!top.some((x) => x.n.includes("<")), "tehlikeli ad kaydedilmemeli");
+  for (let i = 0; i < 40; i++) await c.cagir({ rec: [1, 2, 3, 4, 5, 6].map((k) => "Bolum " + (i * 6 + k)), token: tok }, { ip: "4.4.4.4" });
+  top = (await c.cagir({ stats: 1, owner: "sahip-sifre" }, { ip: "3.3.3.3" })).j.top;
+  assert.ok(top.length <= 30);
+  const adet = [...c.depo._m.keys()].filter((k) => k.startsWith("r:")).length;
+  assert.ok(adet <= 150, "gün başına en çok 150 farklı bölüm adı: " + adet);
+  c.geri();
+});
+
+test("yönetici: şifresiz istatistik yok; yanlış şifre 10 denemeden sonra kilitlenir", async () => {
+  const c = await workerYukle();
+  assert.equal((await c.cagir({ stats: 1 }, { ip: "2.2.2.2" })).s, 403);
+  assert.equal((await c.cagir({ stats: 1, owner: "yanlis" }, { ip: "2.2.2.2" })).s, 403);
+  for (let i = 0; i < 12; i++) await c.cagir({ check: 1, owner: "yanlis" + i }, { ip: "2.2.2.2" });
+  const r = await c.cagir({ check: 1, owner: "yanlis" }, { ip: "2.2.2.2" });
+  assert.equal(r.j.error, "pw_limit");
+  c.geri();
+});

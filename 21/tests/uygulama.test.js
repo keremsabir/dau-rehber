@@ -1,0 +1,112 @@
+// Çalıştırma: node --test tests/   (Node 18 veya üstü; kurulum gerekmez)
+const test = require("node:test"),
+  assert = require("node:assert/strict");
+const { appYukle } = require("./yardimci");
+const { T } = appYukle();
+const prog = (ad) => T.P.find((p) => p.n == ad);
+
+test("92 bölüm yüklü ve her birinin 14 boyutu var", () => {
+  assert.equal(T.P.length, 92);
+  T.P.forEach((p) => assert.equal(p.v.length, 14, p.n));
+  T.P.forEach((p) => p.v.forEach((x) => assert.ok(x >= 0 && x <= 9, p.n + " boyut dışı değer")));
+});
+
+test("her bölümün kısa kartı (BK) var", () => {
+  T.P.forEach((p) => assert.ok(T.BK[p.n] && T.BK[p.n].o && T.BK[p.n].i && T.BK[p.n].y, "kart eksik: " + p.n));
+  assert.equal(Object.keys(T.BK).length, 92);
+});
+
+test("puan tablosundaki her ad bölüm listesinde var; puanlar makul aralıkta", () => {
+  Object.keys(T.PT).forEach((id) => assert.ok(T.P.find((p) => p.id == id), "listede yok: " + id));
+  Object.values(T.PT).forEach((e) =>
+    e.v.forEach((r) => {
+      [r.b, r.u < 1e9 ? r.u : NaN].forEach((x) => {
+        if (!isNaN(x)) assert.ok(x > 100 && x < 560, "puan aralık dışı: " + x);
+      });
+      if (!isNaN(r.sb)) assert.ok(r.sb >= 1 && r.sb <= 3000000);
+    }),
+  );
+});
+
+test("score(): benzer profil yüksek, uzak profil düşük puan alır", () => {
+  const p = prog("Bilgisayar Mühendisliği");
+  const benzer = T.score(p, p.v, [], null),
+    zit = T.score(p, p.v.map((x) => 9 - x), [], null);
+  assert.ok(benzer > 85, "benzer: " + benzer);
+  assert.ok(zit < benzer - 20, "zıt: " + zit);
+  assert.ok(benzer <= 99 && zit >= 1);
+});
+
+test("score(): yetenek eksikliği cezalandırılır, fazlalığı cezalandırılmaz", () => {
+  const p = prog("Hukuk");
+  const yet = T.GR.indexOf("Y"); // ilk yetenek boyutu
+  const ogr = p.v.slice();
+  ogr[yet] = 9; // öğrencinin o yeteneği yüksek
+  const sBuyuk = T.score(p, ogr, [], null);
+  ogr[yet] = 1; // öğrencinin yeteneği düşük, bölüm yüksek istiyorsa ceza
+  const sKucuk = T.score(p, ogr, [], null);
+  assert.ok(sBuyuk >= sKucuk, "yeteneği fazla olan daha düşük çıktı");
+});
+
+test("score(): kaçınılan boyut puanı düşürür", () => {
+  const p = prog("Yapay Zeka Mühendisliği");
+  const s = p.v.slice();
+  const i = p.v.findIndex((x) => x >= 7);
+  const normal = T.score(p, s, [], null),
+    kacin = T.score(p, s, [i], null);
+  assert.ok(kacin <= normal);
+});
+
+test("cc(): puan ve sıraya göre kategori", () => {
+  const bm = prog("Bilgisayar Mühendisliği");
+  assert.equal(T.cc(bm, 420, "SAY", 0).x, "Yüksek ihtimalle girer");
+  assert.equal(T.cc(bm, 362, "SAY", 0).x, "Taban puana çok yakın, girebilir");
+  assert.equal(T.cc(bm, 250, "SAY", 0).x, "Yeterlilik karşılanamadı");
+  assert.equal(T.cc(bm, 400, "EA", 0), null, "yanlış puan türünde karşılaştırma yapılmamalı");
+  assert.equal(T.cc(prog("Ebelik"), 300, "SAY", 0), null, "tabloda olmayan program");
+});
+
+test("cc(): Türkçe/İngilizce varyantlardan öğrenciye uygun olan seçilir", () => {
+  const bm = prog("Bilgisayar Mühendisliği");
+  const r = T.cc(bm, 310, "SAY", 0);
+  assert.equal(r.lg, "İngilizce", "yalnızca İngilizce ücretli kontenjan 306 puana açık");
+  assert.ok(r.x.startsWith("Burslu kontenjan için"));
+});
+
+test("bl(): başarı sırası barajı", () => {
+  assert.ok(T.bl(prog("Tıp"), 90000, "SAY"), "Tıp için 90.000. sıra baraj dışı");
+  assert.equal(T.bl(prog("Tıp"), 20000, "SAY"), null);
+  assert.equal(T.bl(prog("Tıp"), 20000, "EA").k, "tur", "yanlış puan türü");
+});
+
+test("closeCard(): yakın puanda uyarı, uzakta boş", () => {
+  const a = prog("Bilgisayar Mühendisliği"),
+    b = prog("Yazılım Mühendisliği");
+  const kn = Array(14).fill(true);
+  assert.ok(T.closeCard([{ p: a, s: 80 }, { p: b, s: 79 }], kn).includes("birbirine çok yakın"));
+  assert.equal(T.closeCard([{ p: a, s: 80 }, { p: b, s: 70 }], kn), "");
+});
+
+test("esc(): HTML kaçışı", () => {
+  assert.equal(T.esc('<img onerror="x">'), "&lt;img onerror=&quot;x&quot;&gt;");
+});
+
+test("eleme grupları: her grubun tam 2 sorusu var, en az bir bölümü kapsıyor", () => {
+  assert.equal(T.EG.length, 22);
+  T.EG.forEach((g) => {
+    assert.equal(g[2].length, 2, "soru sayısı: " + g[1]);
+    assert.ok(T.P.some((p) => g[0](p)), "hiçbir bölümü kapsamıyor: " + g[1]);
+  });
+});
+
+test("elOut(): iki 'Hayır' bölümü eler, tek 'Hayır' veya cevapsızlık elemez", () => {
+  const p = T.P.find((x) => T.egOf(x));
+  const g = T.egOf(p);
+  T.S = { el: {} };
+  assert.equal(T.elOut(p), false, "cevap yokken elenmemeli");
+  T.S = { el: { [g[1]]: ["1", "0"] } };
+  assert.equal(T.elOut(p), false, "tek Hayır elemez");
+  T.S = { el: { [g[1]]: ["1", "1"] } };
+  assert.equal(T.elOut(p), true, "iki Hayır eler");
+  T.S = {};
+});

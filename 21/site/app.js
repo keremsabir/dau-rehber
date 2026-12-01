@@ -214,8 +214,8 @@ async function callApi(p) {
       body: JSON.stringify({ step: STEP, prompt: p, token: TOK, owner: OWN }),
       signal: AbortSignal.timeout(75000),
     });
-  } catch {
-    throw { code: "net", message: "sunucuya bağlanılamadı. Sayfa adresi: " + location.origin + " → API: " + API };
+  } catch (x) {
+    throw { code: x && x.name == "TimeoutError" ? "timeout" : "net", message: "sunucuya bağlanılamadı. Sayfa adresi: " + location.origin + " → API: " + API };
   }
   const d = await r.json().catch(() => ({}));
   if (r.status == 403 && d.error == "token") throw { code: "token" };
@@ -248,9 +248,13 @@ function fail(e) {
           " saat sonra tekrar deneyebilirsin."
         : c == "daily"
           ? "Bugünlük genel kota doldu, yarın tekrar dene."
-          : c == "token"
-            ? "Oturumun süresi doldu. Sayfayı yenileyip baştan başlaman gerekiyor."
+          : c == "timeout"
+            ? "Sunucu zamanında cevap vermedi. Biraz bekleyip tekrar dene."
+            : c == "token"
+              ? "Oturumun süresi doldu. Sayfayı yenileyip baştan başlaman gerekiyor."
             : "Bir sorun oluştu, tekrar dene.";
+  const en = c == "net" ? "ern" : c == "timeout" ? "ert" : ["limit", "daily", "token"].includes(c) ? "" : "erx";
+  if (en) ev(en);
   setMsg(
     '<span class="err">' +
       esc(t) +
@@ -1397,22 +1401,18 @@ async function admLoad() {
       }),
       d = await r.json();
     if (!r.ok || !d.days) throw 0;
-    const t = d.days[0];
-    $("admt").innerHTML =
-      `<p><b>Bugün:</b> ${t.start} / ${d.max} değerlendirme · ${t.people} farklı kişi</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.85rem"><tr>${["Gün", "Kişi", "Değerlendirme", "Sorulara geldi", "Sonucu bastı", "Eleme", "Sonuç gördü", "Bilgi azdı", "👍", "🤔", "👎"].map((h) => `<th style="text-align:left;padding:4px">${h}</th>`).join("")}</tr>` +
-      d.days
-        .map(
-          (r) =>
-            `<tr>${[r.day, r.people, r.start, r.qa, r.fin, r.el, r.res, r.low, r.fy, r.fp, r.fn].map((c) => `<td style="padding:4px;border-top:1px solid var(--bd)">${c}</td>`).join("")}</tr>`,
-        )
-        .join("") +
-      `</table></div><small>Sayaçlar bu sürümden sonrasını gösterir. Kişi sayısı IP adresine göre yaklaşıktır.</small>`;
+    $("admt").innerHTML = admHtml(d);
+    $("admcsv").onclick = admCsv;
   } catch {
     $("admt").textContent = "İstatistik alınamadı.";
   }
 }
 $("admr").onclick = admLoad;
 $("go").onclick = async () => {
+  if (typeof consentOk == "function" && !consentOk()) {
+    showKvkk();
+    return;
+  }
   const t = cl($("t").value.trim());
   if (t.length < 40) {
     setMsg("Biraz daha anlat (en az birkaç cümle), daha iyi sonuç çıkar.");
@@ -1490,6 +1490,7 @@ $("go").onclick = async () => {
     $("qa").innerHTML = qaHtml();
     WZ = wiz($("qaw"), { prog: $("qp"), fin: 1 });
     $("fin").onclick = finish;
+    snapSave(1);
     ev("qa");
     setMsg("");
   } catch (e) {
@@ -1640,9 +1641,12 @@ async function finish() {
             }</div></div>${INF[x.p.id] ? "" : `<div class="mu" style="margin-top:8px">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>`}${warn(x.p)}${elW(x.p)}${elNote(x.p)}${ovHtml(x.p)}<div id="dt${i}" class="mu" style="margin-top:10px">Avantajlar, dezavantajlar ve iş potansiyeli hazırlanıyor...</div>${bkHtml(x.p)}${chance(x.p, pn, pt, sr)}${infoBox(x.p)}</div>`,
         )
         .join("") +
-      `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${esc(nm(x.p))}</b> ${bandTag(x.s)}${simTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>${fbCard()}`;
+      `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${esc(nm(x.p))}</b> ${bandTag(x.s)}${simTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>${cmpCard([...show, ...oth.slice(0, 6)])}${shareCard()}${fbCard()}`;
     ev("res");
+    snapClear();
+    recEv(show);
     bindFb();
+    bindExtras(show, oth, v, kn);
     bindProf();
     setMsg("Bölümler kaynak notlarıyla yorumlanıyor...");
     const dkey = show.map((x) => x.p.id).join("|"),
