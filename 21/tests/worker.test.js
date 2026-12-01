@@ -176,3 +176,22 @@ test("izleme: kanal tanımlı değilse hata vermeden sessizce günlüğe yazar",
   assert.equal(c.giden.length, 0);
   c.geri();
 });
+
+test("yazısız başlangıç: hak sayılır, jeton verilir, DeepSeek çağrılmaz; jetonla 2. adım çalışır", async () => {
+  const c = await workerYukle();
+  let cagri = 0;
+  const f = globalThis.fetch;
+  const sar = globalThis.fetch;
+  globalThis.fetch = async (u, o) => (String(u).includes("deepseek") && cagri++, sar(u, o));
+  const x = await c.cagir({ begin: true }, { ip: "30.1.1.1" });
+  assert.equal(x.s, 200);
+  assert.ok(x.j.token);
+  assert.equal(cagri, 0);
+  const y = await c.cagir({ step: 2, token: x.j.token, prompt: "Aşağıdaki öğrenci profiline, yazısına ve cevaplarına göre yaz" }, { ip: "30.1.1.1" });
+  assert.equal(y.s, 200);
+  for (let i = 0; i < 2; i++) await c.cagir({ begin: true }, { ip: "30.1.1.1" });
+  const z = await c.cagir({ begin: true }, { ip: "30.1.1.1" });
+  assert.equal(z.s, 429, "4. başlangıç IP limitine takılmalı");
+  globalThis.fetch = f;
+  c.geri();
+});

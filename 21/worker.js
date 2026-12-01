@@ -32,6 +32,10 @@ if(b.stats){if(!own)return J({error:"forbidden"},403,h);return J({...await lim(e
 const tokOk=async()=>{const[ex,sg]=String(b.token||"").split(".");return !!ex&&+ex>=now&&eq(sg||"",await sign(env,ip+"."+ex))};
 if(Array.isArray(b.rec)){if(await tokOk()){const ns=b.rec.slice(0,6).map(x=>String(x).slice(0,70)).filter(x=>/^[\p{L}\p{N} ,.\-()\/'’]+$/u.test(x));if(ns.length)await lim(env,now,{op:"rec",day,names:ns})}return J({ok:1},200,h)} // önerilen bölüm sayacı: yalnızca bölüm adları, geçerli jeton ister
 if(typeof b.ev=="string"){const[ex,sg]=String(b.token||"").split(".");if(ex&&+ex>=now&&eq(sg||"",await sign(env,ip+"."+ex))&&EVN.includes(b.ev))await lim(env,now,{op:"ev",day,name:b.ev});return J({ok:1},200,h)} // aşama sayacı: geçerli jeton ister, hak harcamaz
+if(b.begin===true){ // yazısız mod: DeepSeek çağrılmaz; yalnızca değerlendirme hakkı sayılır ve oturum jetonu verilir
+ const x=await lim(env,now,{op:"start",k:"ip:"+ipk,window:WINDOW,max:MAX_EVAL,day,dailyMax:DAILY_MAX,own});
+ if(x.err)return J({error:x.err,retry:x.retry},429,h);
+ const exp=now+7200;return J({token:exp+"."+await sign(env,ip+"."+exp)},200,h)}
 const prompt=String(b.prompt||""),st=Number(b.step);
 if(!prompt||prompt.length>20000||!PRE.some(p=>prompt.startsWith(p))||!Number.isInteger(st)||st<1||st>20||(st==1&&!prompt.startsWith(PRE[0])))return J({error:"bad"},400,h);
 const k="ip:"+ipk;let token=null;

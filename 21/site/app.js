@@ -238,6 +238,20 @@ async function callApi(p) {
       .trim(),
   );
 }
+// Yazı yazılmadıysa profil çağrısı yoktur: DeepSeek'e gitmeden hakkı say ve oturum jetonunu al.
+async function beginApi() {
+  let r;
+  try {
+    r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ begin: true, owner: OWN }), signal: AbortSignal.timeout(30000) });
+  } catch (x) {
+    throw { code: x && x.name == "TimeoutError" ? "timeout" : "net", message: "sunucuya bağlanılamadı." };
+  }
+  const d = await r.json().catch(() => ({}));
+  if (r.status == 429) throw { code: d.error == "daily" ? "daily" : "limit", retry: d.retry };
+  if (!r.ok || !d.token) throw { code: "err", message: "HTTP " + r.status + " · " + (d.error || "") };
+  TOK = d.token;
+  STEP = 1;
+}
 function fail(e) {
   e = e || {};
   const c = e.code,
@@ -1372,7 +1386,7 @@ const whyHtml = (p) => {
     d = S.v.map((x, i) => [i, x, p.v[i] ?? 4]).filter(([i, x, pv]) => GR[i] != "T" && S.kn[i] && x >= 6 && pv >= 6).sort((a, b) => Math.min(b[1], b[2]) - Math.min(a[1], a[2]) || b[1] - a[1]),
     ev = d.find(([i]) => S.evd && S.evd[i]);
   if (!d.length) return `<div class="is" style="margin-top:8px"><b>Neden bu bölüm?</b> Cevaplarında bu bölümle belirgin örtüşen bir yön çıkmadı; sıralama genel uyuma dayanıyor.</div>`;
-  const ad = d.slice(0, 2).map(([i]) => D[i].toLowerCase()).join(" ve ");
+  const ad = d.slice(0, 2).map(([i]) => D[i].toLocaleLowerCase("tr")).join(" ve ");
   return `<div class="is" style="margin-top:8px"><b>Neden bu bölüm?</b> ${ev ? `"${esc(String(S.evd[ev[0]]).slice(0, 80))}" cevabın ve ` : ""}${ev ? "diğer yanıtların" : "Yanıtların"} ${esc(ad)} alanlarında bölümün istediği düzeye yakın olduğunu gösteriyor.</div>`;
 };
 const ovHtml = (p) => {
@@ -1549,6 +1563,7 @@ $("go").onclick = async () => {
         .map(nm)
         .join(", "),
       _lv = $("s").value == "L" ? "lisans" : $("s").value == "O" ? "ön lisans" : "lisans veya ön lisans";
+    if (!t) await beginApi();
     const pr = !t
       ? NOTEXT
       : await ask(
