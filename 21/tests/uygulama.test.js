@@ -156,9 +156,10 @@ test("'Zamanın nasıl geçtiğini anlamadığın işler' listesi 14 boyutun hep
   const say = Array(14).fill(0);
   T.CH.forEach(([, a]) => a.forEach((d) => say[d]++));
   assert.ok(say.every((x) => x >= 1), "ölçülmeyen boyut: " + say.map((x, i) => (x ? "" : T.D[i])).filter(Boolean));
-  assert.ok(say.every((x) => x <= 3), "tek boyuta fazla ağırlık");
-  assert.ok(T.CH.length <= 18);
-  assert.ok(T.CH.every(([t, a]) => t.length <= 48 && a.length <= 2), "seçenek kısa ve en çok 2 boyuta bağlı olmalı");
+  assert.ok(say.every((x) => x <= 6), "tek boyuta fazla ağırlık: " + say);
+  assert.ok(T.CH.length <= 28 && T.CHG.length === 7 && T.CHG.every(([, o]) => o.length === 4));
+  assert.ok(T.CH.every(([t, a, k]) => t.length <= 52 && a.length <= 2 && Object.keys(k).every((x) => T.SK[+x])), "seçenek kısa, en çok 2 boyuta bağlı, yetenekleri geçerli olmalı");
+  assert.equal(new Set(T.CH.map((c) => c[0])).size, T.CH.length, "yinelenen seçenek");
 });
 
 test("detaylı yol soruları: geçerli boyutlar, makul ağırlıklar, sade yapı", () => {
@@ -292,4 +293,15 @@ test("yetenek cezası: zorlandığını söyleyen öğrenci o bölümden düşer
   assert.equal(T.skState(dis).low.length >= 1, true);
   S.sk = { 14: 3, 4: 3, 3: 3, 5: 3 }; // hepsinde güçlü
   assert.ok(T.skAdj(dis) > 0 && T.skState(dis).low.length === 0);
+});
+
+test("kaçındıkların: geçerli boyut ve yetenekler, negatif ağırlık; sınırlar tanımlı", () => {
+  const { T } = appYukle();
+  assert.ok(T.AV.length >= 8 && T.CH_MAX === 7 && T.AV_MAX === 3);
+  T.AV.forEach(([t, d, k]) => {
+    assert.ok(t.length <= 60);
+    d.forEach((i) => assert.ok(i >= 0 && i < 14));
+    assert.ok(Object.keys(k).length >= 1);
+    Object.entries(k).forEach(([s, w]) => { assert.ok(T.SK[+s]); assert.ok(w < 0); });
+  });
 });

@@ -937,27 +937,68 @@ const AB = [
     ],
   ],
 ];
-const CH = [
-  // Basit, günlük işler; her biri 1-2 boyuta bağlı. 14 boyutun hepsi en az bir seçenekle ölçülür.
-  ["Kod yazmak veya bilgisayarla uğraşmak", [5, 0]],
-  ["Çizmek, müzik yapmak veya tasarlamak", [1]],
-  ["Sayılarla, hesaplarla uğraşmak", [0, 12]],
-  ["Yemek yapmak", [3, 1]],
-  ["Deney yapmak, merak ettiğimi araştırmak", [7]],
-  ["Bozuk şeyleri tamir etmek", [3]],
-  ["Kitap okumak veya yazı yazmak", [4]],
-  ["Video çekip kurgulamak", [1, 5]],
-  ["Birine bir şey anlatmak", [11, 2]],
-  ["İnsanlara yardım etmek", [2]],
-  ["İnsan vücudunu ve sağlığı merak edip araştırmak", [7]],
-  ["Birine bakım vermek veya ilk yardım yapmak", [2, 13]],
-  ["Arkadaşlarla bir grup işi yapmak", [9]],
-  ["Bir ürün satmak veya etkinlik düzenlemek", [6]],
-  ["Tartışmak, görüşümü savunmak", [11, 4]],
-  ["Küçük hataları bulup düzeltmek", [12]],
-  ["Zor bir konuyu uzun süre tek başıma çalışmak", [8, 7]],
-  ["Spor yapmak veya doğada olmak", [13, 10]],
+// Zamanın nasıl geçtiğini anlamadığın işler: 7 grup, her biri 4 somut seçenek. [metin, ilgi boyutları, {yetenek: ağırlık}]
+const CHG = [
+  ["Bilgisayar ve teknik", [
+    ["Uygulama veya oyun yapmak (kod yazmak)", [5, 0], { 11: 2, 2: 2 }],
+    ["Elektronik devre ve cihazlarla uğraşmak", [5, 3], { 10: 2, 14: 1 }],
+    ["Bozuk şeyleri tamir etmek", [3], { 14: 2, 10: 1 }],
+    ["Verilerden ve istatistikten sonuç bulmak", [0, 12], { 12: 2, 1: 1 }],
+  ]],
+  ["Sayı ve bilim", [
+    ["Zor matematik problemleri çözmek", [0], { 1: 2, 2: 1 }],
+    ["Laboratuvarda deney yapmak", [7], { 13: 2 }],
+    ["Doğayı, canlıları, uzayı araştırmak", [7], { 13: 1, 3: 1 }],
+    ["Para, hesap ve rakam takibi yapmak", [12, 0], { 20: 2 }],
+  ]],
+  ["Sağlık ve insan", [
+    ["Hasta ya da yaşlıya bakmak", [2, 13], { 5: 2, 4: 1 }],
+    ["Acil durumda ilk yardım yapmak", [2, 13], { 22: 2, 4: 1 }],
+    ["İnsan vücudunu ve sağlığı öğrenmek", [7], { 3: 2, 4: 1 }],
+    ["Dert dinleyip yol göstermek", [2], { 5: 2 }],
+  ]],
+  ["Yaratıcılık ve medya", [
+    ["Çizmek, tasarlamak", [1], { 15: 2 }],
+    ["Bina ve mekân tasarlamak", [1, 3], { 0: 2, 15: 2 }],
+    ["Video çekip hikâye kurmak", [1, 5], { 16: 2, 25: 1 }],
+    ["Müzik yapmak veya sahne almak", [1], { 24: 2, 25: 1 }],
+  ]],
+  ["İş ve hizmet", [
+    ["Bir ürün satmak, birini ikna etmek", [6], { 19: 2 }],
+    ["Etkinlik düzenlemek, ekibi yönetmek", [6, 9], { 18: 2 }],
+    ["Misafir ağırlamak, müşteriye hizmet vermek", [2], { 27: 2 }],
+    ["Yemek yapmak, mutfakta çalışmak", [3, 1], { 26: 2, 14: 1 }],
+  ]],
+  ["Dil, hukuk ve toplum", [
+    ["Tartışmak, görüşümü savunmak", [11, 4], { 6: 2 }],
+    ["Kitap okumak, yazı yazmak", [4], { 7: 2, 8: 2 }],
+    ["Yabancı dilde konuşmak, başka kültürleri tanımak", [4, 2], { 9: 2 }],
+    ["Çocuklarla ilgilenmek, bir şey öğretmek", [2, 11], { 21: 2, 5: 1 }],
+  ]],
+  ["Çalışma tarzı", [
+    ["Spor yapmak, açık havada olmak", [13, 10], { 23: 2, 17: 1 }],
+    ["Arkadaşlarla bir grup işi yapmak", [9], {}],
+    ["Küçük hataları bulup düzeltmek", [12], {}],
+    ["Zor bir konuyla uzun süre tek başıma uğraşmak", [8, 7], {}],
+  ]],
 ];
+const CH = CHG.flatMap(([, o]) => o);
+const CH_MAX = 7;
+// Kaçındıkların: en güçlü eleme işareti. [metin, kaçınılan ilgi boyutları, {yetenek: ağırlık}]
+const AV = [
+  ["Kan, yara ve hastane ortamı", [], { 4: -3, 22: -1 }],
+  ["Çok matematik ve hesap", [0], { 1: -3, 12: -1, 20: -1 }],
+  ["Kalabalık önünde konuşmak", [11], { 25: -3, 6: -2 }],
+  ["Çok okumak ve yazmak", [4], { 7: -3, 8: -2 }],
+  ["Açık havada, şantiyede çalışmak", [10], { 17: -3 }],
+  ["Saatlerce bilgisayar başında oturmak", [5], { 11: -2, 2: -1 }],
+  ["Çok ezber ve yoğun ders çalışmak", [8], { 3: -3 }],
+  ["Fiziksel olarak yorucu işler", [13], { 23: -3 }],
+  ["Satış yapmak, ikna etmeye uğraşmak", [6], { 19: -3 }],
+  ["Başkalarına bakım vermek, onların sorunlarıyla ilgilenmek", [2], { 5: -2, 21: -2 }],
+  ["Ekip toplantıları ve sürekli ekip çalışması", [9], { 18: -2 }],
+];
+const AV_MAX = 3;
 const HD = ["İyi maaş", "Akademik kariyer", "Kendi işimi kurmak", "Güvenli bir iş", "Yurt dışında çalışmak"];
 // Tek tek soru gösterimi (sihirbaz): .st adımlarını sırayla gösterir, data-auto olan adımda seçim yapılınca ilerler
 const GH =
@@ -1063,9 +1104,12 @@ const qaHtml = () => {
       ([t, a, b], i) =>
         `<div class="st" data-auto="1"${QUICK.includes(i) ? "" : ' data-d="1"'}>${q(t)}<div class="opts" style="grid-template-columns:1fr">${rd("ab" + i, 0, a[0])}${rd("ab" + i, 1, b[0])}</div>${wnav("Atla")}</div>`,
     ).join("") +
-    `<div class="st">${q("Zamanın nasıl geçtiğini anlamadığın işler hangileri?")}<p class="mu"><small>Birden fazla seçebilirsin.</small></p><div class="opts" style="grid-template-columns:repeat(2,1fr)">` +
-    CH.map(([t], i) => `<label class="rd"><input type="checkbox" name="ch" value="${i}">${esc(t)}</label>`).join("") +
-    `</div>${wnav("Devam")}</div>` +
+    `<div class="st">${q("Zamanın nasıl geçtiğini anlamadığın işler hangileri?")}<p class="mu"><small>En fazla ${CH_MAX} tane seç. <b id="chn">0/${CH_MAX}</b></small></p>` +
+    CHG.map(([g, o]) => `<h3 class="chg">${esc(g)}</h3><div class="opts" style="grid-template-columns:repeat(2,1fr)">` + o.map(([t]) => `<label class="rd"><input type="checkbox" name="ch" value="${CH.findIndex((c) => c[0] == t)}">${esc(t)}</label>`).join("") + "</div>").join("") +
+    `${wnav("Devam")}</div>` +
+    `<div class="st">${q("Bunlardan hangilerinden kaçınırsın?")}<p class="mu"><small>En fazla ${AV_MAX} seç, seçmek zorunda değilsin. Sana uymayan bölümleri elememize yardım eder. <b id="avn">0/${AV_MAX}</b></small></p><div class="opts" style="grid-template-columns:1fr">` +
+    AV.map(([t], i) => `<label class="rd"><input type="checkbox" name="av" value="${i}">${esc(t)}</label>`).join("") +
+    `</div>${wnav("Atla")}</div>` +
     `<div class="st" data-auto="1">${q("Mezun olunca en çok neyi önemsiyorsun?")}<div class="opts" style="grid-template-columns:repeat(2,1fr)">` +
     HD.map((t, i) => rd("hd", i, t)).join("") +
     `</div>${wnav("Atla")}</div>` +
@@ -1109,6 +1153,14 @@ function collect() {
   if (S.al.length) ans.push({ soru: "İlgilendiği alanlar", cevap: S.al.map((id) => ALAN.find((a) => a[0] == id)[1]).join(", ") });
   const cs = [...document.querySelectorAll("input[name=ch]:checked")].map((x) => CH[+x.value]);
   cs.forEach((c) => c[1].forEach((d) => e2(d, 2)));
+  S.sk = {};
+  S.avc = [];
+  cs.forEach((c) => Object.entries(c[2] || {}).forEach(([k, w]) => (S.sk[k] = (S.sk[k] || 0) + w)));
+  [...document.querySelectorAll("input[name=av]:checked")].map((x) => AV[+x.value]).forEach((a) => {
+    a[1].forEach((d) => S.avc.push(d));
+    Object.entries(a[2]).forEach(([k, w]) => (S.sk[k] = (S.sk[k] || 0) + w));
+    ans.push({ soru: "Kaçındığı iş", cevap: a[0] });
+  });
   if (cs.length)
     ans.push({ soru: "Yaparken zamanın nasıl geçtiğini anlamadığın işler", cevap: cs.map((c) => c[0]).join(", ") });
   if (!S.t)
@@ -1685,6 +1737,7 @@ async function finish() {
       hi = new Set();
     QH.forEach((i) => hi.add(i));
     const v = fx(r2.v).map((x, i) => Math.max(v1[i] - 5, Math.min(v1[i] + 5, x)));
+    (S.avc || []).forEach((i) => low.add(i));
     low.forEach((i) => (v[i] = Math.min(v[i], 2)));
     hi.forEach((i) => {
       if (!low.has(i)) v[i] = Math.max(v[i], Math.min(9, 4 + (QE[i] || 2)));

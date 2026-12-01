@@ -95,7 +95,7 @@ function readAns() {
   document.querySelectorAll("#qaw input[type=radio]:checked").forEach((x) => (a.r[x.name] = x.value));
   document.querySelectorAll("#qaw input[name=ch]:checked").forEach((x) => a.c.push(x.value));
   a.m = a.m || [];
-  document.querySelectorAll("#qaw input[name^=dqm]:checked,#qaw input[name=al]:checked").forEach((x) => a.m.push([x.name, x.value]));
+  document.querySelectorAll("#qaw input[name^=dqm]:checked,#qaw input[name=al]:checked,#qaw input[name=av]:checked").forEach((x) => a.m.push([x.name, x.value]));
   document.querySelectorAll("#qaw textarea").forEach((x) => {
     if (x.value) a.t[x.id] = x.value;
   });
@@ -967,3 +967,22 @@ function skNote(x) {
   if (!x.sk || !x.sk.low.length) return "";
   return '<div style="color:var(--no);margin-top:8px"><b>Yetenek uyarısı:</b> Bu bölümün çok istediği yönlerde (' + x.sk.low.map((s) => esc2(SK[s].toLocaleLowerCase("tr"))).join(", ") + ") zorlanacağını söyledin.</div>";
 }
+
+// Seçim sınırı ve sayaç: "zamanın nasıl geçtiğini anlamadığın işler" (en çok 7) ve "kaçındıkların" (en çok 3)
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (!t || !t.name || (t.name != "ch" && t.name != "av")) return;
+  const max = t.name == "ch" ? CH_MAX : AV_MAX,
+    all = [...document.querySelectorAll("input[name=" + t.name + "]:checked")];
+  if (all.length > max) {
+    t.checked = false;
+    const sy = dq(t.name == "ch" ? "chn" : "avn");
+    if (sy) {
+      sy.textContent = max + "/" + max + " (en fazla " + max + " seçebilirsin)";
+      return;
+    }
+  }
+  const n = document.querySelectorAll("input[name=" + t.name + "]:checked").length,
+    sy = dq(t.name == "ch" ? "chn" : "avn");
+  if (sy) sy.textContent = n + "/" + max;
+});
