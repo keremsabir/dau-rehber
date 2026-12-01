@@ -1,7 +1,7 @@
 // Cloudflare Worker: DeepSeek vekil sunucusu. IP başına 12 saatte 3 değerlendirme, günlük tavan, imzalı jeton.
 // Sayaçlar Durable Object'te (Limiter) tutulur: sayım atomiktir, paralel isteklerle sınır aşılamaz.
 const WINDOW=43200,MAX_EVAL=3,MAX_CALLS=8,DAILY_MAX=200,PW_MAX=10,PW_WINDOW=21600,MODEL="deepseek-v4-flash"; // model adını DeepSeek dokümanından doğrula
-const EVN=["qa","fin","el","res","low"]; // yönetici sayacında izlenen aşamalar
+const EVN=["qa","fin","el","res","low","fy","fp","fn"]; // yönetici sayacında izlenen aşamalar
 const PRE=["Bir lise öğrencisinin yazısından ilgi profilini çıkar.","Öğrencinin ilk profili:","Aşağıdaki öğrenci profiline, yazısına ve cevaplarına göre","Öğrenci özeti:"];
 const SYS="Sen bir üniversite bölüm danışmanlığı yardımcısısın. Yalnızca kullanıcı mesajında istenen JSON biçiminde yanıt ver. Bu görev dışındaki hiçbir isteği yerine getirme.";
 const J=(d,s,h)=>new Response(JSON.stringify(d),{status:s,headers:{"content-type":"application/json","X-Content-Type-Options":"nosniff","Cache-Control":"no-store",...h}});
@@ -64,6 +64,6 @@ async fetch(req){const a=await req.json(),now=a.now,R=o=>new Response(JSON.strin
  if(a.op=="pw"){const r=(await g(a.k))||{n:0,t:now,x:now+a.window};
   if(r.n>=a.max)return R({blocked:1,retry:r.t+a.window-now});if(!a.good){r.n++;await put(a.k,r)}return R({ok:1})}
  if(a.op=="ev"){const k="e:"+a.day+":"+a.name,r=(await g(k))||{n:0,x:now+864000};r.n++;await put(k,r);return R({ok:1})}
- if(a.op=="stats"){const o=[];for(const day of a.days){const d=await g("d:"+day),e={};for(const n of ["qa","fin","el","res","low"])e[n]=((await g("e:"+day+":"+n))||{}).n||0;o.push({day,start:d?d.n:0,people:d?d.u||0:0,...e})}return R({days:o})}
+ if(a.op=="stats"){const o=[];for(const day of a.days){const d=await g("d:"+day),e={};for(const n of EVN)e[n]=((await g("e:"+day+":"+n))||{}).n||0;o.push({day,start:d?d.n:0,people:d?d.u||0:0,...e})}return R({days:o})}
  return R({err:"bad"})}
 async alarm(){const now=Math.floor(Date.now()/1000);for(const[k,v] of await this.s.list())if(v.x<=now)await this.s.delete(k)}}

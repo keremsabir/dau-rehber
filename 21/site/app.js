@@ -301,82 +301,98 @@ const accTxt = (n) => {
   return a.length ? " Akreditasyon (okulun logo listesi): " + a.join(", ") + "." : "";
 };
 const src = (n) => kn(n) + accTxt(n);
-// Okulun yayınladığı tablo. Satır: Program adı|L veya O|SAY/EA/SÖZ/DİL/TYT|burslu puan|ücretli puan|burslu sıra|ücretli sıra (bilinmeyen boş kalır)
-const PUAN = `Bilgisayar Mühendisliği|L|SAY|362.59385|302.48604|151478|299786
-Yazılım Mühendisliği|L|SAY|380.3225|306.66462|124511|285253
-Yapay Zeka Mühendisliği|L|SAY|369.07672|309.1164|141074|277192
-Bilişim Sistemleri Mühendisliği|L|SAY|332.7555||211230|
-Bilişim Sistemleri ve Teknolojileri|L|SAY|290.83607|174.65113|344807|1283195
-Bilgi Güvenliği Teknolojisi|L|SAY|292.02622|235.05956|339885|751433
-Elektrik ve Elektronik Mühendisliği|L|SAY|373.32547|310.4394|134657|272865
-Elektronik ve Haberleşme Mühendisliği|L|SAY|333.66335||209063|
-Enerji Sistemleri Mühendisliği|L|SAY|303.59865||295868|
-Makine Mühendisliği|L|SAY|340.54029|304.56939|193576|292392
-Mekatronik Mühendisliği|L|SAY|336.19702|325.36479|203215|229631
-İnşaat Mühendisliği|L|SAY|304.76207|305.25824|291745|290023
-Endüstri Mühendisliği|L|SAY|368.0995|302.49904|142596|299749
-İşletme Mühendisliği|L|SAY|403.40036|335.63388|94751|204501
-Biyomedikal Mühendisliği|L|SAY|325.68809||228736|
-Mimarlık|L|SAY|319.84944||244640|
-İç Mimarlık|L|SAY|294.57745|233.67303|329371|767477
-Hukuk|L|EA|388.87969|356.37238|44095|108149
-Psikoloji|L|EA|338.84516|208.13716|160272|1280878
-Rehberlik ve Psikolojik Danışmanlık|L|EA|327.63303|315.78339|202597|256711
-Fizik|L|SAY|269.55798|220.55811|452541|927963
-Kimya|L|SAY|271.67216|245.96568|439936|634193
-Matematik ve Bilgisayar Bilimleri|L|SAY|294.32109|160.11703|330378|1291047
-İstatistik ve Bilgisayar Bilimleri|L|SAY|290.61884|212.19918|345713|1027994
-Aktüerya Bilimleri|L|SAY|257.33468|207.71097|535715|1077537
-Moleküler Biyoloji ve Genetik|L|SAY|327.30451|221.78687|224597|912867
-Arkeoloji ve Sanat Tarihi|L|SÖZ|226.86892|240.00896|877112|756217
-İngilizce Mütercim-Tercümanlık|L|DİL|398.28985|168.81536|22297|138782
-Türk Dili ve Edebiyatı|L|SÖZ|246.07921|218.75172|697324|944948
-Tıp|L|SAY|485.95228|452.37885|18550|43968
-Diş Hekimliği|L|SAY|461.10043|429.33402|36460|66143
-Eczacılık|L|SAY|443.90908|416.83667|51757|79562
-Hemşirelik|L|SAY|330.70868|262.7109|216035|496823
-Fizyoterapi ve Rehabilitasyon|L|SAY|295.15778|185.56139|327043|1251545
-Beslenme ve Diyetetik|L|SAY|296.99147|184.62194|320061|1255795
-Egzersiz ve Spor Bilimleri|L|EA|266.43066|208.95018|628330|1272928
-Sağlık Yönetimi|L|EA|248.87837|206.83395|819800|1293208
-İşletme|L|EA|277.24861|179.40517|525225|1472103
-İktisat|L|EA|278.84911|208.94306|511009|1272992
-Finans, Bankacılık ve Sigortacılık|L|EA|249.60741|226.79166|811350|1079713
-Muhasebe ve Finans Yönetimi|L|EA|266.254|243.96621|630121|877115
-Pazarlama|L|EA|251.39396||790901|
-İnsan Kaynakları Yönetimi|L|EA|248.52373|234.33087|823921|991084
-Uluslararası İlişkiler|L|EA|297.8191|197.26208|362905|1376179
-Siyaset Bilimi|L|EA|268.27149|185.34847|610004|1449919
-Kamu Yönetimi|L|EA|233.72532|214.80358|998139|1213110
-Uluslararası Ticaret ve İşletmecilik|L|EA|280.37564|170.53749|497677|1488692
-Yönetim Bilişim Sistemleri|L|EA|349.84425|294.33|125818|387149
-Halkla İlişkiler ve Reklamcılık|L|SÖZ|245.27667|182.40926|705107|1147617
-Radyo, Televizyon ve Sinema|L|SÖZ|247.2144|175.21353|686226|1162758
-Görsel İletişim Tasarımı|L|SÖZ|295.66798|182.64815|272030|1146940
-Dijital Oyun Tasarımı|L|SAY|300.27892|192.64374|307687|1211178
-Yeni Medya ve İletişim|L|SÖZ|275.244|212.21283|423485|994570
-Gastronomi ve Mutfak Sanatları|L|SÖZ|331.84883|176.35923|102967|1160929
-Turizm İşletmeciliği|L|EA|274.66482|230.74399|548697|1033581
-Okul Öncesi Öğretmenliği|L|SÖZ|367.13794|296.07188|31527|269474
-Sınıf Öğretmenliği|L|EA|344.04549|311.05487|143109|281832
-Özel Eğitim Öğretmenliği|L|SÖZ|392.01902|361.68127|11534|38558
-İngilizce Öğretmenliği|L|DİL|396.43602|320.4164|23030|57059
-Türkçe Öğretmenliği|L|SÖZ|326.44949||120902|
-Bilgisayar Programcılığı|O|TYT|313.14756|235.30911|703788|1758215
-Aşçılık|O|TYT|297.61838|187.59453|880166|2280521
-Pastacılık ve Ekmekçilik|O|SÖZ|288.42393|199.09471|996629|2210920
-Sivil Havacılık Kabin Hizmetleri|O|TYT|328.15416|255.05898|560951|1468599
-Turizm ve Otel İşletmeciliği|O|TYT|295.91577|195.35989|901140|2239330
-Ağız ve Diş Sağlığı|O|TYT|314.26652|210.71419|691875|2091524
-Ameliyathane Hizmetleri|O|TYT|310.69327|205.61569|729546|2149192
-Anestezi|O|TYT|329.63272|250.19809|548424|1539717
-Diyaliz|O|TYT|205.15945|174.45951|2153843|2306116
-Fizyoterapi|O|TYT|312.11846|174.45951|714444|2306116
-İnşaat Teknolojisi|O|TYT||198.06174||2219285
-Radyoterapi|O|TYT|304.78027|179.3098|795304|2301077
-İlk ve Acil Yardım|O|TYT|323.01622|244.21483|606943|1627765
-Ortopedik Protez ve Ortez|O|TYT|293.35124|187.1773|933313|2282105
-Tıbbi Görüntüleme Teknikleri|O|TYT|319.35218|233.96676|641423|1777728`;
+// Okulun yayınladığı 2026 yerleştirme tablosu. Satır: Program adı|L veya O|SAY/EA/SÖZ/DİL/TYT|dil/varyant (tek programsa boş)|burslu puan|ücretli veya %50 indirimli en düşük puan|burslu sıra|ücretli veya %50 indirimli en yüksek sıra (bilinmeyen boş kalır)
+const PUAN = `Bilgisayar Mühendisliği|L|SAY|Türkçe|360.33036||133398|
+Bilgisayar Mühendisliği|L|SAY|İngilizce|394.57777|306.46087|90514|134247
+Yazılım Mühendisliği|L|SAY||348.90503|305.45999|129129|235372
+Yapay Zeka Mühendisliği|L|SAY||354.28268|314.74760|129935|234640
+Bilişim Sistemleri Mühendisliği|L|SAY||304.36235||190258|
+Bilişim Sistemleri ve Teknolojileri|L|SAY|Türkçe|289.89691|182.82066|316758|737335
+Bilişim Sistemleri ve Teknolojileri|L|SAY|İngilizce|300.12489|181.08648|246173|352532
+Bilgi Güvenliği Teknolojisi|L|SAY||301.04393|220.11300|222910|388563
+Elektrik ve Elektronik Mühendisliği|L|SAY||393.86194|304.79408|81315|140333
+Elektronik ve Haberleşme Mühendisliği|L|SAY||351.94021||183229|
+Enerji Sistemleri Mühendisliği|L|SAY||304.86315||209163|
+Makine Mühendisliği|L|SAY||362.82847|306.75878|132203|217180
+Mekatronik Mühendisliği|L|SAY||350.00144||166798|
+İnşaat Mühendisliği|L|SAY|Türkçe|321.89387|305.45874|242717|295179
+İnşaat Mühendisliği|L|SAY|İngilizce|323.61076|314.09887|170200|264568
+Endüstri Mühendisliği|L|SAY||393.44886|303.97338|72717|162176
+İşletme Mühendisliği|L|SAY||402.89072|337.80964|113381|215185
+Biyomedikal Mühendisliği|L|SAY||321.93680||251340|
+Mimarlık|L|SAY||327.98488||139892|
+İç Mimarlık|L|SAY|Türkçe|293.49737|208.79187|268313|570307
+İç Mimarlık|L|SAY|İngilizce|300.72780|192.46894|257877|487856
+Hukuk|L|EA||407.36114|369.06580|18743|42914
+Psikoloji|L|EA|Türkçe|350.03845|184.19598|102374|472428
+Psikoloji|L|EA|İngilizce|349.56139|172.14719|86190|192953
+Rehberlik ve Psikolojik Danışmanlık|L|EA||342.16232|321.99250|127978|212198
+Fizik|L|SAY||276.26163|195.37178|320418|558866
+Kimya|L|SAY||287.51431|258.77661|214750|416891
+Matematik ve Bilgisayar Bilimleri|L|SAY||294.40408|191.34333|298372|487542
+İstatistik ve Bilgisayar Bilimleri|L|SAY||295.96403|202.46148|270998|378711
+Aktüerya Bilimleri|L|SAY||244.61696|240.68836|349341|597507
+Moleküler Biyoloji ve Genetik|L|SAY||324.28400|222.13607|155998|436960
+Arkeoloji ve Sanat Tarihi|L|SÖZ||227.01112|||
+İngilizce Mütercim-Tercümanlık|L|DİL||398.50070|205.82871|18821|41361
+Türk Dili ve Edebiyatı|L|SÖZ||263.69414|214.82282|296997|140467
+Tıp|L|SAY||503.56905|479.44733|14773|24742
+Diş Hekimliği|L|SAY||479.73419|444.31117|31284|45818
+Eczacılık|L|SAY||466.05323|427.37293|44964|50603
+Hemşirelik|L|SAY|Türkçe|372.67229|297.51209|132624|195983
+Hemşirelik|L|SAY|İngilizce|360.69701|263.54181|134646|235917
+Fizyoterapi ve Rehabilitasyon|L|SAY|Türkçe|318.68143|203.68315|165195|485160
+Fizyoterapi ve Rehabilitasyon|L|SAY|İngilizce|306.34458|181.75582|212292|514110
+Beslenme ve Diyetetik|L|SAY|Türkçe|289.16328|174.04685|301227|536153
+Beslenme ve Diyetetik|L|SAY|İngilizce|296.54579|207.31840|246148|480704
+Egzersiz ve Spor Bilimleri|L|EA||321.93066|192.85231|129110|617906
+Sağlık Yönetimi|L|EA||250.80646|185.74947|360023|1078093
+İşletme|L|EA|Türkçe|301.03779|191.75847|243440|750782
+İşletme|L|EA|İngilizce|320.40022|164.76767|160962|659260
+İktisat|L|EA||297.64015|190.39802|303459|535261
+Finans, Bankacılık ve Sigortacılık|L|EA|Bankacılık ve Sigortacılık İngilizce|272.65994|215.09339|357242|1147735
+Finans, Bankacılık ve Sigortacılık|L|EA|Finans ve Bankacılık İngilizce|274.65250|215.54907|464134|1143194
+Muhasebe ve Finans Yönetimi|L|EA||281.28388|197.85486|185555|1119322
+Pazarlama|L|EA||251.52479||502369|
+İnsan Kaynakları Yönetimi|L|EA||255.93026||450825|
+Uluslararası İlişkiler|L|EA||306.62649|180.85450|165976|448788
+Siyaset Bilimi|L|EA||283.41278|225.10872|368248|1043819
+Kamu Yönetimi|L|EA||240.40895|174.19026|565970|1076240
+Uluslararası Ticaret ve İşletmecilik|L|EA|Türkçe|298.21350|181.59909|311781|759631
+Uluslararası Ticaret ve İşletmecilik|L|EA|İngilizce|311.01190|186.31951|212429|413407
+Yönetim Bilişim Sistemleri|L|EA||353.08448|231.35806|44318|187409
+Halkla İlişkiler ve Reklamcılık|L|SÖZ|Türkçe|270.44393|238.13070|266401|718842
+Halkla İlişkiler ve Reklamcılık|L|SÖZ|İngilizce|286.82314|224.17036|147424|859413
+Radyo, Televizyon ve Sinema|L|SÖZ|Türkçe|290.68859|189.85887|160374|891470
+Radyo, Televizyon ve Sinema|L|SÖZ|İngilizce|271.83251||106126|
+Görsel İletişim Tasarımı|L|SÖZ||295.36845|223.17012||866799
+Dijital Oyun Tasarımı|L|SAY||292.03427|179.43521|265015|469406
+Yeni Medya ve İletişim|L|SÖZ|Türkçe|269.16682|212.50721|305008|771100
+Yeni Medya ve İletişim|L|SÖZ|İngilizce|276.04224||120553|
+Gastronomi ve Mutfak Sanatları|L|SÖZ|Türkçe|345.62340|185.22773|28659|285302
+Gastronomi ve Mutfak Sanatları|L|SÖZ|İngilizce|361.05563|202.97861|34794|186203
+Turizm İşletmeciliği|L|EA||306.22466|206.03189|200112|951866
+Okul Öncesi Öğretmenliği|L|SÖZ||380.69100|299.29928|18530|59395
+Sınıf Öğretmenliği|L|EA||358.63685|312.37761|101079|245573
+Özel Eğitim Öğretmenliği|L|SÖZ||412.71955|372.71929|7209|12845
+İngilizce Öğretmenliği|L|DİL||398.18934|275.85815|16884|32324
+Türkçe Öğretmenliği|L|SÖZ||326.22646|302.85605|67156|259102
+İlköğretim Matematik Öğretmenliği|L|SAY||305.92843||206457|
+Bilgisayar Programcılığı|O|TYT||327.86229|205.42290|478880|1401205
+Aşçılık|O|TYT||286.80992|170.18579|618945|1347518
+Pastacılık ve Ekmekçilik|O|SÖZ||280.86770|214.31740|689913|1985682
+Sivil Havacılık Kabin Hizmetleri|O|TYT||336.90197|236.51425|323369|761086
+Turizm ve Otel İşletmeciliği|O|TYT||297.93748|199.25057|568680|1575322
+Ağız ve Diş Sağlığı|O|TYT||329.07402|201.52520|270100|1524667
+Ameliyathane Hizmetleri|O|TYT||317.61069|195.94825|516914|1609171
+Anestezi|O|TYT||331.81883|235.69669|477659|767887
+Diyaliz|O|TYT||315.94690|174.19696|533232|2016192
+Fizyoterapi|O|TYT||320.32971|212.44964|525544|1193937
+İnşaat Teknolojisi|O|TYT||317.15021|217.63243|513672|1320140
+Radyoterapi|O|TYT||310.83297|198.95624|600029|2105284
+İlk ve Acil Yardım|O|TYT||338.59992|227.24446|220326|711099
+Ortopedik Protez ve Ortez|O|TYT||295.17991|205.86370|626936|1976418
+Tıbbi Görüntüleme Teknikleri|O|TYT||344.53319|228.00825|359280|750312`;
 // Başarı sırası barajları: [program testi, en büyük başarı sırası, alan adı, gereken puan türü ("" = ilgili puan türü]
 // --- Akreditasyon, indirim ve bölüm bilgisi ---
 const AC = Object.fromEntries(
@@ -665,38 +681,46 @@ PUAN.trim()
   .forEach((l) => {
     const a = l.split("|"),
       n = (x) => (x ? parseFloat(x) : NaN);
-    PT[a[0] + a[1]] = {
-      t: a[2],
-      b: n(a[3]),
-      u: a[4] ? parseFloat(a[4]) : 1e9,
-      sb: n(a[5]),
-      su: a[6] ? parseFloat(a[6]) : -1,
-    };
+    (PT[a[0] + a[1]] ??= { t: a[2], v: [] }).v.push({
+      d: a[3],
+      b: n(a[4]),
+      u: a[5] ? parseFloat(a[5]) : 1e9,
+      sb: n(a[6]),
+      su: a[7] ? parseFloat(a[7]) : -1,
+    });
   });
 const cl = (x) => String(x).replace(/"{3,}/g, '"');
 const cc = (p, pn, pt, sr) => {
-  const r = PT[p.id];
-  if (!r) return null;
-  const hp = pn && pt && r.t == pt && !isNaN(r.b),
-    hs = sr && !isNaN(r.sb);
-  if (!hp && !hs) return null;
-  const hi = (hp && pn >= r.b + 5) || (hs && sr <= r.sb),
-    nr = hp && pn >= r.b - 5,
-    uc = (hp && pn >= r.u) || (hs && sr <= r.su);
-  const [x, c] = hi
-    ? ["Yüksek ihtimalle girer", "ok"]
-    : nr
-      ? ["Taban puana çok yakın, girebilir", "ok"]
-      : uc
-        ? ["Burslu kontenjan için şansı düşük; ücretli kontenjanda girebilir", "no"]
-        : ["Yeterlilik karşılanamadı", "no"];
-  return { x, c, r, hp, hs };
+  const e = PT[p.id];
+  if (!e) return null;
+  let best = null;
+  for (const r of e.v) {
+    const hp = pn && pt && e.t == pt && !isNaN(r.b),
+      hs = sr && !isNaN(r.sb);
+    if (!hp && !hs) continue;
+    const hi = (hp && pn >= r.b + 5) || (hs && sr <= r.sb),
+      nr = hp && pn >= r.b - 5,
+      uc = (hp && pn >= r.u) || (hs && sr <= r.su),
+      lv = hi ? 3 : nr ? 2 : uc ? 1 : 0;
+    if (!best || lv > best.lv) best = { lv, r, hp, hs };
+  }
+  if (!best) return null;
+  const { lv, r, hp, hs } = best;
+  const [x, c] =
+    lv == 3
+      ? ["Yüksek ihtimalle girer", "ok"]
+      : lv == 2
+        ? ["Taban puana çok yakın, girebilir", "ok"]
+        : lv == 1
+          ? ["Burslu kontenjan için şansı düşük; ücretli veya %50 indirimli kontenjanda girebilir", "no"]
+          : ["Yeterlilik karşılanamadı", "no"];
+  return { x, c, r, hp, hs, lg: e.v.length > 1 ? r.d : "" };
 };
 const chance = (p, pn, pt, sr) => {
   const o = cc(p, pn, pt, sr);
   if (!o) return "";
   const { x, c, r } = o;
-  return `<div class="is" style="margin-top:10px"><b>Okulun yayınladığı puan ve sıralamaya göre</b><div style="color:var(--${c});font-weight:600">${x}</div><small>${[o.hp ? "Puanın " + pn + " (taban " + r.b + ")" : "", o.hs ? "Sıran " + sr.toLocaleString("tr-TR") + " (taban sıra " + r.sb.toLocaleString("tr-TR") + ")" : ""].filter(Boolean).join(" · ")}. Kesin sonuç değildir.</small></div>`;
+  return `<div class="is" style="margin-top:10px"><b>Okulun yayınladığı puan ve sıralamaya göre</b><div style="color:var(--${c});font-weight:600">${x}</div><small>${[o.hp ? "Puanın " + pn + " (2026 taban " + r.b + ")" : "", o.hs ? "Sıran " + sr.toLocaleString("tr-TR") + " (2026 taban sıra " + r.sb.toLocaleString("tr-TR") + ")" : ""].filter(Boolean).join(" · ")}. ${o.lg ? "Esas alınan: " + esc(o.lg) + " programı (birden fazla kontenjan var, sana en uygun olan seçildi). " : ""}Kesin sonuç değildir.</small></div>`;
 };
 const bar = (p, sr, pt) =>
   sr && BARAJ.some(([f, m, , t]) => f(p) && sr <= m && !(t && pt && pt !== t))
@@ -1276,7 +1300,7 @@ const ovHtml = (p) => {
   return `<div class="mu" style="margin-top:8px"><div><b style="color:var(--ok)">En çok örtüşen:</b> ${o.ov.length ? esc(o.ov.join(", ")) : "belirgin yok"}</div><div><b style="color:var(--no)">En çok çatışan:</b> ${o.cf.length ? esc(o.cf.join(", ")) : "belirgin yok"}</div><div>Bölümde öne çıkanlar: ${esc(top.join(", "))}</div></div>`;
 };
 const ocard = (p) =>
-  `<div style="margin-top:10px">${/y/.test(p.f) ? '<span class="tag">yetenek sınavı</span>' : ""}${INF[p.id] ? "" : '<div class="mu">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>'}${warn(p)}${elW(p)}${elNote(p)}${ovHtml(p)}${chance(p, S.pn, S.pt, S.sr)}${infoBox(p)}</div>`;
+  `<div style="margin-top:10px">${/y/.test(p.f) ? '<span class="tag">yetenek sınavı</span>' : ""}${INF[p.id] ? "" : '<div class="mu">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>'}${warn(p)}${elW(p)}${elNote(p)}${ovHtml(p)}${bkHtml(p)}${chance(p, S.pn, S.pt, S.sr)}${infoBox(p)}</div>`;
 const tierCard = (l) => {
   if (!(S.sr || (S.pn && S.pt))) return "";
   const b = {};
@@ -1330,6 +1354,33 @@ const ev = (n) => {
     }).catch(() => {});
   } catch {}
 };
+const bkHtml = (p) => {
+  const k = typeof BK != "undefined" && BK[p.n];
+  return k
+    ? `<div class="is" style="margin-top:10px"><b>📘 Kısaca bu bölüm</b><div><b>Ne öğrenilir:</b> ${esc(k.o)}</div><div><b>Mezunlar nerede çalışır:</b> ${esc(k.i)}</div><div><b>Sık yapılan yanlış beklenti:</b> ${esc(k.y)}</div><small>Genel bilgidir; okulun güncel programını ayrıca kontrol et.</small></div>`
+    : "";
+};
+const fbCard = () =>
+  '<div class="card" id="fbc"><h2>Bu öneriler sana uydu mu?</h2><p class="mu">Tek dokunuşla cevapla; sadece bu seçim sayılır, yazdıkların veya cevapların gönderilmez.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="fbb" data-f="fy" style="flex:1;min-width:90px;margin-top:8px">👍 Uydu</button><button class="fbb" data-f="fp" style="flex:1;min-width:90px;margin-top:8px">🤔 Kısmen</button><button class="fbb" data-f="fn" style="flex:1;min-width:90px;margin-top:8px">👎 Uymadı</button></div></div>';
+const bindFb = () => {
+  document.querySelectorAll("#fbc .fbb").forEach((b) => {
+    b.onclick = () => {
+      ev(b.dataset.f);
+      const c = $("fbc");
+      if (c) c.innerHTML = "<h2>Teşekkürler</h2><p class=\"mu\">Geri bildirimin kaydedildi. Bu bilgi önerileri iyileştirmek için sayılıyor.</p>";
+    };
+  });
+};
+const dlv = (x) => (x >= 7 ? "yüksek" : x <= 3 ? "düşük" : "orta");
+const closeCard = (show, kn) => {
+  if (show.length < 2 || Math.abs(show[0].s - show[1].s) > 3) return "";
+  const [a, b] = show,
+    df = D.map((n, i) => ({ n, i, d: Math.abs((a.p.v[i] ?? 4) - (b.p.v[i] ?? 4)) }))
+      .filter((x) => GR[x.i] != "T" && (!kn || kn[x.i]) && x.d >= 3)
+      .sort((x, y) => y.d - x.d)
+      .slice(0, 2);
+  return `<div class="card"><h2>İlk iki öneri birbirine çok yakın</h2><p><b>${esc(nm(a.p))}</b> ve <b>${esc(nm(b.p))}</b> senin profilinle neredeyse aynı uyumda (${a.s} ve ${b.s}). Bu yüzden sıralamayı kesin sayma.${df.length ? " İkisini ayıran en belirgin fark: " + df.map((x) => "<b>" + esc(x.n) + "</b> (" + esc(nm(a.p)) + ": " + dlv(a.p.v[x.i] ?? 4) + ", " + esc(nm(b.p)) + ": " + dlv(b.p.v[x.i] ?? 4) + ")").join(" ve ") + ". Hangisini daha çok istediğini düşünmek kararı kolaylaştırır." : ""}</p></div>`;
+};
 async function admLoad() {
   const a = $("adm");
   if (!OWN) {
@@ -1348,11 +1399,11 @@ async function admLoad() {
     if (!r.ok || !d.days) throw 0;
     const t = d.days[0];
     $("admt").innerHTML =
-      `<p><b>Bugün:</b> ${t.start} / ${d.max} değerlendirme · ${t.people} farklı kişi</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.85rem"><tr>${["Gün", "Kişi", "Değerlendirme", "Sorulara geldi", "Sonucu bastı", "Eleme", "Sonuç gördü", "Bilgi azdı"].map((h) => `<th style="text-align:left;padding:4px">${h}</th>`).join("")}</tr>` +
+      `<p><b>Bugün:</b> ${t.start} / ${d.max} değerlendirme · ${t.people} farklı kişi</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.85rem"><tr>${["Gün", "Kişi", "Değerlendirme", "Sorulara geldi", "Sonucu bastı", "Eleme", "Sonuç gördü", "Bilgi azdı", "👍", "🤔", "👎"].map((h) => `<th style="text-align:left;padding:4px">${h}</th>`).join("")}</tr>` +
       d.days
         .map(
           (r) =>
-            `<tr>${[r.day, r.people, r.start, r.qa, r.fin, r.el, r.res, r.low].map((c) => `<td style="padding:4px;border-top:1px solid var(--bd)">${c}</td>`).join("")}</tr>`,
+            `<tr>${[r.day, r.people, r.start, r.qa, r.fin, r.el, r.res, r.low, r.fy, r.fp, r.fn].map((c) => `<td style="padding:4px;border-top:1px solid var(--bd)">${c}</td>`).join("")}</tr>`,
         )
         .join("") +
       `</table></div><small>Sayaçlar bu sürümden sonrasını gösterir. Kişi sayısı IP adresine göre yaklaşıktır.</small>`;
@@ -1575,7 +1626,7 @@ async function finish() {
         return fl.length
           ? `<div class="card"><h2>Başarı sırası uyarısı</h2><p>${esc(sr.toLocaleString("tr-TR"))}. başarı sırası ve puan türünle şu alanlardaki şartı karşılamıyorsun: ${esc(fl.map(([, m, a, t]) => a + " (" + ({ SAY: "Sayısal, ", EA: "Eşit Ağırlık, " }[t] || "") + "en fazla " + m.toLocaleString("tr-TR") + ". sıra)").join(", "))}. Bu alanlardaki programlar önerilerden çıkarıldı.</p></div>`
           : "";
-      })()}${tierCard([...show, ...oth])}<div id="cmp"></div>` +
+      })()}${tierCard([...show, ...oth])}${closeCard(show, kn)}<div id="cmp"></div>` +
       show
         .map(
           (x, i) =>
@@ -1586,11 +1637,12 @@ async function finish() {
                     return `<div class="mu">${r ? `Uygun ${pool.length} program arasında ${r}. sırada.` : "Uyruk veya program türü seçimine göre başvuru açık olmayabilir."}</div>`;
                   })()
                 : ""
-            }</div></div>${INF[x.p.id] ? "" : `<div class="mu" style="margin-top:8px">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>`}${warn(x.p)}${elW(x.p)}${elNote(x.p)}${ovHtml(x.p)}<div id="dt${i}" class="mu" style="margin-top:10px">Avantajlar, dezavantajlar ve iş potansiyeli hazırlanıyor...</div>${chance(x.p, pn, pt, sr)}${infoBox(x.p)}</div>`,
+            }</div></div>${INF[x.p.id] ? "" : `<div class="mu" style="margin-top:8px">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>`}${warn(x.p)}${elW(x.p)}${elNote(x.p)}${ovHtml(x.p)}<div id="dt${i}" class="mu" style="margin-top:10px">Avantajlar, dezavantajlar ve iş potansiyeli hazırlanıyor...</div>${bkHtml(x.p)}${chance(x.p, pn, pt, sr)}${infoBox(x.p)}</div>`,
         )
         .join("") +
-      `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${esc(nm(x.p))}</b> ${bandTag(x.s)}${simTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>`;
+      `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${esc(nm(x.p))}</b> ${bandTag(x.s)}${simTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>${fbCard()}`;
     ev("res");
+    bindFb();
     bindProf();
     setMsg("Bölümler kaynak notlarıyla yorumlanıyor...");
     const dkey = show.map((x) => x.p.id).join("|"),
