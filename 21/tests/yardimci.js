@@ -51,7 +51,7 @@ function appYukle() {
       setItem: (k, v) => (depo[k] = String(v)),
       removeItem: (k) => delete depo[k],
     },
-    location: { origin: "http://test" },
+    location: { origin: "http://test", hostname: "dau-rehber.pages.dev" },
     navigator: {},
     fetch: async () => ({ ok: true, status: 200, json: async () => ({}) }),
     AbortSignal: { timeout: () => ({}) },
@@ -66,7 +66,7 @@ function appYukle() {
   const kod = ["kartlar.js", "ekler.js", "app.js"].map((f) => fs.readFileSync(path.join(KOK, "site", f), "utf8")).join("\n;\n");
   vm.runInContext(
     kod +
-      "\n;globalThis.__T={score,cc,bl,P,PT,PUAN,INF,BK,GR,D,EG,PRE_:typeof PRE,egOf,elOut,EGMAX,tierOf,closeCard,esc,nm,KV_SURUM,DATA_SURUM,get S(){return S},set S(v){S=v}};",
+      "\n;globalThis.__T={hollandOf,RIASEC,QUICK,AB,funnelHtml,whyNot,askCard,score,cc,bl,P,PT,PUAN,INF,BK,GR,D,EG,PRE_:typeof PRE,egOf,elOut,EGMAX,tierOf,closeCard,esc,nm,KV_SURUM,DATA_SURUM,get S(){return S},set S(v){S=v}};",
     ctx,
     { filename: "site/birlesik.js" },
   );
@@ -100,9 +100,18 @@ async function workerYukle() {
     LIM: { idFromName: () => "main", get: () => ({ fetch: (url, init) => lim.fetch(new Request(url, init)) }) },
   };
   const ORG = "https://dau-rehber.pages.dev";
-  let deepseek = "ok";
+  let deepseek = "ok",
+    siteDurum = "ok";
+  const giden = [];
+  env.TG_TOKEN = "tg-test";
+  env.TG_CHAT = "123";
   const gercekFetch = globalThis.fetch;
   globalThis.fetch = async (u, o) => {
+    if (String(u).includes("api.telegram.org") || String(u).includes("ntfy.sh")) {
+      giden.push({ u: String(u), b: o && o.body });
+      return new Response("{}", { status: 200 });
+    }
+    if (String(u).includes("pages.dev")) return siteDurum == "ok" ? new Response("<html>Bölüm Rehberi</html>") : new Response("yok", { status: 500 });
     if (String(u).includes("deepseek")) {
       if (deepseek == "hata") return new Response("boom", { status: 500 });
       return new Response(JSON.stringify({ choices: [{ message: { content: "{}" }, finish_reason: "stop" }] }), { status: 200 });
@@ -116,6 +125,11 @@ async function workerYukle() {
     );
     return { s: r.status, j: await r.json().catch(() => ({})) };
   };
-  return { cagir, env, depo, ds: (x) => (deepseek = x), geri: () => (globalThis.fetch = gercekFetch), ORG };
+  const zamanlanmis = async (cron) => {
+    const bekle = [];
+    await mod.default.scheduled({ cron }, env, { waitUntil: (p) => bekle.push(p) });
+    await Promise.all(bekle);
+  };
+  return { cagir, env, depo, ds: (x) => (deepseek = x), site: (x) => (siteDurum = x), giden, zamanlanmis, geri: () => (globalThis.fetch = gercekFetch), ORG };
 }
 module.exports = { appYukle, workerYukle, KOK };

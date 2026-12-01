@@ -20,7 +20,31 @@ enabled = true
 # Sayfanın TARAYICIDA açıldığı adres. Birden fazlaysa virgülle ayır. Sonunda / olmasın.
 ALLOWED_ORIGIN = "https://dau-rehber.pages.dev"
 
+# Test sürümü: "npx wrangler deploy --env test" ayrı bir Worker (dau-rehber-api-test) yayınlar.
+# Kendi sayaçları vardır, gerçek öğrencilerin hakkını harcamaz. Gizli değerlerini ayrıca ekle:
+#   npx wrangler secret put TOKEN_SECRET --env test   (DEEPSEEK_API_KEY ve OWNER_KEY için de aynısı)
+[env.test]
+name = "dau-rehber-api-test"
+[env.test.vars]
+ALLOWED_ORIGIN = "https://test.dau-rehber.pages.dev"
+[[env.test.durable_objects.bindings]]
+name = "LIM"
+class_name = "Limiter"
+[[env.test.migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limiter"]
+[env.test.triggers]
+crons = []
+
 # Gizli değerler dosyaya yazılmaz, şu komutlarla eklenir:
 #   npx wrangler secret put DEEPSEEK_API_KEY
 #   npx wrangler secret put TOKEN_SECRET
 #   npx wrangler secret put OWNER_KEY
+# Bildirim (isteğe bağlı, biri yeter): Telegram için TG_TOKEN ve TG_CHAT, ntfy uygulaması için NTFY_TOPIC
+#   npx wrangler secret put TG_TOKEN
+#   npx wrangler secret put TG_CHAT
+#   npx wrangler secret put NTFY_TOPIC
+
+# İzleme: saatlik kontrol (kota, hata oranı, site açık mı) ve pazartesi 06:00 UTC haftalık özet.
+[triggers]
+crons = ["0 * * * *", "0 6 * * 1"]

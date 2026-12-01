@@ -197,7 +197,7 @@ const warn = (p) => {
     ? `<div style="color:var(--no);margin-top:8px"><b>Dikkat:</b> sevmediğini veya zorlandığını belirttiğin şu alanlar bu bölümde yoğun: ${esc(a.map((i) => D[i]).join(", "))}.</div>`
     : "";
 };
-const API = "https://dau-rehber-api.kermes979.workers.dev";
+const API = /^test\./.test(location.hostname) ? "https://dau-rehber-api-test.kermes979.workers.dev" : "https://dau-rehber-api.kermes979.workers.dev"; // test.dau-rehber.pages.dev adresi test Worker'ını kullanır
 let TOK = null,
   STEP = 0,
   OWN = "";
@@ -945,16 +945,22 @@ const wnav = (skip) =>
   `<div style="display:flex;gap:8px;margin-top:14px"><button type="button" data-go="back" style="${GH}">Geri</button>${skip ? `<button type="button" data-go="next" style="${GH}">${skip}</button>` : ""}</div>`;
 let WZ = null;
 function wiz(root, o) {
-  const st = [...root.querySelectorAll(".st")];
-  let i = 0;
+  const vis = () => [...root.querySelectorAll(".st")].filter((e) => !e.hidden);
+  let st = vis(),
+    i = 0;
   const end = () => o.onEnd && o.onEnd();
   const show = (k) => {
     i = Math.max(0, Math.min(st.length - 1, k));
-    st.forEach((e, j) => (e.style.display = j == i ? "" : "none"));
+    [...root.querySelectorAll(".st")].forEach((e) => (e.style.display = e == st[i] ? "" : "none"));
     root.querySelectorAll("[data-go=back]").forEach((b) => (b.style.visibility = i ? "visible" : "hidden"));
     if (o.prog)
       o.prog.textContent =
         o.fin && i == st.length - 1 ? "Son adım" : "Soru " + (i + 1) + " / " + (o.fin ? st.length - 1 : st.length);
+    const fp = st[i] && st[i].querySelector("p");
+    if (fp && i && fp.focus) {
+      fp.setAttribute("tabindex", "-1");
+      fp.focus({ preventScroll: true });
+    }
   };
   root.addEventListener("change", (e) => {
     const s = e.target.closest(".st");
@@ -967,18 +973,42 @@ function wiz(root, o) {
     else i < st.length - 1 ? show(i + 1) : end();
   });
   show(0);
-  return { show };
+  return {
+    show,
+    refresh() {
+      const cur = st[i];
+      st = vis();
+      show(Math.max(0, st.indexOf(cur)));
+    },
+  };
 }
+const QUICK = [0, 1, 2, 3, 5]; // hızlı yolda sorulan ikili sorular: 14 boyutun hepsini kapsar
+S.quick = true;
+const setQuick = (on) => {
+  S.quick = on;
+  document.querySelectorAll("#qaw .st[data-d]").forEach((e) => (e.hidden = on));
+  const a = $("qmq"),
+    b = $("qmd");
+  if (a && b) {
+    a.setAttribute("aria-pressed", on ? "true" : "false");
+    b.setAttribute("aria-pressed", on ? "false" : "true");
+    a.style.background = on ? "var(--btn)" : "var(--sf)";
+    a.style.color = on ? "#fff" : "var(--tx)";
+    b.style.background = on ? "var(--sf)" : "var(--btn)";
+    b.style.color = on ? "var(--tx)" : "#fff";
+  }
+  if (WZ && WZ.refresh) WZ.refresh();
+};
 const qaHtml = () => {
   const rd = (n, v, t) =>
       `<label class="rd" style="min-height:56px"><input type="radio" name="${n}" value="${v}">${esc(t)}</label>`,
     q = (t) => `<p style="font-weight:600;margin:0 0 10px">${esc(t)}</p>`,
     tx = (id, h) => `<textarea id="${id}" style="min-height:${h}px"></textarea>`;
   return (
-    `<div class="card"><h2>Seni daha iyi tanıyalım</h2><p class="mu" id="qp"></p><p class="mu"><small>Doğru ya da yanlış cevap yok, dokunman yeterli.</small></p><div id="qaw">` +
+    `<div class="card"><h2>Seni daha iyi tanıyalım</h2><p class="mu" id="qp" aria-live="polite"></p><p class="mu"><small>Doğru ya da yanlış cevap yok, dokunman yeterli.</small></p><div style="display:flex;gap:8px;margin:6px 0 4px"><button type="button" id="qmq" aria-pressed="true" style="margin:0;padding:9px;font-size:.9rem">Hızlı sonuç (7 soru)</button><button type="button" id="qmd" aria-pressed="false" style="margin:0;padding:9px;font-size:.9rem">Detaylı sonuç</button></div><div id="qaw">` +
     AB.map(
       ([t, a, b], i) =>
-        `<div class="st" data-auto="1">${q(t)}<div class="opts" style="grid-template-columns:1fr">${rd("ab" + i, 0, a[0])}${rd("ab" + i, 1, b[0])}</div>${wnav("Atla")}</div>`,
+        `<div class="st" data-auto="1"${QUICK.includes(i) ? "" : ' data-d="1"'}>${q(t)}<div class="opts" style="grid-template-columns:1fr">${rd("ab" + i, 0, a[0])}${rd("ab" + i, 1, b[0])}</div>${wnav("Atla")}</div>`,
     ).join("") +
     `<div class="st">${q("Zamanın nasıl geçtiğini anlamadığın işler hangileri?")}<p class="mu"><small>Birden fazla seçebilirsin.</small></p><div class="opts" style="grid-template-columns:repeat(2,1fr)">` +
     CH.map(([t], i) => `<label class="rd"><input type="checkbox" name="ch" value="${i}">${esc(t)}</label>`).join("") +
@@ -1000,7 +1030,8 @@ const qaHtml = () => {
   );
 };
 function collect() {
-  const QH = new Set(),
+  const EV = (S.evd = {}),
+    QH = new Set(),
     QE = {},
     ans = [],
     e2 = (d, p) => {
@@ -1013,7 +1044,10 @@ function collect() {
     const k = +c.value,
       o = [a, b][k],
       oo = [a, b][1 - k];
-    o[1].forEach(([d, w]) => e2(d, w));
+    o[1].forEach(([d, w]) => {
+      e2(d, w);
+      if (w > 0) EV[d] = o[0];
+    });
     oo[1].forEach(([d]) => e2(d, -1));
     ans.push({ soru: q, cevap: o[0] });
   });
@@ -1333,13 +1367,21 @@ function ovc(p) {
       .map((a) => D[a[0]]);
   return { ov: t(ov), cf: t(cf) };
 }
+const whyHtml = (p) => {
+  const o = ovc(p),
+    d = S.v.map((x, i) => [i, x, p.v[i] ?? 4]).filter(([i, x, pv]) => GR[i] != "T" && S.kn[i] && x >= 6 && pv >= 6).sort((a, b) => Math.min(b[1], b[2]) - Math.min(a[1], a[2]) || b[1] - a[1]),
+    ev = d.find(([i]) => S.evd && S.evd[i]);
+  if (!d.length) return `<div class="is" style="margin-top:8px"><b>Neden bu bölüm?</b> Cevaplarında bu bölümle belirgin örtüşen bir yön çıkmadı; sıralama genel uyuma dayanıyor.</div>`;
+  const ad = d.slice(0, 2).map(([i]) => D[i].toLowerCase()).join(" ve ");
+  return `<div class="is" style="margin-top:8px"><b>Neden bu bölüm?</b> ${ev ? `"${esc(String(S.evd[ev[0]]).slice(0, 80))}" cevabın ve ` : ""}${ev ? "diğer yanıtların" : "Yanıtların"} ${esc(ad)} alanlarında bölümün istediği düzeye yakın olduğunu gösteriyor.</div>`;
+};
 const ovHtml = (p) => {
   const o = ovc(p),
     top = D.map((n, i) => [i, p.v[i] ?? 4])
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3)
       .map((a) => D[a[0]]);
-  return `<div class="mu" style="margin-top:8px"><div><b style="color:var(--ok)">En çok örtüşen:</b> ${o.ov.length ? esc(o.ov.join(", ")) : "belirgin yok"}</div><div><b style="color:var(--no)">En çok çatışan:</b> ${o.cf.length ? esc(o.cf.join(", ")) : "belirgin yok"}</div><div>Bölümde öne çıkanlar: ${esc(top.join(", "))}</div></div>`;
+  return whyHtml(p) + hollandLine(p) + `<div class="mu" style="margin-top:8px"><div><b style="color:var(--ok)">En çok örtüşen:</b> ${o.ov.length ? esc(o.ov.join(", ")) : "belirgin yok"}</div><div><b style="color:var(--no)">En çok çatışan:</b> ${o.cf.length ? esc(o.cf.join(", ")) : "belirgin yok"}</div><div>Bölümde öne çıkanlar: ${esc(top.join(", "))}</div></div>`;
 };
 const ocard = (p) =>
   `<div style="margin-top:10px">${/y/.test(p.f) ? '<span class="tag">yetenek sınavı</span>' : ""}${INF[p.id] ? "" : '<div class="mu">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>'}${warn(p)}${elW(p)}${elNote(p)}${ovHtml(p)}${bkHtml(p)}${chance(p, S.pn, S.pt, S.sr)}${infoBox(p)}</div>`;
@@ -1529,6 +1571,10 @@ $("go").onclick = async () => {
       S.sc = ["Bir arkadaşın senden hiç bilmediğin bir konuda acil yardım istiyor. Sen ne yapardın ve neden?"];
     $("qa").innerHTML = qaHtml();
     WZ = wiz($("qaw"), { prog: $("qp"), fin: 1 });
+    S.quick = true;
+    setQuick(true);
+    $("qmq").onclick = () => setQuick(true);
+    $("qmd").onclick = () => setQuick(false);
     $("fin").onclick = finish;
     snapSave(1);
     ev("qa");
@@ -1601,6 +1647,7 @@ async function finish() {
       guv = nkn >= 13 ? "yüksek" : nkn >= 8 ? "orta" : "düşük";
     if (guv == "düşük") {
       S.C = null;
+      if (S.quick) setQuick(false);
       $("out").innerHTML =
         `<div class="card"><h2>Daha çok bilgi lazım</h2><p>Şu an sadece ${nkn}/14 alanda yeterli bilgi var; bu kadarla güvenilir bir öneri veremem. Yukarıdaki soruları (özellikle kaydırıcıları) cevapla ve Sonucu göster düğmesine tekrar bas.</p><p class="mu"><small>Bilgi eksik alanlar: ${esc(D.filter((n, i) => !kn[i]).join(", "))}.</small></p></div>`;
       ev("low");
@@ -1650,6 +1697,8 @@ async function finish() {
       S.bsd = Math.sqrt(a.reduce((q, x) => q + (x - m) ** 2, 0) / (a.length || 1));
     }
     S.show = show;
+    S.all = all;
+    S.pool = pool;
     S.v = v;
     S.kn = kn;
     S.fm = new Map(show.map((x) => [fam(x.p), x.p]));
@@ -1681,7 +1730,7 @@ async function finish() {
             }</div></div>${INF[x.p.id] ? "" : `<div class="mu" style="margin-top:8px">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>`}${warn(x.p)}${elW(x.p)}${elNote(x.p)}${ovHtml(x.p)}<div id="dt${i}" class="mu" style="margin-top:10px">Avantajlar, dezavantajlar ve iş potansiyeli hazırlanıyor...</div>${bkHtml(x.p)}${chance(x.p, pn, pt, sr)}${infoBox(x.p)}</div>`,
         )
         .join("") +
-      `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${esc(nm(x.p))}</b> ${bandTag(x.s)}${simTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>${cmpCard([...show, ...oth.slice(0, 6)])}${shareCard()}${fbCard()}`;
+      `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${esc(nm(x.p))}</b> ${bandTag(x.s)}${simTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>${cmpCard([...show, ...oth.slice(0, 6)])}${shareCard()}${askCard()}${fbCard()}`;
     ev("res");
     snapClear();
     recEv(show);

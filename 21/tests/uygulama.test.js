@@ -110,3 +110,43 @@ test("elOut(): iki 'Hayır' bölümü eler, tek 'Hayır' veya cevapsızlık elem
   assert.equal(T.elOut(p), true, "iki Hayır eler");
   T.S = {};
 });
+
+test("hızlı yol: seçilen 5 ikili soru 14 boyutun hepsini kapsar", () => {
+  const { T } = appYukle();
+  const kap = new Set();
+  T.QUICK.forEach((i) => T.AB[i].slice(1).forEach((sec) => sec[1].forEach(([d]) => kap.add(d))));
+  assert.equal(kap.size, 14, "kapsanmayan boyut var: " + [...Array(14).keys()].filter((d) => !kap.has(d)));
+});
+
+test("Holland: her programın 3 harfli, tutarlı kodu var; saf teknik ve saf sosyal vektörler beklenen koda gider", () => {
+  const { T } = appYukle();
+  T.P.forEach((p) => {
+    const h = T.hollandOf(p.v);
+    assert.match(h.kod, /^[RIASEC]{3}$/, p.n);
+    assert.equal(new Set(h.kod).size, 3, p.n);
+  });
+  const tek = Array(14).fill(4);
+  tek[0] = 10; tek[7] = 10; tek[5] = 10;
+  assert.equal(T.hollandOf(tek).kod[0], "I");
+  const sos = Array(14).fill(4);
+  sos[2] = 10; sos[9] = 10; sos[11] = 10;
+  assert.equal(T.hollandOf(sos).kod[0], "S");
+  assert.equal(T.hollandOf(tek).kod, T.hollandOf(tek).kod, "deterministik");
+});
+
+test("yönetici aşama grafiği: düşüşü yüzde olarak gösterir, veri yoksa boş döner", () => {
+  const { T } = appYukle();
+  assert.equal(T.funnelHtml([{ start: 0 }]), "");
+  const h = T.funnelHtml([{ start: 10, qa: 8, fin: 5, res: 4 }, { start: 10, qa: 2, fin: 5, res: 0 }]);
+  assert.match(h, /Hangi aşamada bırakıyorlar/);
+  assert.match(h, /önceki aşamadan %50 düştü/);
+});
+
+test("neden çıkmadı: eleme, baraj ve düzey nedenlerini söyler", () => {
+  const { T } = appYukle();
+  const p = T.P.find((q) => /^Tıp/.test(q.n)) || T.P[0];
+  T.S = { show: [], all: [{ p, s: 30 }], pool: [], lv: "O", u: "TC", sr: 900000, pt: "SAY", v: Array(14).fill(5), kn: Array(14).fill(true) };
+  const m = T.whyNot(p);
+  assert.match(m, /<li>/);
+  assert.ok(/düzeyde|başarı sırası|puan türü/.test(m), m);
+});

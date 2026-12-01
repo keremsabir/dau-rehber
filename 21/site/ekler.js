@@ -279,6 +279,7 @@ function cmpRender() {
 function bindExtras(show, oth, v, kn) {
   const list = [...show, ...oth.slice(0, 6)];
   LASTRES = { show, oth, list, v, kn };
+  bindAsk();
   if (dq("cmb")) dq("cmb").onclick = cmpRender;
   if (dq("shs") && navigator.share) dq("shs").style.display = "";
   document.querySelectorAll("#shc .shb").forEach((b) => {
@@ -334,6 +335,22 @@ function admCsv() {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 2000);
 }
+function funnelHtml(days) {
+  const S = (k) => days.reduce((s, x) => s + (x[k] || 0), 0),
+    st = [["Başladı (değerlendirme)", S("start")], ["Sorulara geldi", S("qa")], ["Sonucu istedi", S("fin")], ["Sonucu gördü", S("res")]],
+    mx = Math.max(1, st[0][1]);
+  if (!st[0][1]) return "";
+  return (
+    '<h3 style="margin:14px 0 4px;font-size:1rem">Hangi aşamada bırakıyorlar? (son 7 gün)</h3>' +
+    st
+      .map(([n, v], i) => {
+        const w = Math.round((100 * v) / mx), kayip = i && st[i - 1][1] ? Math.round(100 * (1 - v / st[i - 1][1])) : 0;
+        return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>' + n + "</span><b>" + v + (i && kayip > 0 ? ' <span class="mu">(önceki aşamadan %' + kayip + " düştü)</span>" : "") + '</b></div><div style="background:var(--bd);border-radius:8px;height:14px"><div style="background:var(--ac);border-radius:8px;height:14px;width:' + w + '%"></div></div></div>';
+      })
+      .join("") +
+    '<small class="mu">Sorulara gelen sayısı yalnızca yazı sonrası ek sorulara geçenleri içerir; sonucu doğrudan görenler bu basamağı atlayabilir.</small>'
+  );
+}
 function admHtml(d) {
   ADM_LAST = d;
   const t = d.days[0],
@@ -354,6 +371,7 @@ function admHtml(d) {
     `<p><b>Bugün:</b> ${t.start} / ${d.max} değerlendirme · ${t.people} farklı kişi</p><p><b>Veri sürümü:</b> ${esc2(DATA_SURUM.ad)}, güncelleme ${DATA_SURUM.tarih}</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.8rem"><tr>${cols.map(([h]) => `<th style="text-align:left;padding:4px">${h}</th>`).join("")}</tr>` +
     d.days.map((r) => `<tr>${cols.map(([, k]) => `<td style="padding:4px;border-top:1px solid var(--bd)">${r[k] ?? 0}</td>`).join("")}</tr>`).join("") +
     `</table></div>` +
+    funnelHtml(d.days) +
     infl +
     (top.length
       ? '<h3 style="margin:14px 0 4px;font-size:1rem">Son 7 günde en çok önerilen bölümler</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.85rem"><tr><th style="text-align:left;padding:4px">Bölüm</th><th style="text-align:left;padding:4px">Önerilme</th><th style="text-align:left;padding:4px">1. sırada</th></tr>' +
@@ -364,7 +382,123 @@ function admHtml(d) {
   );
 }
 window.addEventListener("load", () => {
+  initA11y();
   initKvkk();
   initPersist();
   initResume();
 });
+
+// ===== Holland (RIASEC) eşlemesi: 14 boyuttan türetilen YAKLAŞIK kod. Puana girmez, yalnızca ek doğrulama olarak gösterilir. =====
+// Her harf için [boyut indeksi, ağırlık]. Boyut sırası app.js içindeki D listesiyle aynıdır.
+const RIASEC = {
+  R: [[3, 1], [10, 1], [13, 1]],
+  I: [[0, 1], [7, 1], [5, 0.5]],
+  A: [[1, 1], [4, 0.5]],
+  S: [[2, 1], [9, 0.5], [11, 0.5]],
+  E: [[6, 1], [11, 0.5]],
+  C: [[12, 1], [8, 0.5], [0, 0.3]],
+};
+const RIASEC_AD = { R: "Gerçekçi", I: "Araştırmacı", A: "Sanatçı", S: "Sosyal", E: "Girişimci", C: "Geleneksel" };
+function hollandOf(vec) {
+  const sc = {};
+  for (const h in RIASEC) {
+    const w = RIASEC[h],
+      t = w.reduce((s, [, k]) => s + k, 0);
+    sc[h] = w.reduce((s, [i, k]) => s + k * (vec[i] ?? 4), 0) / t;
+  }
+  const kod = Object.keys(sc)
+    .sort((a, b) => sc[b] - sc[a] || "RIASEC".indexOf(a) - "RIASEC".indexOf(b))
+    .slice(0, 3)
+    .join("");
+  return { kod, sc };
+}
+function hollandLine(p) {
+  if (!S || !S.v || !S.kn) return "";
+  const ö = hollandOf(S.v.map((x, i) => (S.kn[i] ? x : 4))),
+    b = hollandOf(p.v),
+    ort = [...b.kod].filter((h) => ö.kod.includes(h)).length,
+    not = ort >= 2 ? "Holland ile de örtüşüyor." : ort == 1 ? "Holland açısından kısmen örtüşüyor." : "Holland açısından farklı bir tip.";
+  return `<div class="mu" style="margin-top:6px"><small><b>Holland (RIASEC):</b> bölüm ${b.kod} (${[...b.kod].map((h) => RIASEC_AD[h]).join("-")}), sen ${ö.kod}. ${not} <span title="Bu kod aracın 14 boyutundan türetilmiş yaklaşık bir eşlemedir; resmi Holland envanteri değildir.">(yaklaşık)</span></small></div>`;
+}
+
+// ===== Sonuçtan sonra soru: "Neden şu bölüm çıkmadı?" (yapay zekâ kullanmaz, hak harcamaz, en fazla 5 soru) =====
+const ASK_MAX = 5;
+function askCard() {
+  const opts = [...P].sort((a, b) => nm(a).localeCompare(nm(b), "tr")).map((p) => `<option value="${esc2(p.id)}">${esc2(nm(p))}</option>`).join("");
+  return `<div class="card noprint" id="askc"><h2>Merak ettiğin bir bölüm var mı?</h2><p class="mu">Bir bölüm seç; önerilerde neden çıkmadığını ya da hangi sırada olduğunu söyleyeyim. En fazla ${ASK_MAX} soru sorabilirsin.</p><label for="askS">Bölüm</label><select id="askS">${opts}</select><button id="askB" type="button">Neden çıkmadı?</button><div id="askR" aria-live="polite" style="margin-top:10px"></div></div>`;
+}
+function whyNot(p) {
+  const x = S.all.find((y) => y.p == p),
+    pr = S.pool.findIndex((y) => y.p == p) + 1,
+    L = [];
+  if (S.show.some((y) => y.p == p)) return "<p>Bu bölüm zaten önerilerinin arasında, yukarıdaki kartına bak.</p>";
+  if (!S.lv.includes(p.l)) L.push("Seçtiğin düzeyde (lisans / ön lisans) değil.");
+  if (!ok(p, S.u)) L.push("Uyruk seçimine göre bu programa başvuru açık olmayabilir.");
+  const b = bl(p, S.sr, S.pt);
+  if (b) L.push(b.k == "tur" ? `${esc2(b.a)} için ${esc2(b.t)} puan türü gerekiyor; sen ${esc2(S.pt || "puan türü belirtmedin")}.` : `${esc2(b.a)} için başarı sırası ${b.m.toLocaleString("tr-TR")} ve daha iyi olmalı; senin sıran ${S.sr.toLocaleString("tr-TR")}.`);
+  if (elOut(p)) L.push("Evet / Hayır sorularındaki cevapların bu bölümün temel şartlarıyla uyuşmadı.");
+  const o = ovc(p);
+  if (!L.length) {
+    const son = Math.min(...S.show.map((y) => y.s));
+    L.push(`Elemeye takılmadı ama puanı ${x ? x.s : "?"}; önerilen en düşük puan ${son}. Uygun ${S.pool.length} program arasında ${pr}. sırada.`);
+  }
+  return "<ul>" + L.map((t) => "<li>" + t + "</li>").join("") + "</ul>" + (o.cf.length ? `<p class="mu">En çok çatışan yönler: ${esc2(o.cf.join(", "))}.</p>` : "") + (o.ov.length ? `<p class="mu">Örtüşen yönler: ${esc2(o.ov.join(", "))}.</p>` : "");
+}
+function bindAsk() {
+  const b = document.getElementById("askB");
+  if (!b) return;
+  let n = 0;
+  b.onclick = () => {
+    const r = document.getElementById("askR");
+    if (n >= ASK_MAX) {
+      r.textContent = "Bu sonuç için soru hakkın doldu. Daha fazlası için bölüm kartlarındaki ayrıntılara bakabilirsin.";
+      return;
+    }
+    const p = P.find((q) => q.id == document.getElementById("askS").value);
+    if (!p) return;
+    n++;
+    r.innerHTML = `<b>${esc2(nm(p))}</b>${whyNot(p)}<small class="mu">Kalan soru hakkı: ${ASK_MAX - n}</small>`;
+  };
+}
+
+// ===== Okunabilirlik: yazı boyutu ve yüksek kontrast =====
+function initA11y() {
+  const root = document.documentElement;
+  let st = { f: 0, h: 0 };
+  try {
+    st = { ...st, ...JSON.parse(LS.get("dr_a11y") || "{}") };
+  } catch {}
+  const uy = () => {
+    root.classList.remove("fs1", "fs2", "fs3", "hc");
+    if (st.f) root.classList.add("fs" + st.f);
+    if (st.h) root.classList.add("hc");
+    LS.set("dr_a11y", JSON.stringify(st));
+    const c = document.getElementById("a11hc");
+    if (c) c.setAttribute("aria-pressed", st.h ? "true" : "false");
+  };
+  const bar = document.createElement("div");
+  bar.setAttribute("role", "group");
+  bar.setAttribute("aria-label", "Okunabilirlik ayarları");
+  bar.style.cssText = "display:flex;gap:6px;justify-content:flex-end;max-width:760px;margin:0 auto;padding:6px 16px 0";
+  const mk = (id, t, lbl, fn) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.id = id;
+    b.textContent = t;
+    b.setAttribute("aria-label", lbl);
+    b.style.cssText = "margin:0;width:auto;padding:6px 10px;font-size:.85rem;background:var(--sf);color:var(--tx);border:1px solid var(--bd);box-shadow:none";
+    b.onclick = fn;
+    bar.appendChild(b);
+  };
+  mk("a11m", "A−", "Yazıyı küçült", () => ((st.f = Math.max(0, st.f - 1)), uy()));
+  mk("a11p", "A+", "Yazıyı büyüt", () => ((st.f = Math.min(3, st.f + 1)), uy()));
+  mk("a11hc", "Kontrast", "Yüksek kontrastı aç veya kapat", () => ((st.h = st.h ? 0 : 1), uy()));
+  document.body.insertBefore(bar, document.body.firstChild);
+  uy();
+  if (/^test\./.test(location.hostname)) {
+    const t = document.createElement("div");
+    t.textContent = "TEST SÜRÜMÜ: gerçek öğrenciler için değildir";
+    t.style.cssText = "background:#d9480f;color:#fff;text-align:center;font-weight:700;padding:6px";
+    document.body.insertBefore(t, document.body.firstChild);
+  }
+}

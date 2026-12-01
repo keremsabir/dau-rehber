@@ -112,3 +112,67 @@ test("yönetici: şifresiz istatistik yok; yanlış şifre 10 denemeden sonra ki
   assert.equal(r.j.error, "pw_limit");
   c.geri();
 });
+
+test("izleme: sınıra yaklaşınca tek uyarı, dolunca ayrı uyarı; aynı gün tekrar etmez", async () => {
+  const c = await workerYukle();
+  for (let i = 0; i < 160; i++) await bas(c, "20.0." + Math.floor(i / 250) + "." + (i % 250));
+  await c.zamanlanmis("0 * * * *");
+  assert.equal(c.giden.length, 1);
+  assert.match(c.giden[0].b, /yaklaşıldı: 160\/200/);
+  await c.zamanlanmis("0 * * * *");
+  assert.equal(c.giden.length, 1, "aynı uyarı tekrarlanmamalı");
+  for (let i = 160; i < 200; i++) await bas(c, "20.0." + Math.floor(i / 250) + "." + (i % 250));
+  await c.zamanlanmis("0 * * * *");
+  assert.equal(c.giden.length, 2);
+  assert.match(c.giden[1].b, /ulaşıldı/);
+  c.geri();
+});
+
+test("izleme: yüksek hata oranı uyarı verir, az hata vermez", async () => {
+  const c = await workerYukle();
+  c.ds("hata");
+  for (let i = 0; i < 3; i++) await bas(c, "21.1.1." + i);
+  await c.zamanlanmis("0 * * * *");
+  assert.equal(c.giden.length, 0, "3 hata eşik altında");
+  for (let i = 3; i < 7; i++) await bas(c, "21.1.1." + i);
+  await c.zamanlanmis("0 * * * *");
+  assert.equal(c.giden.length, 1);
+  assert.match(c.giden[0].b, /Hata oranı yüksek/);
+  c.geri();
+});
+
+test("izleme: site açılmazsa uyarı, açıksa sessiz", async () => {
+  const c = await workerYukle();
+  await c.zamanlanmis("0 * * * *");
+  assert.equal(c.giden.length, 0);
+  c.site("hata");
+  await c.zamanlanmis("0 * * * *");
+  assert.equal(c.giden.length, 1);
+  assert.match(c.giden[0].b, /Site açılmıyor/);
+  c.geri();
+});
+
+test("izleme: haftalık özet toplamları ve en çok önerilenleri içerir", async () => {
+  const c = await workerYukle();
+  const tok = (await bas(c, "22.2.2.2")).j.token;
+  await c.cagir({ ev: "qa", token: tok }, { ip: "22.2.2.2" });
+  await c.cagir({ ev: "fy", token: tok }, { ip: "22.2.2.2" });
+  await c.cagir({ rec: ["Tıp", "Hukuk"], token: tok }, { ip: "22.2.2.2" });
+  await c.zamanlanmis("0 6 * * 1");
+  assert.equal(c.giden.length, 1);
+  const m = c.giden[0].b;
+  assert.match(m, /Değerlendirme: 1/);
+  assert.match(m, /👍1/);
+  assert.match(m, /Tıp \(1\)/);
+  assert.match(m, /Hukuk \(1\)/);
+  c.geri();
+});
+
+test("izleme: kanal tanımlı değilse hata vermeden sessizce günlüğe yazar", async () => {
+  const c = await workerYukle();
+  delete c.env.TG_TOKEN;
+  c.site("hata");
+  await c.zamanlanmis("0 * * * *");
+  assert.equal(c.giden.length, 0);
+  c.geri();
+});
