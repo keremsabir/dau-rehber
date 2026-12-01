@@ -1,0 +1,27 @@
+name = "dau-rehber-api"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Sayaçlar için Durable Object (worker.js içindeki Limiter sınıfı).
+# Ücretsiz planda yalnızca SQLite tabanlı DO çalışır, bu yüzden new_sqlite_classes.
+[[durable_objects.bindings]]
+name = "LIM"
+class_name = "Limiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limiter"]
+
+# Hata kayıtları: Cloudflare panelinde Workers > dau-rehber-api > Logs bölümünden izlenir.
+[observability]
+enabled = true
+
+[vars]
+# Sayfanın TARAYICIDA açıldığı adres. Birden fazlaysa virgülle ayır. Sonunda / olmasın.
+ALLOWED_ORIGIN = "https://dau-rehber.pages.dev"
+
+# Gizli değerler dosyaya yazılmaz, şu komutlarla eklenir:
+#   npx wrangler secret put DEEPSEEK_API_KEY
+#   npx wrangler secret put TOKEN_SECRET     (uzun rastgele bir metin)
+#   npx wrangler secret put OWNER_KEY        (yönetici şifresi, en az 16 karakter)
+# Hata ayıklama gerekirse geçici olarak:  DEBUG = "1"  (işin bitince sil)
