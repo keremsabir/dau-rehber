@@ -11,9 +11,9 @@ test("92 bölüm yüklü ve her birinin 14 boyutu var", () => {
   T.P.forEach((p) => p.v.forEach((x) => assert.ok(x >= 0 && x <= 9, p.n + " boyut dışı değer")));
 });
 
-test("her bölümün kısa kartı (BK) var", () => {
+test("her bölümün ve bilgi listesindeki her programın kısa kartı (BK) var", () => {
   T.P.forEach((p) => assert.ok(T.BK[p.n] && T.BK[p.n].o && T.BK[p.n].i && T.BK[p.n].y, "kart eksik: " + p.n));
-  assert.equal(Object.keys(T.BK).length, 92);
+  Object.values(T.INF).forEach((q) => assert.ok(T.BK[q.n], "bilgi listesindeki programın kartı yok: " + q.n));
 });
 
 test("puan tablosundaki her ad bölüm listesinde var; puanlar makul aralıkta", () => {

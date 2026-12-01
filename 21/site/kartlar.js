@@ -91,7 +91,12 @@ Yapay Zeka Operatörlüğü|Yapay zekâ araçları ve veri hazırlama, temel pro
 Radyoterapi|Kanser tedavisinde radyoterapi cihazları, doz uygulaması ve hasta pozisyonlandırma (2 yıl).|Radyasyon onkolojisi merkezleri ve hastaneler.|Hekim değil teknik uygulamacıdır; radyasyon güvenliği kuralları çok önemlidir.
 İlk ve Acil Yardım|Acil müdahale, ilk yardım, ambulans uygulamaları ve temel yaşam desteği (2 yıl).|Ambulans servisleri, hastane acilleri, afet ve kurtarma birimleri.|Nöbetli, stresli ve hızlı karar gerektiren bir meslektir; atama şartları ayrıca bakılmalıdır.
 Ortopedik Protez ve Ortez|Protez ve ortez üretimi, anatomi, malzeme bilgisi ve hastaya uyarlama (2 yıl).|Protez-ortez atölyeleri, hastaneler, ortopedi firmaları.|El becerisi ve hastayla birebir çalışma gerekir; üretim kısmı uzun sürer.
-Tıbbi Görüntüleme Teknikleri|Röntgen, BT, MR gibi cihazlarla görüntü alma, hasta pozisyonu ve radyasyon güvenliği (2 yıl).|Hastane radyoloji birimleri, görüntüleme merkezleri.|Rapor yazan hekim değildir; görüntü alan teknik personeldir.`
+Tıbbi Görüntüleme Teknikleri|Röntgen, BT, MR gibi cihazlarla görüntü alma, hasta pozisyonu ve radyasyon güvenliği (2 yıl).|Hastane radyoloji birimleri, görüntüleme merkezleri.|Rapor yazan hekim değildir; görüntü alan teknik personeldir.
+Uluslararası Finans ve Bankacılık|Finans, bankacılık, uluslararası piyasalar, döviz ve risk yönetimi.|Bankalar, finans kuruluşları, çok uluslu şirketlerin finans birimleri.|Borsada kazanç yolu öğretmez; sayısal analiz ve mevzuat ağırlıklıdır.
+Arka-Yüz Yazılım Geliştirme|Sunucu tarafı yazılım, veritabanı, API ve web uygulamalarının arka planı (2 yıl).|Yazılım şirketleri, web ve uygulama geliştirme ekipleri.|Mühendislik kadar derin teori vermez; kendi projelerinle pratik yapmak gerekir.
+Bulut Bilişim Operatörlüğü|Bulut hizmetleri, sunucu ve ağ yönetimi, sanallaştırma temelleri (2 yıl).|IT ve bulut hizmet birimleri, veri merkezleri, teknik destek.|Bulut mimarisini tasarlayan mühendis değil, işletme ve destek rolüdür; sertifikalar gerekebilir.
+Dijital Dönüşüm Elektroniği|Elektronik devreler, sensörler, otomasyon ve akıllı sistemlerin kurulumu ve bakımı (2 yıl).|Sanayi tesisleri, otomasyon ve elektronik servis firmaları.|Yazılım ağırlıklı değildir; uygulama ve bakım ağırlıklıdır.
+Oyun Geliştirme ve Programlama|Temel programlama, oyun motorları, 2D/3D içerik ve basit oyun yapımı (2 yıl).|Oyun ve mobil uygulama stüdyoları, yazılım şirketleri.|Oyun oynamak değildir; programlama ve çok sayıda proje çalışması gerekir.`
   .split("\n")
   .forEach((l) => {
     const [n, o, i, y] = l.split("|");

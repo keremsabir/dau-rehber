@@ -227,7 +227,7 @@ function summaryText() {
   if (!LASTRES) return "";
   const l = LASTRES.show.map((x, i) => {
     const t = tierOf(x.p);
-    return i + 1 + ". " + nm(x.p) + " — " + band(x.s) + (t ? " · " + t : "");
+    return i + 1 + ". " + nm(x.p) + " — " + band(x.s) + " (%" + x.s + ")" + (t ? " · " + t : "");
   });
   return (
     "Bölüm Rehberi özeti (" +
@@ -266,7 +266,7 @@ function cmpRender() {
     '</th><th style="text-align:left;padding:4px">' +
     esc2(nm(b.p)) +
     "</th></tr>" +
-    `<tr><td style="padding:4px;border-top:1px solid var(--bd)">Uyum</td><td style="padding:4px;border-top:1px solid var(--bd)">${band(a.s)} (${a.s})</td><td style="padding:4px;border-top:1px solid var(--bd)">${band(b.s)} (${b.s})</td></tr>` +
+    `<tr><td style="padding:4px;border-top:1px solid var(--bd)">Uyum</td><td style="padding:4px;border-top:1px solid var(--bd)">${band(a.s)} (%${a.s})</td><td style="padding:4px;border-top:1px solid var(--bd)">${band(b.s)} (%${b.s})</td></tr>` +
     `<tr><td style="padding:4px;border-top:1px solid var(--bd)">Yeterlilik</td><td style="padding:4px;border-top:1px solid var(--bd)">${ch(a)}</td><td style="padding:4px;border-top:1px solid var(--bd)">${ch(b)}</td></tr>` +
     rows
       .map(
