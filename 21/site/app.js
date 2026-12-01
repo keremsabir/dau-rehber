@@ -1739,7 +1739,7 @@ async function finish() {
     const all = P.map((p) => {
       const cs = coreState(p, v, kc),
         s = Math.round(score(p, v, av, kn) * cf + 50 * (1 - cf));
-      return { p, cs, s: Math.max(1, s - corePen(cs)) };
+      return { p, cs, sk: skState(p), s: Math.max(1, s - corePen(cs) + skAdj(p)) };
     });
     all.forEach((x) => {
       if (alanOf(x.p).some((id) => (S.al || []).includes(id))) x.s = Math.min(99, x.s + ALAN_BONUS);
@@ -1755,9 +1755,9 @@ async function finish() {
       .sort((a, b) => b.s - a.s);
     const wxs = wants.map((w) => all.find((x) => x.p == w)),
       cand = pool.filter((x) => !wants.includes(x.p)),
-      strict = cand.filter((x) => !x.cs.low.length),
+      strict = cand.filter((x) => !x.cs.low.length && !x.sk.low.length),
       // olmazsa olmazı eksik bölümler önerilmez; ama hiç bölüm kalmazsa boş ekran yerine "en az riskli" olanlar uyarıyla gösterilir
-      rest = strict.length >= 5 ? strict : [...strict, ...cand.filter((x) => x.cs.low.length)];
+      rest = strict.length >= 5 ? strict : [...strict, ...cand.filter((x) => x.cs.low.length || x.sk.low.length)];
     const nk = wxs.length > 1 ? 4 : 5,
       fc = {},
       dv = [],
@@ -1786,6 +1786,10 @@ async function finish() {
       oth = lf.slice(0, 20);
     if (coreGate(show, v, kc)) {
       setMsg("Birkaç şeyi netleştirelim. Aşağıdaki soruları cevapla ve Devam'a bas.");
+      return;
+    }
+    if (fineGate([...wxs, ...rest].map((x) => x.p))) {
+      setMsg("Son birkaç ince soru var. Cevapla ve Devam'a bas.");
       return;
     }
     if (elGate(show)) {
@@ -1829,7 +1833,7 @@ async function finish() {
                     return `<div class="mu">${r ? `Uygun ${pool.length} program arasında ${r}. sırada.` : "Uyruk veya program türü seçimine göre başvuru açık olmayabilir."}</div>`;
                   })()
                 : ""
-            }</div></div>${INF[x.p.id] ? "" : `<div class="mu" style="margin-top:8px">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>`}${warn(x.p)}${elW(x.p)}${elNote(x.p)}${coreNote(x)}${ovHtml(x.p)}${pickBtn(x.p)}<div id="dt${i}" class="mu" style="margin-top:10px">Avantajlar, dezavantajlar ve iş potansiyeli hazırlanıyor...</div>${bkHtml(x.p)}${chance(x.p, pn, pt, sr)}${infoBox(x.p)}</div>`,
+            }</div></div>${INF[x.p.id] ? "" : `<div class="mu" style="margin-top:8px">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>`}${warn(x.p)}${elW(x.p)}${elNote(x.p)}${coreNote(x)}${skNote(x)}${ovHtml(x.p)}${pickBtn(x.p)}<div id="dt${i}" class="mu" style="margin-top:10px">Avantajlar, dezavantajlar ve iş potansiyeli hazırlanıyor...</div>${bkHtml(x.p)}${chance(x.p, pn, pt, sr)}${infoBox(x.p)}</div>`,
         )
         .join("") +
       `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${esc(nm(x.p))}</b> ${bandTag(x.s)}${simTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>${cmpCard(cmpList(show, oth))}${listCard()}${shareCard()}${askCard()}${fbCard()}`;

@@ -258,3 +258,38 @@ test("sadece tek yönü güçlü öğrenci o mesleğe önerilmez: sayısalı 10 
   v = Array(14).fill(5); v[1] = 9;
   assert.equal(T.coreState(mim, v, kn).low.length, 0);
 });
+
+test("yetenek verisi: 92 bölümün hepsinin yetenek listesi var; indeksler geçerli; her istenen yetenek en az bir soruyla ölçülür", () => {
+  const { T } = appYukle();
+  const olculen = new Set();
+  T.FQ.forEach(([q, o]) => { assert.ok(q && o.length >= 2); o.forEach(([, w]) => Object.keys(w).forEach((s) => olculen.add(+s))); });
+  T.P.forEach((p) => {
+    const r = T.SKREQ[p.n];
+    assert.ok(r && Object.keys(r).length >= 2, "yetenek yok: " + p.n);
+    Object.entries(r).forEach(([s, lv]) => { assert.ok(T.SK[+s], p.n); assert.ok(lv >= 4 && lv <= 9, p.n); assert.ok(olculen.has(+s), p.n + " için ölçen soru yok: " + T.SK[+s]); });
+  });
+});
+
+test("ince ayrım: teknoloji ailesinde yazılım/donanım/veri ayıran sorular seçilir; aynı bölümler arasında soru çıkmaz", () => {
+  const { T } = appYukle();
+  const by = (n) => T.P.find((p) => p.n === n);
+  const teknoloji = ["Bilgisayar Mühendisliği", "Elektrik ve Elektronik Mühendisliği", "Yapay Zeka Mühendisliği", "Mekatronik Mühendisliği"].map(by);
+  const qs = T.pickFine(teknoloji);
+  assert.ok(qs.length >= 1 && qs.length <= 4, "soru sayısı " + qs.length);
+  assert.equal(new Set(qs).size, qs.length);
+  const ayni = T.pickFine([by("Aşçılık"), by("Aşçılık"), by("Aşçılık")]);
+  assert.equal(ayni.length, 0, "aynı bölümler için soru sorulmamalı");
+});
+
+test("yetenek cezası: zorlandığını söyleyen öğrenci o bölümden düşer, güçlü olan hafif yükselir", () => {
+  const { T } = appYukle();
+  const dis = T.P.find((p) => p.n === "Diş Hekimliği");
+  const S = T.getS();
+  S.sk = {};
+  assert.equal(T.skAdj(dis), 0, "bilgi yokken ceza olmamalı");
+  S.sk = { 14: -3, 4: -3 }; // elle hassas iş ve kan konusunda zorlanır
+  assert.ok(T.skAdj(dis) <= -20, "ceza " + T.skAdj(dis));
+  assert.equal(T.skState(dis).low.length >= 1, true);
+  S.sk = { 14: 3, 4: 3, 3: 3, 5: 3 }; // hepsinde güçlü
+  assert.ok(T.skAdj(dis) > 0 && T.skState(dis).low.length === 0);
+});
