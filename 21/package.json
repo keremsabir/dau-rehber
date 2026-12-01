@@ -1,1 +1,11 @@
-{"name":"dau-rehber","private":true,"description":"Bölüm Rehberi","scripts":{"test":"node --test"}}
+{
+  "name": "dau-rehber",
+  "private": true,
+  "description": "Bölüm Rehberi",
+  "scripts": {
+    "test": "node --test",
+    "yayinla-site": "npx wrangler pages deploy site --project-name dau-rehber --branch production",
+    "yayinla-sunucu": "npx wrangler deploy",
+    "yayinla": "npm test && npm run yayinla-sunucu && npm run yayinla-site"
+  }
+}

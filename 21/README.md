@@ -38,3 +38,10 @@ Kanal tanımlı değilse bildirim yalnızca Cloudflare günlüğüne yazılır. 
 
 ## Holland (RIASEC)
 `holland_inceleme.csv`: her programın 14 boyuttan türetilen yaklaşık Holland kodu. Danışman sütunları doldurup düzeltirse eşleme tablosu buna göre ayarlanır. Kod puana girmez, kartta ek doğrulama olarak görünür.
+
+## Yayınlama (kısa yol)
+Proje klasöründe terminalde:
+- `npm run yayinla`: önce testleri çalıştırır, hepsi geçerse sunucuyu (Worker) ve siteyi sırayla yayınlar.
+- `npm run yayinla-site`: yalnızca siteyi yayınlar. Dal adı **production** olmalıdır (projenin production dalı budur; `main` yazarsan yayın yalnızca önizleme adresinde görünür).
+- `npm run yayinla-sunucu`: yalnızca Worker'ı yayınlar.
+Not: komutlar `npx wrangler` kullanır; wrangler'a bir kez giriş yapmış olman yeterli (`npx wrangler login`). Yayın komutlarını yalnızca proje klasöründe çalıştır.
