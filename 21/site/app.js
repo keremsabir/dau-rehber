@@ -938,17 +938,22 @@ const AB = [
   ],
 ];
 const CH = [
-  ["Kod yazmak", [5, 0]],
+  // Basit, günlük işler; her biri 1-2 boyuta bağlı. 14 boyutun hepsi en az bir seçenekle ölçülür.
+  ["Kod yazmak veya bilgisayarla uğraşmak", [5, 0]],
+  ["Çizmek, müzik yapmak veya tasarlamak", [1]],
+  ["Sayılarla, hesaplarla uğraşmak", [0, 12]],
   ["Yemek yapmak", [3, 1]],
-  ["Bir şey çizmek veya tasarlamak", [1]],
-  ["Birine bir şey anlatmak", [11, 2]],
-  ["Deney yapmak", [7]],
-  ["Bir ürün satmak", [6]],
-  ["Müzik yapmak", [1]],
+  ["Deney yapmak, merak ettiğimi araştırmak", [7]],
   ["Bozuk şeyleri tamir etmek", [3]],
-  ["Video çekip kurgulamak", [1, 5]],
-  ["İnsanlara yardım etmek", [2]],
   ["Kitap okumak veya yazı yazmak", [4]],
+  ["Video çekip kurgulamak", [1, 5]],
+  ["Birine bir şey anlatmak", [11, 2]],
+  ["İnsanlara yardım etmek", [2]],
+  ["Arkadaşlarla bir grup işi yapmak", [9]],
+  ["Bir ürün satmak veya etkinlik düzenlemek", [6]],
+  ["Tartışmak, görüşümü savunmak", [11, 4]],
+  ["Küçük hataları bulup düzeltmek", [12]],
+  ["Zor bir konuyu uzun süre tek başıma çalışmak", [8, 7]],
   ["Spor yapmak veya doğada olmak", [13, 10]],
 ];
 const HD = ["İyi maaş", "Akademik kariyer", "Kendi işimi kurmak", "Güvenli bir iş", "Yurt dışında çalışmak"];

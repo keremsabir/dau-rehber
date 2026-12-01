@@ -150,3 +150,13 @@ test("neden çıkmadı: eleme, baraj ve düzey nedenlerini söyler", () => {
   assert.match(m, /<li>/);
   assert.ok(/düzeyde|başarı sırası|puan türü/.test(m), m);
 });
+
+test("'Zamanın nasıl geçtiğini anlamadığın işler' listesi 14 boyutun hepsini ölçer, kısa ve sade kalır", () => {
+  const { T } = appYukle();
+  const say = Array(14).fill(0);
+  T.CH.forEach(([, a]) => a.forEach((d) => say[d]++));
+  assert.ok(say.every((x) => x >= 1), "ölçülmeyen boyut: " + say.map((x, i) => (x ? "" : T.D[i])).filter(Boolean));
+  assert.ok(say.every((x) => x <= 3), "tek boyuta fazla ağırlık");
+  assert.ok(T.CH.length <= 16);
+  assert.ok(T.CH.every(([t, a]) => t.length <= 48 && a.length <= 2), "seçenek kısa ve en çok 2 boyuta bağlı olmalı");
+});
