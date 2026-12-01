@@ -211,3 +211,28 @@ test("hayal kartı: güçlü yan, zorlayacak yan ve öneri üretir; kaçış kar
   assert.match(h, /<li>/);
   assert.match(h, /vazgeçirmek için değil/);
 });
+
+test("çekirdek yetenek kapısı: İç Mimarlık için yaratıcılık çekirdektir; açıkça düşükse büyük ceza, bilinmiyorsa küçük ceza, yüksekse ceza yok", () => {
+  const { T } = appYukle();
+  const p = T.P.find((q) => q.n.startsWith("İç Mimarlık"));
+  assert.ok(T.coreDims(p).includes(1), "yaratıcılık çekirdek olmalı");
+  const v = Array(14).fill(5), kn = Array(14).fill(true);
+  v[1] = 2;
+  let cs = T.coreState(p, v, kn);
+  assert.equal(JSON.stringify(cs.low), "[1]");
+  assert.ok(T.corePen(cs) >= 25);
+  kn[1] = false;
+  cs = T.coreState(p, v, kn);
+  assert.equal(JSON.stringify(cs.low), "[]");
+  assert.equal(JSON.stringify(cs.unk), "[1]");
+  assert.equal(T.corePen(cs), T.CORE_PEN_UNK);
+  v[1] = 9; kn[1] = true;
+  assert.equal(T.corePen(T.coreState(p, v, kn)), 0);
+});
+
+test("çekirdek kapısı: çalışma koşulu (T) boyutları çekirdek sayılmaz; ceza üst sınırı 45+8", () => {
+  const { T } = appYukle();
+  T.P.forEach((p) => T.coreDims(p).forEach((i) => assert.notEqual(T.GR[i], "T", p.n)));
+  const v = Array(14).fill(1), kn = Array(14).fill(true);
+  T.P.forEach((p) => assert.ok(T.corePen(T.coreState(p, v, kn)) <= 45, p.n));
+});

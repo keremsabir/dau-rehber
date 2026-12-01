@@ -1734,7 +1734,11 @@ async function finish() {
       return;
     }
     const cf = Math.min(1, (nkn + 3) / 13);
-    const all = P.map((p) => ({ p, s: Math.round(score(p, v, av, kn) * cf + 50 * (1 - cf)) }));
+    const all = P.map((p) => {
+      const cs = coreState(p, v, kn),
+        s = Math.round(score(p, v, av, kn) * cf + 50 * (1 - cf));
+      return { p, cs, s: Math.max(1, s - corePen(cs)) };
+    });
     all.forEach((x) => {
       if (alanOf(x.p).some((id) => (S.al || []).includes(id))) x.s = Math.min(99, x.s + ALAN_BONUS);
       const o = elAns(x.p);
@@ -1748,7 +1752,7 @@ async function finish() {
       .filter((x) => lv.includes(x.p.l) && ok(x.p, u) && !bl(x.p, sr, pt) && !elOut(x.p))
       .sort((a, b) => b.s - a.s);
     const wxs = wants.map((w) => all.find((x) => x.p == w)),
-      rest = pool.filter((x) => !wants.includes(x.p));
+      rest = pool.filter((x) => !wants.includes(x.p) && !x.cs.low.length);
     const nk = wxs.length > 1 ? 4 : 5,
       fs = new Set(wxs.map((x) => fam(x.p))),
       dv = [],
@@ -1774,6 +1778,10 @@ async function finish() {
     dv.sort((a, b) => b.s - a.s);
     const show = [...wxs, ...dv],
       oth = lf.slice(0, 20);
+    if (coreGate(show, v, kn)) {
+      setMsg("Birkaç şeyi netleştirelim. Aşağıdaki soruları cevapla ve Devam'a bas.");
+      return;
+    }
     if (elGate(show)) {
       setMsg("Aşağıda birkaç Evet / Hayır sorusu çıktı. Cevapla ve en alttaki Sonucu göster düğmesine bas.");
       return;
@@ -1815,7 +1823,7 @@ async function finish() {
                     return `<div class="mu">${r ? `Uygun ${pool.length} program arasında ${r}. sırada.` : "Uyruk veya program türü seçimine göre başvuru açık olmayabilir."}</div>`;
                   })()
                 : ""
-            }</div></div>${INF[x.p.id] ? "" : `<div class="mu" style="margin-top:8px">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>`}${warn(x.p)}${elW(x.p)}${elNote(x.p)}${ovHtml(x.p)}${pickBtn(x.p)}<div id="dt${i}" class="mu" style="margin-top:10px">Avantajlar, dezavantajlar ve iş potansiyeli hazırlanıyor...</div>${bkHtml(x.p)}${chance(x.p, pn, pt, sr)}${infoBox(x.p)}</div>`,
+            }</div></div>${INF[x.p.id] ? "" : `<div class="mu" style="margin-top:8px">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>`}${warn(x.p)}${elW(x.p)}${elNote(x.p)}${coreNote(x)}${ovHtml(x.p)}${pickBtn(x.p)}<div id="dt${i}" class="mu" style="margin-top:10px">Avantajlar, dezavantajlar ve iş potansiyeli hazırlanıyor...</div>${bkHtml(x.p)}${chance(x.p, pn, pt, sr)}${infoBox(x.p)}</div>`,
         )
         .join("") +
       `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${esc(nm(x.p))}</b> ${bandTag(x.s)}${simTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>${cmpCard(cmpList(show, oth))}${listCard()}${shareCard()}${askCard()}${fbCard()}`;

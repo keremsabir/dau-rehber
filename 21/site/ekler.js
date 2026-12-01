@@ -673,6 +673,74 @@ function dreamCard(x) {
   if (b) notlar.push(b.k == "tur" ? esc2(b.a) + " için " + esc2(b.t) + " puan türü gerekiyor." : esc2(b.a) + " için başarı sırası " + b.m.toLocaleString("tr-TR") + " ve daha iyi olmalı; senin sıran " + S.sr.toLocaleString("tr-TR") + ".");
   else if (o) notlar.push(esc2(o.x));
   if (elOut(p)) notlar.push('Evet / Hayır sorularında bu bölümün temel şartlarına "Hayır" dedin; yine de bölümü merak ediyorsan şartları okuldan öğren.');
+  if (x.cs && x.cs.low.length) notlar.unshift('<b style="color:var(--no)">Çekirdek yetenek:</b> bu bölümün asıl istediği yönlerde (' + x.cs.low.map(ad).join(", ") + ') zorlandığını belirttin. Hayalin bu olabilir; yine de bu yönleri geliştirmek ya da bir danışmanla konuşmak önemli.');
   const alan = alanOf(p).filter((id) => (S.al || []).includes(id));
   return `<div class="card noprint" style="border-left:4px solid var(--btn)"><h2>Hayalin: ${esc2(nm(p))}</h2><p>Uyum: <b>${esc2(band(x.s))} · %${x.s}</b>. Bu oran seni bu bölümden vazgeçirmek için değil, nelerin seni desteklediğini ve nelere hazırlanman gerektiğini göstermek için.</p>${alan.length ? "<p class='mu'><small>İlgilendiğin alanlardan biri: " + esc2(ALAN.find((a) => a[0] == alan[0])[1]) + ".</small></p>" : ""}<p><b style="color:var(--ok)">Güçlü yanların:</b> ${guc.length ? guc.map(ad).join(", ") + " alanlarında bölümün istediği düzeye yakınsın." : "Henüz bölümle belirgin örtüşen bir yön yakalayamadık; kaydırıcılarla ve detaylı sorularla netleşir."}</p>${zor.length ? '<p><b style="color:var(--no)">Seni zorlayabilecekler:</b> ' + zor.map(ad).join(", ") + ".</p><ul>" + zor.map((i) => "<li>" + esc2(DREAM_ONERI[i]) + "</li>").join("") + "</ul>" : ""}${bil.length ? '<p class="mu"><small>Henüz öğrenemediğimiz ama bölümün istediği yönler: ' + bil.map(ad).join(", ") + ". Detaylı sonuç sorularıyla netleşir.</small></p>" : ""}${notlar.length ? "<p><b>Puan ve şartlar:</b> " + notlar.join(" ") + "</p>" : ""}</div>`;
+}
+
+// ===== Çekirdek yetenek kapısı =====
+// Bir bölümün çekirdeği: bölümün çok yüksek (8+) istediği yetenek/ilgi boyutları (örn. İç Mimarlık için yaratıcılık-tasarım).
+// Ortalama puan, çekirdek eksikliğini diğer boyutlarla kapatabildiği için ayrıca kontrol edilir:
+//  - Öğrenci çekirdek boyutta AÇIKÇA düşükse (≤3, bilinen): büyük ceza ve bölüm önerilerden çıkar (hayal bölüm hariç, o uyarıyla gösterilir).
+//  - Çekirdek boyut hakkında hiç bilgi yoksa: önce öğrenciye sorulur; cevaplanmazsa küçük ceza ve uyarı.
+const CORE_ESIK = 8,
+  CORE_LOW = 3,
+  CORE_PEN_UNK = 8;
+const coreDims = (p) => p.v.map((x, i) => [x, i]).filter(([x, i]) => x >= CORE_ESIK && GR[i] != "T").map(([, i]) => i);
+const coreState = (p, v, kn) => {
+  const c = coreDims(p);
+  return { low: c.filter((i) => kn[i] && v[i] <= CORE_LOW), unk: c.filter((i) => !kn[i]) };
+};
+const corePen = (cs) => (cs.low.length ? Math.min(45, 25 + 10 * (cs.low.length - 1)) : 0) + (cs.unk.length ? CORE_PEN_UNK : 0);
+const CORE_SORU = [
+  "Matematik ve sayılarla uğraşmada kendini nasıl görüyorsun?",
+  "Çizim, tasarım ve yeni fikir üretmede kendini nasıl görüyorsun?",
+  "İnsanlarla birebir ilgilenmeyi (dinlemek, yardım etmek, bakım vermek) kendine ne kadar yakın buluyorsun?",
+  "Elle yapılan, uygulamalı işlerde kendini nasıl görüyorsun?",
+  "Çok okuyup yazmada kendini nasıl görüyorsun?",
+  "Bilgisayar ve teknolojiyle uğraşmada kendini nasıl görüyorsun?",
+  "İş kurma, satış ve ikna etme konusunda kendini nasıl görüyorsun?",
+  "Fen, deney ve araştırma konusunda kendini nasıl görüyorsun?",
+  "",
+  "",
+  "",
+  "",
+  "Titiz, ayrıntıcı ve hatasız çalışmada kendini nasıl görüyorsun?",
+  "",
+];
+function coreGate(show, v, kn) {
+  if (S.coreDone) return false;
+  const say = new Map();
+  show.forEach((x) => coreState(x.p, v, kn).unk.forEach((d) => say.set(d, (say.get(d) || 0) + 1)));
+  const dims = [...say.keys()].filter((d) => CORE_SORU[d]).sort((a, b) => say.get(b) - say.get(a)).slice(0, 2);
+  S.coreDone = 1;
+  if (!dims.length) return false;
+  const ps = (d) => show.filter((x) => coreState(x.p, v, kn).unk.includes(d)).map((x) => nm(x.p)).slice(0, 3).join(", ");
+  if (dq("cg")) dq("cg").remove();
+  const rd = (n, i, t) => '<label class="rd"><input type="radio" name="' + n + '" value="' + i + '">' + esc2(t) + "</label>";
+  dq("qa").insertAdjacentHTML(
+    "beforeend",
+    '<div class="card" id="cg"><h2>Bir şeyi netleştirelim</h2><p class="mu">Önerdiğimiz bölümlerin asıl istediği bazı yetenekler cevaplarında görünmedi. Yanlış öneri vermemek için soruyoruz.</p>' +
+      dims.map((d) => '<div class="qb" style="margin-bottom:12px"><p style="font-weight:600;margin:0 0 4px">' + esc2(CORE_SORU[d]) + '</p><p class="mu" style="margin:0 0 8px"><small>Örneğin: ' + esc2(ps(d)) + '</small></p><div class="opts" style="grid-template-columns:repeat(3,1fr)">' + rd("cg" + d, 0, "İyiyim") + rd("cg" + d, 1, "Orta") + rd("cg" + d, 2, "Zorlanırım") + "</div></div>").join("") +
+      '<button id="cgb" type="button">Devam</button></div>',
+  );
+  dq("cgb").onclick = () => {
+    S.ve = S.ve || [];
+    dims.forEach((d) => {
+      const c = document.querySelector("input[name=cg" + d + "]:checked");
+      if (c) S.ve[d] = [8, 5, 2][+c.value];
+    });
+    dq("cg").remove();
+    dq("out").scrollIntoView({ behavior: "smooth" });
+    finish();
+  };
+  dq("cg").scrollIntoView({ behavior: "smooth" });
+  return true;
+}
+function coreNote(x) {
+  const ad = (i) => esc2(D[i].toLocaleLowerCase("tr"));
+  if (!x.cs) return "";
+  if (x.cs.low.length) return '<div style="color:var(--no);margin-top:8px"><b>Çekirdek yetenek uyarısı:</b> Bu bölümün asıl istediği yönlerde (' + x.cs.low.map(ad).join(", ") + ') zorlandığını belirttin. Bu bölümde zorlanabilirsin.</div>';
+  if (x.cs.unk.length) return '<div class="mu" style="margin-top:8px"><small>Bu bölümün asıl istediği yönler (' + x.cs.unk.map(ad).join(", ") + ") hakkında cevaplarında bilgi yoktu; puanı biraz düşük tuttuk.</small></div>";
+  return "";
 }
