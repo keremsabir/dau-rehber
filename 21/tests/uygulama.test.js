@@ -160,3 +160,18 @@ test("'Zamanın nasıl geçtiğini anlamadığın işler' listesi 14 boyutun hep
   assert.ok(T.CH.length <= 16);
   assert.ok(T.CH.every(([t, a]) => t.length <= 48 && a.length <= 2), "seçenek kısa ve en çok 2 boyuta bağlı olmalı");
 });
+
+test("detaylı yol soruları: geçerli boyutlar, makul ağırlıklar, sade yapı", () => {
+  const { T } = appYukle();
+  const gec = (d) => Number.isInteger(d) && d >= 0 && d < 14;
+  T.DQ.forEach((g) => {
+    if (g.o) g.o.forEach(([t, ef]) => ef.forEach(([d, w]) => assert.ok(gec(d) && w > 0 && w <= 3, t)));
+    if (g.r) {
+      assert.equal(g.L.length, 3);
+      assert.equal(g.W.length, 3);
+      g.r.forEach(([, d]) => assert.ok(gec(d)));
+      assert.ok(g.r.length <= 5, "bir adımda en çok 5 satır");
+    }
+  });
+  assert.ok(T.DQ.length <= 6);
+});

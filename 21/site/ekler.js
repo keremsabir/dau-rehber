@@ -94,6 +94,8 @@ function readAns() {
   const a = { r: {}, c: [], t: {} };
   document.querySelectorAll("#qaw input[type=radio]:checked").forEach((x) => (a.r[x.name] = x.value));
   document.querySelectorAll("#qaw input[name=ch]:checked").forEach((x) => a.c.push(x.value));
+  a.m = a.m || [];
+  document.querySelectorAll("#qaw input[name^=dqm]:checked").forEach((x) => a.m.push([x.name, x.value]));
   document.querySelectorAll("#qaw textarea").forEach((x) => {
     if (x.value) a.t[x.id] = x.value;
   });
@@ -123,6 +125,7 @@ function snapSave(first) {
   }
   o.tok = TOK;
   o.step = STEP;
+  o.q = S.quick !== false;
   o.ans = readAns();
   LS.set("dr_s", JSON.stringify(o));
 }
@@ -147,6 +150,11 @@ function snapResume(o) {
     const e = document.querySelector(`#qaw input[name="${nm}"][value="${v}"]`);
     if (e) e.checked = true;
   });
+  (a.m || []).forEach(([n, v]) => {
+    const e = document.querySelector(`#qaw input[name="${n}"][value="${v}"]`);
+    if (e) e.checked = true;
+  });
+  initQaMode(o.q !== false);
   (a.c || []).forEach((v) => {
     const e = document.querySelector(`#qaw input[name=ch][value="${v}"]`);
     if (e) e.checked = true;
@@ -154,7 +162,7 @@ function snapResume(o) {
   Object.entries(a.t || {}).forEach(([id, v]) => {
     if (dq(id)) dq(id).value = v;
   });
-  const steps = [...dq("qaw").querySelectorAll(".st")];
+  const steps = [...dq("qaw").querySelectorAll(".st")].filter((e) => !e.hidden);
   let i = steps.findIndex((s) => s.querySelector("input[type=radio]") && !s.querySelector("input:checked"));
   if (i < 0) i = steps.length - 1;
   WZ.show(i);

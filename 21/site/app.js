@@ -1001,6 +1001,24 @@ function wiz(root, o) {
     },
   };
 }
+// Detaylı yolda eklenen sorular. Hepsi dokunarak cevaplanır; her seçenek [boyut, ağırlık] çiftlerine bağlıdır.
+// m: çoklu seçim; L/W: satır başına 3 seçenek ve her birinin ağırlığı; r: [satır metni, boyut]; e: yalnızca bilgi (puana girmez).
+const DQ = [
+  { m: 1, q: "Okulda hangi dersleri seviyorsun?", h: "Birden fazla seçebilirsin.", o: [["Matematik", [[0, 2]]], ["Fizik", [[0, 2], [7, 1]]], ["Kimya veya Biyoloji", [[7, 2]]], ["Edebiyat veya Türkçe", [[4, 2]]], ["Tarih, coğrafya veya felsefe", [[4, 2]]], ["Yabancı dil", [[4, 1], [11, 1]]], ["Bilişim", [[5, 2]]], ["Resim veya müzik", [[1, 2]]], ["Beden eğitimi", [[13, 2]]]] },
+  { q: "Kendini nasıl görüyorsun?", h: "Her satırda sana en yakın olanı seç.", L: ["İyi", "Orta", "Pek değil"], W: [3, 0, -2], r: [["Matematik ve problem çözme", 0], ["Yazı yazma ve anlatma", 4], ["Çizim, tasarım, hayal gücü", 1], ["Elle ve teknik işler", 3]] },
+  { q: "Bunlar sana nasıl gelir?", h: "Her satırda birini seç.", L: ["Sorun değil", "Olur", "İstemem"], W: [3, 0, -2], r: [["Kalabalık önünde konuşmak", 11], ["Yoğun ders ve sınav temposu", 8], ["Gün boyu ayakta veya fiziksel iş", 13], ["Hasta, çocuk gibi insanlarla birebir ilgilenmek", 2], ["Çok titiz çalışıp hata bırakmamak", 12]] },
+  { m: 1, q: "Mezun olunca nerede çalıştığını hayal edersin?", h: "Birden fazla seçebilirsin.", o: [["Ofiste, ekran başında", [[12, 1], [5, 1]]], ["Hastane veya klinikte", [[2, 2], [12, 1]]], ["Okulda, sınıfta", [[2, 2], [11, 1]]], ["Laboratuvar veya atölyede", [[7, 2], [3, 1]]], ["Sahada, şantiyede, dışarıda", [[10, 2], [13, 1]]], ["Otel, restoran, havalimanında", [[2, 2], [9, 1]]], ["Stüdyo, sahne, medyada", [[1, 2], [11, 1]]]] },
+  { e: 1, q: "Derslerin İngilizce olması senin için…", L: ["Rahatım", "Zorlanırım ama olur", "İstemem"] },
+];
+const dqHtml = (rd, q) =>
+  DQ.map((g, gi) => {
+    const hd = q(g.q) + (g.h ? `<p class="mu"><small>${esc(g.h)}</small></p>` : "");
+    if (g.m)
+      return `<div class="st" data-d="1">${hd}<div class="opts" style="grid-template-columns:repeat(2,1fr)">${g.o.map(([t], i) => `<label class="rd"><input type="checkbox" name="dqm${gi}" value="${i}">${esc(t)}</label>`).join("")}</div>${wnav("Devam")}</div>`;
+    if (g.e)
+      return `<div class="st" data-d="1" data-auto="1">${hd}<div class="opts" style="grid-template-columns:1fr">${g.L.map((t, i) => rd("dq" + gi + "_0", i, t)).join("")}</div>${wnav("Atla")}</div>`;
+    return `<div class="st" data-d="1">${hd}${g.r.map(([t], k) => `<div class="qb" style="margin-bottom:8px"><div style="font-weight:600;margin-bottom:6px">${esc(t)}</div><div class="opts" style="grid-template-columns:repeat(3,1fr)">${g.L.map((l, i) => rd("dq" + gi + "_" + k, i, l)).join("")}</div></div>`).join("")}${wnav("Devam")}</div>`;
+  }).join("");
 const QUICK = [0, 1, 2, 3, 5]; // hızlı yolda sorulan ikili sorular: 14 boyutun hepsini kapsar
 S.quick = true;
 const setQuick = (on) => {
@@ -1017,6 +1035,12 @@ const setQuick = (on) => {
     b.style.color = on ? "var(--tx)" : "#fff";
   }
   if (WZ && WZ.refresh) WZ.refresh();
+};
+const initQaMode = (q) => {
+  S.quick = q;
+  setQuick(q);
+  $("qmq").onclick = () => setQuick(true);
+  $("qmd").onclick = () => setQuick(false);
 };
 const qaHtml = () => {
   const rd = (n, v, t) =>
@@ -1043,6 +1067,7 @@ const qaHtml = () => {
             `<div class="qb" style="margin-bottom:8px"><div style="font-weight:600;margin-bottom:6px">${esc(t)}</div><div class="opts" style="grid-template-columns:repeat(3,1fr)">${rd("sa" + i, 0, "Pek değil")}${rd("sa" + i, 1, "Orta")}${rd("sa" + i, 2, "Çok")}</div></div>`,
         ).join("") +
         `${wnav("Devam")}</div>`) +
+    dqHtml(rd, q) +
     `<div class="st">${q("Eklemek istediğin bir şey var mı? (isteğe bağlı)")}${tx("oq0", 70)}<details style="margin-top:10px"><summary>İki kısa senaryo (isteğe bağlı)</summary>` +
     S.sc.map((t, i) => `<div class="qb"><label for="sc${i}">${esc(t)}</label>${tx("sc" + i, 80)}</div>`).join("") +
     `</details><button id="fin" style="margin-top:14px">Sonucu göster</button><div id="qm" class="mu" style="margin-top:10px"></div>${wnav("")}</div></div></div>`
@@ -1079,6 +1104,29 @@ function collect() {
       const c = document.querySelector(`input[name=sa${i}]:checked`);
       return c ? [2, 5, 8][+c.value] : null;
     });
+  S.en = -1;
+  DQ.forEach((g, gi) => {
+    if (g.m) {
+      const ch = [...document.querySelectorAll(`input[name=dqm${gi}]:checked`)].map((x) => g.o[+x.value]);
+      ch.forEach((c) => c[1].forEach(([d, w]) => e2(d, w)));
+      if (ch.length) ans.push({ soru: g.q, cevap: ch.map((c) => c[0]).join(", ") });
+    } else if (g.e) {
+      const c = document.querySelector(`input[name=dq${gi}_0]:checked`);
+      if (c) {
+        S.en = +c.value;
+        ans.push({ soru: g.q, cevap: g.L[+c.value] });
+      }
+    } else {
+      const tx = [];
+      g.r.forEach(([t, d], k) => {
+        const c = document.querySelector(`input[name=dq${gi}_${k}]:checked`);
+        if (!c) return;
+        if (g.W[+c.value]) e2(d, g.W[+c.value]);
+        tx.push(t + ": " + g.L[+c.value]);
+      });
+      if (tx.length) ans.push({ soru: g.q, cevap: tx.join("; ") });
+    }
+  });
   const h = document.querySelector("input[name=hd]:checked");
   if (h) ans.push({ soru: "Mezun olunca en çok neyi önemsiyorsun", cevap: HD[+h.value] });
   const fr = cl($("oq0").value.trim().slice(0, 500));
@@ -1591,10 +1639,7 @@ $("go").onclick = async () => {
       S.sc = ["Bir arkadaşın senden hiç bilmediğin bir konuda acil yardım istiyor. Sen ne yapardın ve neden?"];
     $("qa").innerHTML = qaHtml();
     WZ = wiz($("qaw"), { prog: $("qp"), fin: 1 });
-    S.quick = true;
-    setQuick(true);
-    $("qmq").onclick = () => setQuick(true);
-    $("qmd").onclick = () => setQuick(false);
+    initQaMode(true);
     $("fin").onclick = finish;
     snapSave(1);
     ev("qa");
@@ -1731,7 +1776,7 @@ async function finish() {
       ...wants,
     ].filter((p) => bl(p, sr, pt));
     $("out").innerHTML =
-      `<div class="card noprint"><h2>Seni böyle gördüm</h2><div>${esc(r2.ozet)}</div><details style="margin-top:10px"><summary>Profilini düzelt (isteğe bağlı)</summary>${profHtml(v, kn, show[0].p)}</details>${S.bsd < 8 ? '<p class="mu"><small><b>Not:</b> Cevapların bölümler arasında belirgin fark yaratmadı, bu yüzden "Çok uyumlu" etiketi verilmedi. Kaydırıcılarda ve seçimlerde net tercihlerini işaretlemek sonucu netleştirir.</small></p>' : ""}<p class="mu"><small>Güven düzeyi: <b>${guv}</b> (${nkn}/14 boyutta yeterli bilgi var).</small></p>${((pn && pt) || sr) && !PUAN.trim() ? '<p class="mu">Okulun puan ve sıralama tablosu henüz eklenmediği için yeterlilik karşılaştırması yapılamıyor.</p>' : ""}</div>${(() => {
+      `<div class="card noprint"><h2>Seni böyle gördüm</h2><div>${esc(r2.ozet)}</div><details style="margin-top:10px"><summary>Profilini düzelt (isteğe bağlı)</summary>${profHtml(v, kn, show[0].p)}</details>${S.bsd < 8 ? '<p class="mu"><small><b>Not:</b> Cevapların bölümler arasında belirgin fark yaratmadı, bu yüzden "Çok uyumlu" etiketi verilmedi. Kaydırıcılarda ve seçimlerde net tercihlerini işaretlemek sonucu netleştirir.</small></p>' : ""}<p class="mu"><small>Güven düzeyi: <b>${guv}</b> (${nkn}/14 boyutta yeterli bilgi var).</small></p>${S.en > 0 ? '<p class="mu"><small><b>Eğitim dili:</b> Bazı programların dersleri İngilizce olabilir. Önerilen programların eğitim dilini ve hazırlık sınıfı şartını okuldan doğrula.</small></p>' : ""}${((pn && pt) || sr) && !PUAN.trim() ? '<p class="mu">Okulun puan ve sıralama tablosu henüz eklenmediği için yeterlilik karşılaştırması yapılamıyor.</p>' : ""}</div>${(() => {
         const fl = sr ? BARAJ.filter((b) => bar2.some((p) => b[0](p))) : [];
         return fl.length
           ? `<div class="card"><h2>Başarı sırası uyarısı</h2><p>${esc(sr.toLocaleString("tr-TR"))}. başarı sırası ve puan türünle şu alanlardaki şartı karşılamıyorsun: ${esc(fl.map(([, m, a, t]) => a + " (" + ({ SAY: "Sayısal, ", EA: "Eşit Ağırlık, " }[t] || "") + "en fazla " + m.toLocaleString("tr-TR") + ". sıra)").join(", "))}. Bu alanlardaki programlar önerilerden çıkarıldı.</p></div>`
