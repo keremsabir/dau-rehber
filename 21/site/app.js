@@ -1395,7 +1395,7 @@ const ovHtml = (p) => {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3)
       .map((a) => D[a[0]]);
-  return whyHtml(p) + hollandLine(p) + `<div class="mu" style="margin-top:8px"><div><b style="color:var(--ok)">En çok örtüşen:</b> ${o.ov.length ? esc(o.ov.join(", ")) : "belirgin yok"}</div><div><b style="color:var(--no)">En çok çatışan:</b> ${o.cf.length ? esc(o.cf.join(", ")) : "belirgin yok"}</div><div>Bölümde öne çıkanlar: ${esc(top.join(", "))}</div></div>`;
+  return whyHtml(p) + `<details class="mu" style="margin-top:8px"><summary><small>Ayrıntı: örtüşen yönler ve Holland kodu</small></summary>` + hollandLine(p) + `<div class="mu" style="margin-top:8px"><div><b style="color:var(--ok)">En çok örtüşen:</b> ${o.ov.length ? esc(o.ov.join(", ")) : "belirgin yok"}</div><div><b style="color:var(--no)">En çok çatışan:</b> ${o.cf.length ? esc(o.cf.join(", ")) : "belirgin yok"}</div><div>Bölümde öne çıkanlar: ${esc(top.join(", "))}</div></div></details>`;
 };
 const ocard = (p) =>
   `<div style="margin-top:10px">${/y/.test(p.f) ? '<span class="tag">yetenek sınavı</span>' : ""}${INF[p.id] ? "" : '<div class="mu">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>'}${warn(p)}${elW(p)}${elNote(p)}${ovHtml(p)}${bkHtml(p)}${chance(p, S.pn, S.pt, S.sr)}${infoBox(p)}</div>`;
@@ -1726,12 +1726,12 @@ async function finish() {
       ...wants,
     ].filter((p) => bl(p, sr, pt));
     $("out").innerHTML =
-      `<div class="card noprint"><h2>Seni böyle gördüm</h2><div>${esc(r2.ozet)}</div>${profHtml(v, kn, show[0].p)}${S.bsd < 8 ? '<p class="mu"><small><b>Not:</b> Cevapların bölümler arasında belirgin fark yaratmadı, bu yüzden "Çok uyumlu" etiketi verilmedi. Kaydırıcılarda ve seçimlerde net tercihlerini işaretlemek sonucu netleştirir.</small></p>' : ""}<p class="mu"><small>Güven düzeyi: <b>${guv}</b> (${nkn}/14 boyutta yeterli bilgi var). Uyum bantları (Çok uyumlu, Uyumlu, Kısmen uyumlu) yazdıklarınla bölümün ilgi ve yetenek uyumunu gösterir; kabul edilme veya başarı ihtimali değildir.</small></p>${((pn && pt) || sr) && !PUAN.trim() ? '<p class="mu">Okulun puan ve sıralama tablosu henüz eklenmediği için yeterlilik karşılaştırması yapılamıyor.</p>' : ""}</div>${(() => {
+      `<div class="card noprint"><h2>Seni böyle gördüm</h2><div>${esc(r2.ozet)}</div><details style="margin-top:10px"><summary>Profilini düzelt (isteğe bağlı)</summary>${profHtml(v, kn, show[0].p)}</details>${S.bsd < 8 ? '<p class="mu"><small><b>Not:</b> Cevapların bölümler arasında belirgin fark yaratmadı, bu yüzden "Çok uyumlu" etiketi verilmedi. Kaydırıcılarda ve seçimlerde net tercihlerini işaretlemek sonucu netleştirir.</small></p>' : ""}<p class="mu"><small>Güven düzeyi: <b>${guv}</b> (${nkn}/14 boyutta yeterli bilgi var).</small></p>${((pn && pt) || sr) && !PUAN.trim() ? '<p class="mu">Okulun puan ve sıralama tablosu henüz eklenmediği için yeterlilik karşılaştırması yapılamıyor.</p>' : ""}</div>${(() => {
         const fl = sr ? BARAJ.filter((b) => bar2.some((p) => b[0](p))) : [];
         return fl.length
           ? `<div class="card"><h2>Başarı sırası uyarısı</h2><p>${esc(sr.toLocaleString("tr-TR"))}. başarı sırası ve puan türünle şu alanlardaki şartı karşılamıyorsun: ${esc(fl.map(([, m, a, t]) => a + " (" + ({ SAY: "Sayısal, ", EA: "Eşit Ağırlık, " }[t] || "") + "en fazla " + m.toLocaleString("tr-TR") + ". sıra)").join(", "))}. Bu alanlardaki programlar önerilerden çıkarıldı.</p></div>`
           : "";
-      })()}<p class="mu pk"><small>Yüzde, bölümün senin profilinle ne kadar örtüştüğünü gösterir; kabul edilme ihtimali değildir. Etiket (çok uyumlu, uyumlu, kısmen uyumlu) puanın diğer bölümlere göre durumunu anlatır.</small></p>${tierCard([...show, ...oth])}${closeCard(show, kn)}<div id="cmp"></div>` +
+      })()}<p class="mu pk"><small>Yüzde, profilinle örtüşmeyi gösterir; kabul edilme ihtimali değildir.</small></p>${tierCard([...show, ...oth])}${closeCard(show, kn)}<div id="cmp"></div>` +
       show
         .map(
           (x, i) =>
