@@ -95,7 +95,7 @@ function readAns() {
   document.querySelectorAll("#qaw input[type=radio]:checked").forEach((x) => (a.r[x.name] = x.value));
   document.querySelectorAll("#qaw input[name=ch]:checked").forEach((x) => a.c.push(x.value));
   a.m = a.m || [];
-  document.querySelectorAll("#qaw input[name^=dqm]:checked").forEach((x) => a.m.push([x.name, x.value]));
+  document.querySelectorAll("#qaw input[name^=dqm]:checked,#qaw input[name=al]:checked").forEach((x) => a.m.push([x.name, x.value]));
   document.querySelectorAll("#qaw textarea").forEach((x) => {
     if (x.value) a.t[x.id] = x.value;
   });
@@ -617,4 +617,62 @@ function printPick() {
   };
   window.addEventListener("afterprint", off);
   window.print();
+}
+
+// ===== Alan ilgisi: öğrencinin seçtiği alanlardaki bölümlere hafif öne çıkarma (14 özellikten bağımsız ayrı katman) =====
+const ALAN = [["sag", "Sağlık"], ["muh", "Mühendislik ve teknoloji"], ["bil", "Bilişim ve yazılım"], ["huk", "Hukuk ve siyaset"], ["isl", "İşletme ve ekonomi"], ["egt", "Eğitim"], ["san", "Sanat ve tasarım"], ["tur", "Turizm ve yemek"], ["ilt", "İletişim ve medya"], ["spo", "Spor"], ["bilm", "Bilim"]];
+const ALAN_BONUS = 12;
+const ALAN_KURAL = [
+  ["sag", /Tıp|Tıbbi|Diş|Eczac|Hemşire|Fizyoterapi|Beslenme|Ebelik|Paramedik|Sağlık|Ameliyathane|Anestezi|Diyaliz|Radyoterapi|İlk ve Acil|Ortopedik|Görüntüleme|Biyomedikal|Psikoloji$/],
+  ["muh", /Mühendisliği|Elektrik ve Elektronik Teknolojisi|Harita|İnşaat Teknolojisi|Biyomedikal Cihaz|Mimarlık$/],
+  ["bil", /Bilgisayar|Yazılım|Yapay Zeka|Bilişim|Bilgi Güvenliği|Yönetim Bilişim|Dijital Oyun/],
+  ["huk", /^Hukuk|Uluslararası İlişkiler|Siyaset|Kamu Yönetimi/],
+  ["isl", /^İşletme$|İşletme Mühendisliği|İktisat|Finans|Muhasebe|Pazarlama|İnsan Kaynakları|Uluslararası Ticaret|Aktüerya|Sağlık Yönetimi|Yönetim Bilişim|Endüstri/],
+  ["egt", /Öğretmenliği|Rehberlik/],
+  ["san", /Mimarlık|Görsel İletişim|Dijital Oyun|Radyo, Televizyon|Arkeoloji ve Sanat|Müzik/],
+  ["tur", /Gastronomi|Turizm|Rekreasyon|Aşçılık|Pastacılık|Sivil Havacılık/],
+  ["ilt", /Halkla İlişkiler|Radyo, Televizyon|Görsel İletişim|Yeni Medya|Mütercim|Türk Dili/],
+  ["spo", /Egzersiz ve Spor|Rekreasyon|Fizyoterapi/],
+  ["bilm", /^Fizik|^Kimya|Matematik ve Bilgisayar|İstatistik ve Bilgisayar|Moleküler Biyoloji|Aktüerya/],
+];
+const alanOf = (p) => ALAN_KURAL.filter(([, r]) => r.test(p.n)).map(([id]) => id);
+const alanTag = (p) => {
+  const e = alanOf(p).filter((id) => (S.al || []).includes(id));
+  return e.length ? '<span class="tag">İlgilendiğin alan: ' + esc2(ALAN.find((a) => a[0] == e[0])[1]) + "</span>" : "";
+};
+
+// ===== Hayalindeki bölüm kartı: yüzdeyi bir "hayır" değil, yol haritası olarak göster =====
+const DREAM_ONERI = [
+  "Sayısal derslere erken başla; ek kaynak ve etütle desteklen.",
+  "Portfolyo ve proje çalışmaları gerekebilir; küçük işlerle şimdiden dene.",
+  "Gönüllülük veya staj ile insanlarla çalışmayı dene.",
+  "Atölye ve laboratuvar uygulamaları yoğun; bir uygulama ortamını önceden görmeye çalış.",
+  "Çok okuma ve yazma var; düzenli okuma alışkanlığı kazan.",
+  "Teknoloji araçlarını kullanmayı şimdiden öğrenmeye başla.",
+  "İş kurma ve satış tarafı öne çıkar; küçük bir deneme yapmak yardımcı olur.",
+  "Fen derslerini (biyoloji, kimya, fizik) güçlendir.",
+  "Tempo yüksek; düzenli çalışma planı ve zaman yönetimi şart.",
+  "Ekip çalışması gerekir; grup projelerinde rol almayı dene.",
+  "Saha ve açık hava işi var; mümkünse bir ziyaret veya staj yap.",
+  "Sunum ve konuşma gerekir; küçük gruplarla pratik yap.",
+  "Titiz ve hatasız çalışmak gerekir; kontrol listesiyle çalışmayı alışkanlık yap.",
+  "Ayakta ve fiziksel yük olabilir; ilk stajda dene.",
+];
+function dreamCard(x) {
+  const p = x.p,
+    v = S.v,
+    kn = S.kn,
+    pv = (i) => p.v[i] ?? 4,
+    guc = D.map((n, i) => i).filter((i) => kn[i] && v[i] >= 6 && pv(i) >= 6).sort((a, b) => Math.min(v[b], pv(b)) - Math.min(v[a], pv(a))).slice(0, 3),
+    zor = D.map((n, i) => i).filter((i) => kn[i] && v[i] <= 4 && pv(i) >= 7).sort((a, b) => pv(b) - v[b] - (pv(a) - v[a])).slice(0, 3),
+    bil = D.map((n, i) => i).filter((i) => !kn[i] && pv(i) >= 7 && GR[i] != "T").slice(0, 3),
+    ad = (i) => esc2(D[i].toLocaleLowerCase("tr")),
+    b = bl(p, S.sr, S.pt),
+    o = typeof cc == "function" ? cc(p, S.pn, S.pt, S.sr) : null,
+    notlar = [];
+  if (b) notlar.push(b.k == "tur" ? esc2(b.a) + " için " + esc2(b.t) + " puan türü gerekiyor." : esc2(b.a) + " için başarı sırası " + b.m.toLocaleString("tr-TR") + " ve daha iyi olmalı; senin sıran " + S.sr.toLocaleString("tr-TR") + ".");
+  else if (o) notlar.push(esc2(o.x));
+  if (elOut(p)) notlar.push('Evet / Hayır sorularında bu bölümün temel şartlarına "Hayır" dedin; yine de bölümü merak ediyorsan şartları okuldan öğren.');
+  const alan = alanOf(p).filter((id) => (S.al || []).includes(id));
+  return `<div class="card noprint" style="border-left:4px solid var(--btn)"><h2>Hayalin: ${esc2(nm(p))}</h2><p>Uyum: <b>${esc2(band(x.s))} · %${x.s}</b>. Bu oran seni bu bölümden vazgeçirmek için değil, nelerin seni desteklediğini ve nelere hazırlanman gerektiğini göstermek için.</p>${alan.length ? "<p class='mu'><small>İlgilendiğin alanlardan biri: " + esc2(ALAN.find((a) => a[0] == alan[0])[1]) + ".</small></p>" : ""}<p><b style="color:var(--ok)">Güçlü yanların:</b> ${guc.length ? guc.map(ad).join(", ") + " alanlarında bölümün istediği düzeye yakınsın." : "Henüz bölümle belirgin örtüşen bir yön yakalayamadık; kaydırıcılarla ve detaylı sorularla netleşir."}</p>${zor.length ? '<p><b style="color:var(--no)">Seni zorlayabilecekler:</b> ' + zor.map(ad).join(", ") + ".</p><ul>" + zor.map((i) => "<li>" + esc2(DREAM_ONERI[i]) + "</li>").join("") + "</ul>" : ""}${bil.length ? '<p class="mu"><small>Henüz öğrenemediğimiz ama bölümün istediği yönler: ' + bil.map(ad).join(", ") + ". Detaylı sonuç sorularıyla netleşir.</small></p>" : ""}${notlar.length ? "<p><b>Puan ve şartlar:</b> " + notlar.join(" ") + "</p>" : ""}</div>`;
 }

@@ -157,7 +157,7 @@ test("'Zamanın nasıl geçtiğini anlamadığın işler' listesi 14 boyutun hep
   T.CH.forEach(([, a]) => a.forEach((d) => say[d]++));
   assert.ok(say.every((x) => x >= 1), "ölçülmeyen boyut: " + say.map((x, i) => (x ? "" : T.D[i])).filter(Boolean));
   assert.ok(say.every((x) => x <= 3), "tek boyuta fazla ağırlık");
-  assert.ok(T.CH.length <= 16);
+  assert.ok(T.CH.length <= 18);
   assert.ok(T.CH.every(([t, a]) => t.length <= 48 && a.length <= 2), "seçenek kısa ve en çok 2 boyuta bağlı olmalı");
 });
 
@@ -174,4 +174,40 @@ test("detaylı yol soruları: geçerli boyutlar, makul ağırlıklar, sade yapı
     }
   });
   assert.ok(T.DQ.length <= 6);
+});
+
+test("alan ilgisi: her program en az bir alana bağlı, her alanda yeterli program var, kritik eşleşmeler doğru", () => {
+  const { T } = appYukle();
+  const say = {};
+  T.P.forEach((p) => {
+    const a = T.alanOf(p);
+    assert.ok(a.length >= 1, "alansız program: " + p.n);
+    a.forEach((id) => (say[id] = (say[id] || 0) + 1));
+  });
+  T.ALAN.forEach(([id, t]) => assert.ok((say[id] || 0) >= 3, t + " alanında az program: " + (say[id] || 0)));
+  const al = (ad) => T.alanOf(T.P.find((p) => p.n.startsWith(ad)));
+  assert.ok(al("Diş Hekimliği").includes("sag"));
+  assert.ok(al("Tıp").includes("sag"));
+  assert.ok(al("Hemşirelik").includes("sag"));
+  assert.ok(al("Eczacılık").includes("sag"));
+  assert.ok(al("Hukuk").includes("huk"));
+  assert.ok(al("Yazılım").includes("bil"));
+  assert.ok(al("Mimarlık").includes("san"));
+  assert.ok(!al("Hukuk").includes("sag"));
+  assert.ok(T.ALAN_BONUS > 0 && T.ALAN_BONUS <= 15, "bonus hafif kalmalı");
+});
+
+test("hayal kartı: güçlü yan, zorlayacak yan ve öneri üretir; kaçış karakterleri güvenli", () => {
+  const { T } = appYukle();
+  const p = T.P.find((q) => q.n.startsWith("Diş Hekimliği"));
+  T.S = { v: Array(14).fill(4), kn: Array(14).fill(true), al: ["sag"], pn: 0, pt: "", sr: 0, show: [], all: [], pool: [], lv: "LO", u: "TC" };
+  T.S.v[2] = 9; T.S.v[8] = 2; T.S.v[12] = 3;
+  const h = T.dreamCard({ p, s: 60 });
+  assert.match(h, /Hayalin: Diş Hekimliği/);
+  assert.match(h, /%60/);
+  assert.match(h, /Güçlü yanların/);
+  assert.match(h, /insanlarla/i);
+  assert.match(h, /Seni zorlayabilecekler/);
+  assert.match(h, /<li>/);
+  assert.match(h, /vazgeçirmek için değil/);
 });

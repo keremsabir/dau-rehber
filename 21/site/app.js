@@ -949,6 +949,8 @@ const CH = [
   ["Video çekip kurgulamak", [1, 5]],
   ["Birine bir şey anlatmak", [11, 2]],
   ["İnsanlara yardım etmek", [2]],
+  ["İnsan vücudunu ve sağlığı merak edip araştırmak", [7]],
+  ["Birine bakım vermek veya ilk yardım yapmak", [2, 13]],
   ["Arkadaşlarla bir grup işi yapmak", [9]],
   ["Bir ürün satmak veya etkinlik düzenlemek", [6]],
   ["Tartışmak, görüşümü savunmak", [11, 4]],
@@ -1054,6 +1056,9 @@ const qaHtml = () => {
     tx = (id, h) => `<textarea id="${id}" style="min-height:${h}px"></textarea>`;
   return (
     `<div class="card"><h2>Seni daha iyi tanıyalım</h2><p class="mu" id="qp" aria-live="polite"></p><p class="mu"><small>Doğru ya da yanlış cevap yok, dokunman yeterli.</small></p><div style="display:flex;gap:8px;margin:6px 0 4px"><button type="button" id="qmq" aria-pressed="true" style="margin:0;padding:9px;font-size:.9rem">Hızlı sonuç</button><button type="button" id="qmd" aria-pressed="false" style="margin:0;padding:9px;font-size:.9rem">Detaylı sonuç</button></div><div id="qaw">` +
+    `<div class="st">${q("Hangi alanlar ilgini çekiyor?")}<p class="mu"><small>Birden fazla seçebilirsin. Emin değilsen boş geç.</small></p><div class="opts" style="grid-template-columns:repeat(2,1fr)">` +
+    ALAN.map(([id, t]) => `<label class="rd"><input type="checkbox" name="al" value="${id}">${esc(t)}</label>`).join("") +
+    `</div>${wnav("Devam")}</div>` +
     AB.map(
       ([t, a, b], i) =>
         `<div class="st" data-auto="1"${QUICK.includes(i) ? "" : ' data-d="1"'}>${q(t)}<div class="opts" style="grid-template-columns:1fr">${rd("ab" + i, 0, a[0])}${rd("ab" + i, 1, b[0])}</div>${wnav("Atla")}</div>`,
@@ -1066,7 +1071,7 @@ const qaHtml = () => {
     `</div>${wnav("Atla")}</div>` +
     (S.t
       ? ""
-      : `<div class="st">${q("Kendini nasıl görüyorsun?")}<p class="mu"><small>Yazı yazmadığın için bu adım sonucu en çok belirleyen kısım. Her satırda sana en yakın olanı seç; emin olmadıklarını boş bırakabilirsin.</small></p>` +
+      : `<div class="st">${q("Bunlarda ne kadar iyisin?")}<p class="mu"><small>Yazı yazmadığın için bu adım sonucu en çok belirleyen kısım. Her satırda sana en yakın olanı seç; emin olmadıklarını boş bırakabilirsin.</small></p>` +
         SA.map(
           (t, i) =>
             `<div class="qb" style="margin-bottom:8px"><div style="font-weight:600;margin-bottom:6px">${esc(t)}</div><div class="opts" style="grid-template-columns:repeat(3,1fr)">${rd("sa" + i, 0, "Pek değil")}${rd("sa" + i, 1, "Orta")}${rd("sa" + i, 2, "Çok")}</div></div>`,
@@ -1100,6 +1105,8 @@ function collect() {
     oo[1].forEach(([d]) => e2(d, -1));
     ans.push({ soru: q, cevap: o[0] });
   });
+  S.al = [...document.querySelectorAll("input[name=al]:checked")].map((x) => x.value);
+  if (S.al.length) ans.push({ soru: "İlgilendiği alanlar", cevap: S.al.map((id) => ALAN.find((a) => a[0] == id)[1]).join(", ") });
   const cs = [...document.querySelectorAll("input[name=ch]:checked")].map((x) => CH[+x.value]);
   cs.forEach((c) => c[1].forEach((d) => e2(d, 2)));
   if (cs.length)
@@ -1729,6 +1736,7 @@ async function finish() {
     const cf = Math.min(1, (nkn + 3) / 13);
     const all = P.map((p) => ({ p, s: Math.round(score(p, v, av, kn) * cf + 50 * (1 - cf)) }));
     all.forEach((x) => {
+      if (alanOf(x.p).some((id) => (S.al || []).includes(id))) x.s = Math.min(99, x.s + ALAN_BONUS);
       const o = elAns(x.p);
       if (o) {
         const no = o.a.filter((y) => y == "1").length,
@@ -1753,6 +1761,16 @@ async function finish() {
       } else lf.push(x);
     });
     while (dv.length < nk && lf.length) dv.push(lf.shift());
+    // Seçilen her alandan (en çok 3) en az bir program öne çıksın: yoksa en iyi eşleşeni, en düşük puanlının yerine koy.
+    (S.al || []).slice(0, 3).forEach((id) => {
+      if ([...wxs, ...dv].some((x) => alanOf(x.p).includes(id))) return;
+      const i = lf.findIndex((x) => alanOf(x.p).includes(id));
+      if (i < 0 || !dv.length) return;
+      const [yeni] = lf.splice(i, 1),
+        dusuk = dv.reduce((m, x, j) => (x.s < dv[m].s ? j : m), 0);
+      lf.unshift(dv[dusuk]);
+      dv[dusuk] = yeni;
+    });
     dv.sort((a, b) => b.s - a.s);
     const show = [...wxs, ...dv],
       oth = lf.slice(0, 20);
@@ -1786,11 +1804,11 @@ async function finish() {
         return fl.length
           ? `<div class="card"><h2>Başarı sırası uyarısı</h2><p>${esc(sr.toLocaleString("tr-TR"))}. başarı sırası ve puan türünle şu alanlardaki şartı karşılamıyorsun: ${esc(fl.map(([, m, a, t]) => a + " (" + ({ SAY: "Sayısal, ", EA: "Eşit Ağırlık, " }[t] || "") + "en fazla " + m.toLocaleString("tr-TR") + ". sıra)").join(", "))}. Bu alanlardaki programlar önerilerden çıkarıldı.</p></div>`
           : "";
-      })()}<p class="mu pk"><small>Yüzde, profilinle örtüşmeyi gösterir; kabul edilme ihtimali değildir.</small></p>${tierCard([...show, ...oth])}${closeCard(show, kn)}<div id="cmp"></div>` +
+      })()}<p class="mu pk"><small>Yüzde, profilinle örtüşmeyi gösterir; kabul edilme ihtimali değildir.</small></p>${tierCard([...show, ...oth])}${closeCard(show, kn)}<div id="cmp"></div>${wxs.map(dreamCard).join("")}` +
       show
         .map(
           (x, i) =>
-            `<div class="card pk"><div class="top"><div class="gt"><h2>${esc(nm(x.p))}</h2>${bandTag(x.s)}${tierTag(x.p)}${bar(x.p, sr, pt)}${wxs.includes(x) ? '<span class="tag w">istediğin bölüm</span>' : ""}${/y/.test(x.p.f) ? '<span class="tag">yetenek sınavı</span>' : ""}${
+            `<div class="card pk"><div class="top"><div class="gt"><h2>${esc(nm(x.p))}</h2>${bandTag(x.s)}${alanTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${wxs.includes(x) ? '<span class="tag w">istediğin bölüm</span>' : ""}${/y/.test(x.p.f) ? '<span class="tag">yetenek sınavı</span>' : ""}${
               wxs.includes(x)
                 ? (() => {
                     const r = pool.indexOf(x) + 1;
