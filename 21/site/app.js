@@ -139,8 +139,8 @@ function score(p, s, avoid, kn) {
       w += 0.25;
       return;
     }
-    const k = 0.6 + x / 3 + (avoid.includes(i) ? 1.5 : 0);
-    d += k * (g == "Y" ? (df > 0 ? df : 0) : df > 0 ? df : 0.7 * -df);
+    const k = 0.6 + x / 3 + (avoid.includes(i) ? 1.5 : 0) + (typeof REQ != "undefined" && (REQ[p.n] || []).includes(i) ? 1 : 0);
+    d += k * (g == "Y" ? (df > 0 ? df : pv >= 5 ? 0.2 * Math.max(0, -df - 2) : 0) : df > 0 ? df : 0.7 * -df);
     w += k;
   });
   let r = 100 * Math.max(0, 1 - d / w / 5.5);
@@ -1074,7 +1074,7 @@ const qaHtml = () => {
       : `<div class="st">${q("Bunlarda ne kadar iyisin?")}<p class="mu"><small>Yazı yazmadığın için bu adım sonucu en çok belirleyen kısım. Her satırda sana en yakın olanı seç; emin olmadıklarını boş bırakabilirsin.</small></p>` +
         SA.map(
           (t, i) =>
-            `<div class="qb" style="margin-bottom:8px"><div style="font-weight:600;margin-bottom:6px">${esc(t)}</div><div class="opts" style="grid-template-columns:repeat(3,1fr)">${rd("sa" + i, 0, "Pek değil")}${rd("sa" + i, 1, "Orta")}${rd("sa" + i, 2, "Çok")}</div></div>`,
+            `<div class="qb" style="margin-bottom:8px"><div style="font-weight:600;margin-bottom:6px">${esc(t)}</div><div class="opts" style="grid-template-columns:repeat(5,1fr)">${rd("sa" + i, 0, "Hiç")}${rd("sa" + i, 1, "Az")}${rd("sa" + i, 2, "Orta")}${rd("sa" + i, 3, "İyi")}${rd("sa" + i, 4, "Çok")}</div></div>`,
         ).join("") +
         `${wnav("Devam")}</div>`) +
     dqHtml(rd, q) +
@@ -1114,7 +1114,7 @@ function collect() {
   if (!S.t)
     S.ve = D.map((_, i) => {
       const c = document.querySelector(`input[name=sa${i}]:checked`);
-      return c ? [2, 5, 8][+c.value] : null;
+      return c ? [1, 3, 5, 7, 9][+c.value] : null;
     });
   S.en = -1;
   DQ.forEach((g, gi) => {
@@ -1754,15 +1754,19 @@ async function finish() {
       .filter((x) => lv.includes(x.p.l) && ok(x.p, u) && !bl(x.p, sr, pt) && !elOut(x.p))
       .sort((a, b) => b.s - a.s);
     const wxs = wants.map((w) => all.find((x) => x.p == w)),
-      rest = pool.filter((x) => !wants.includes(x.p) && !x.cs.low.length);
+      cand = pool.filter((x) => !wants.includes(x.p)),
+      strict = cand.filter((x) => !x.cs.low.length),
+      // olmazsa olmazı eksik bölümler önerilmez; ama hiç bölüm kalmazsa boş ekran yerine "en az riskli" olanlar uyarıyla gösterilir
+      rest = strict.length >= 5 ? strict : [...strict, ...cand.filter((x) => x.cs.low.length)];
     const nk = wxs.length > 1 ? 4 : 5,
-      fs = new Set(wxs.map((x) => fam(x.p))),
+      fc = {},
       dv = [],
       lf = [];
+    wxs.forEach((x) => (fc[fam(x.p)] = (fc[fam(x.p)] || 0) + 1));
     rest.forEach((x) => {
       const f = fam(x.p);
-      if (!fs.has(f) && dv.length < nk) {
-        fs.add(f);
+      if ((fc[f] || 0) < 3 && dv.length < nk) {
+        fc[f] = (fc[f] || 0) + 1;
         dv.push(x);
       } else lf.push(x);
     });
@@ -1814,7 +1818,7 @@ async function finish() {
         return fl.length
           ? `<div class="card"><h2>Başarı sırası uyarısı</h2><p>${esc(sr.toLocaleString("tr-TR"))}. başarı sırası ve puan türünle şu alanlardaki şartı karşılamıyorsun: ${esc(fl.map(([, m, a, t]) => a + " (" + ({ SAY: "Sayısal, ", EA: "Eşit Ağırlık, " }[t] || "") + "en fazla " + m.toLocaleString("tr-TR") + ". sıra)").join(", "))}. Bu alanlardaki programlar önerilerden çıkarıldı.</p></div>`
           : "";
-      })()}<p class="mu pk"><small>Yüzde, profilinle örtüşmeyi gösterir; kabul edilme ihtimali değildir.</small></p>${tierCard([...show, ...oth])}${closeCard(show, kn)}<div id="cmp"></div>${wxs.map(dreamCard).join("")}` +
+      })()}<p class="mu pk"><small>Yüzde, profilinle örtüşmeyi gösterir; kabul edilme ihtimali değildir.</small></p>${tierCard([...show, ...oth])}${closeCard(show, kn)}<div id="cmp"></div>${flatNote()}${wxs.map(dreamCard).join("")}` +
       show
         .map(
           (x, i) =>

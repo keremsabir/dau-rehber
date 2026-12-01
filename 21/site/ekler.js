@@ -700,7 +700,7 @@ const REQ = {
   "Fizik": [0, 7, 12], "Kimya": [7, 3, 12], "Matematik ve Bilgisayar Bilimleri": [0, 7], "İstatistik ve Bilgisayar Bilimleri": [0, 7],
   "Aktüerya Bilimleri": [0, 12], "Moleküler Biyoloji ve Genetik": [7, 3, 12], "Arkeoloji ve Sanat Tarihi": [7, 4],
   "İngilizce Mütercim-Tercümanlık": [4], "Türk Dili ve Edebiyatı": [4, 1],
-  "Tıp": [7, 2, 12, 4], "Diş Hekimliği": [2, 3, 12, 7], "Eczacılık": [7, 12, 3], "Hemşirelik": [2, 3], "Fizyoterapi ve Rehabilitasyon": [2, 3, 7],
+  "Tıp": [7, 2, 12], "Diş Hekimliği": [2, 3, 12, 7], "Eczacılık": [7, 12, 3], "Hemşirelik": [2, 3], "Fizyoterapi ve Rehabilitasyon": [2, 3, 7],
   "Beslenme ve Diyetetik": [2, 7], "Ebelik": [2, 3, 7], "Paramedik": [2, 3], "Egzersiz ve Spor Bilimleri": [2, 3], "Sağlık Yönetimi": [6, 2],
   "İşletme": [6], "İktisat": [0, 4], "Finans, Bankacılık ve Sigortacılık": [0, 12], "Muhasebe ve Finans Yönetimi": [0, 12],
   "Pazarlama": [6, 2, 1], "İnsan Kaynakları Yönetimi": [2, 6], "Uluslararası İlişkiler": [4, 2], "Siyaset Bilimi": [4, 2],
@@ -781,5 +781,18 @@ function coreNote(x) {
   if (!x.cs) return "";
   if (x.cs.low.length) return '<div style="color:var(--no);margin-top:8px"><b>Çekirdek yetenek uyarısı:</b> Bu bölümün asıl istediği yönlerde (' + x.cs.low.map(ad).join(", ") + ') zorlandığını belirttin. Bu bölümde zorlanabilirsin.</div>';
   if (x.cs.unk.length) return '<div class="mu" style="margin-top:8px"><small>Bu bölümün asıl istediği yönler (' + x.cs.unk.map(ad).join(", ") + ") hakkında cevaplarında bilgi yoktu; puanı biraz düşük tuttuk.</small></div>";
+  return "";
+}
+
+// Her alanda kendini "iyi/çok" (veya "hiç/az") gören öğrenciye sıralamanın ayırt edici olmadığını söyler.
+function flatNote() {
+  const ve = (S.ve || []).filter((x) => x != null);
+  if (ve.length < 11) return "";
+  const hi = ve.filter((x) => x >= 7).length,
+    lo = ve.filter((x) => x <= 3).length;
+  if (hi >= 11)
+    return '<div class="card" style="border-left:4px solid var(--ac,#2a6)"><b>Çok alanda kendini güçlü gördün.</b> Bu yüzden birçok bölüm sana uyuyor ve sıralama ayırt edici değil. Önceliğini belirlemek için "Hangi alanlar ilgini çekiyor?" ve "Mezun olunca en çok neyi önemsiyorsun?" sorularına dikkatle cevap ver, sonra sonucu yenile.</div>';
+  if (lo >= 11)
+    return '<div class="card" style="border-left:4px solid var(--no,#c33)"><b>Çoğu alanda zorlandığını söyledin.</b> Aşağıdaki bölümler seni en az zorlayacak olanlar; yine de bir rehber öğretmenle konuşmanı öneririz.</div>';
   return "";
 }
