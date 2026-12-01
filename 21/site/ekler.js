@@ -221,14 +221,28 @@ function initPersist() {
 
 // ---------- Karşılaştırma, kaydet/paylaş, öneri sayacı ----------
 let LASTRES = null;
+// Karşılaştırma listesi: önce önerilenler (5 + 6), sonra kalan tüm programlar alfabetik. Böylece her bölüm seçilebilir.
+const CMP_ILK = 11;
+const cmpList = (show, oth) => {
+  const ilk = [...show, ...oth.slice(0, 6)],
+    var_ = new Set(ilk.map((x) => x.p.id)),
+    kalan = (S.all || []).filter((x) => !var_.has(x.p.id)).sort((a, b) => nm(a.p).localeCompare(nm(b.p), "tr"));
+  return [...ilk, ...kalan];
+};
+const cmpOpts = (list, sel) => {
+  const o = (x, i) => `<option value="${i}"${i == sel ? " selected" : ""}>${esc2(nm(x.p))}</option>`,
+    ilk = list.slice(0, CMP_ILK),
+    son = list.slice(CMP_ILK);
+  return '<optgroup label="Önerilerin">' + ilk.map((x, i) => o(x, i)).join("") + "</optgroup>" + (son.length ? '<optgroup label="Diğer tüm bölümler">' + son.map((x, i) => o(x, i + CMP_ILK)).join("") + "</optgroup>" : "");
+};
 const cmpCard = (list) =>
   list.length < 2
     ? ""
-    : '<div class="card noprint" id="cmc"><h2>İki bölümü yan yana karşılaştır</h2><div class="row"><div><select id="cm1">' +
-      list.map((x, i) => `<option value="${i}">${esc2(nm(x.p))}</option>`).join("") +
-      '</select></div><div><select id="cm2">' +
-      list.map((x, i) => `<option value="${i}"${i == 1 ? " selected" : ""}>${esc2(nm(x.p))}</option>`).join("") +
-      '</select></div></div><button id="cmb" style="margin-top:10px">Karşılaştır</button><div id="cmx"></div></div>';
+    : '<div class="card noprint" id="cmc"><h2>İki bölümü yan yana karşılaştır</h2><p class="mu">Önerilerinden ya da tüm bölümlerden istediğin ikisini seç.</p><div class="row"><div><label for="cm1">Birinci bölüm</label><select id="cm1">' +
+      cmpOpts(list, 0) +
+      '</select></div><div><label for="cm2">İkinci bölüm</label><select id="cm2">' +
+      cmpOpts(list, 1) +
+      '</select></div></div><button id="cmb" style="margin-top:10px">Karşılaştır</button><div id="cmx" aria-live="polite"></div></div>';
 const shareCard = () =>
   '<div class="card noprint" id="shc"><h2>Sonucu kaydet veya paylaş</h2><p class="mu">Rehber öğretmenine ya da ailene göstermek için. Yazdıkların değil, yalnızca bölüm listesi paylaşılır.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="shb" data-a="print" style="flex:1;min-width:120px;margin-top:8px">🖨️ PDF / Yazdır</button><button class="shb" data-a="copy" style="flex:1;min-width:120px;margin-top:8px">📋 Özeti kopyala</button><button class="shb" data-a="share" id="shs" style="flex:1;min-width:120px;margin-top:8px;display:none">📤 Paylaş</button></div><div id="shm" class="mu" style="margin-top:8px"></div></div>';
 function summaryText() {
@@ -286,7 +300,7 @@ function cmpRender() {
 }
 function bindExtras(show, oth, v, kn) {
   bindPick();
-  const list = [...show, ...oth.slice(0, 6)];
+  const list = cmpList(show, oth);
   LASTRES = { show, oth, list, v, kn };
   bindAsk();
   if (dq("cmb")) dq("cmb").onclick = cmpRender;

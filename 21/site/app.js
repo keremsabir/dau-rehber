@@ -1005,8 +1005,8 @@ function wiz(root, o) {
 // m: çoklu seçim; L/W: satır başına 3 seçenek ve her birinin ağırlığı; r: [satır metni, boyut]; e: yalnızca bilgi (puana girmez).
 const DQ = [
   { m: 1, q: "Okulda hangi dersleri seviyorsun?", h: "Birden fazla seçebilirsin.", o: [["Matematik", [[0, 2]]], ["Fizik", [[0, 2], [7, 1]]], ["Kimya veya Biyoloji", [[7, 2]]], ["Edebiyat veya Türkçe", [[4, 2]]], ["Tarih, coğrafya veya felsefe", [[4, 2]]], ["Yabancı dil", [[4, 1], [11, 1]]], ["Bilişim", [[5, 2]]], ["Resim veya müzik", [[1, 2]]], ["Beden eğitimi", [[13, 2]]]] },
-  { q: "Kendini nasıl görüyorsun?", h: "Her satırda sana en yakın olanı seç.", L: ["İyi", "Orta", "Pek değil"], W: [3, 0, -2], r: [["Matematik ve problem çözme", 0], ["Yazı yazma ve anlatma", 4], ["Çizim, tasarım, hayal gücü", 1], ["Elle ve teknik işler", 3]] },
-  { q: "Bunlar sana nasıl gelir?", h: "Her satırda birini seç.", L: ["Sorun değil", "Olur", "İstemem"], W: [3, 0, -2], r: [["Kalabalık önünde konuşmak", 11], ["Yoğun ders ve sınav temposu", 8], ["Gün boyu ayakta veya fiziksel iş", 13], ["Hasta, çocuk gibi insanlarla birebir ilgilenmek", 2], ["Çok titiz çalışıp hata bırakmamak", 12]] },
+  { q: "Şu konularda ne kadar iyisin?", h: "Her satırda sana en yakın olanı seç.", L: ["İyiyim", "Orta", "Zorlanırım"], W: [3, 0, -2], r: [["Matematik ve problem çözme", 0], ["Yazı yazma ve anlatma", 4], ["Çizim, tasarım, hayal gücü", 1], ["Elle ve teknik işler", 3]] },
+  { q: "Şunları yapmak sana nasıl gelir?", h: "Her satırda birini seç.", L: ["Sorun değil", "Olur", "İstemem"], W: [3, 0, -2], r: [["Kalabalık önünde konuşmak", 11], ["Yoğun ders ve sınav temposu", 8], ["Gün boyu ayakta veya fiziksel iş", 13], ["Hasta, çocuk gibi insanlarla birebir ilgilenmek", 2], ["Çok titiz çalışıp hata bırakmamak", 12]] },
   { m: 1, q: "Mezun olunca nerede çalıştığını hayal edersin?", h: "Birden fazla seçebilirsin.", o: [["Ofiste, ekran başında", [[12, 1], [5, 1]]], ["Hastane veya klinikte", [[2, 2], [12, 1]]], ["Okulda, sınıfta", [[2, 2], [11, 1]]], ["Laboratuvar veya atölyede", [[7, 2], [3, 1]]], ["Sahada, şantiyede, dışarıda", [[10, 2], [13, 1]]], ["Otel, restoran, havalimanında", [[2, 2], [9, 1]]], ["Stüdyo, sahne, medyada", [[1, 2], [11, 1]]]] },
   { e: 1, q: "Derslerin İngilizce olması senin için…", L: ["Rahatım", "Zorlanırım ama olur", "İstemem"] },
 ];
@@ -1027,6 +1027,11 @@ const setQuick = (on) => {
   const a = $("qmq"),
     b = $("qmd");
   if (a && b) {
+    const tum = [...document.querySelectorAll("#qaw .st")],
+      nq = tum.filter((e) => !e.hasAttribute("data-d")).length - 1,
+      nd = tum.length - 1;
+    a.textContent = "Hızlı sonuç (" + nq + " soru)";
+    b.textContent = "Detaylı sonuç (" + nd + " soru)";
     a.setAttribute("aria-pressed", on ? "true" : "false");
     b.setAttribute("aria-pressed", on ? "false" : "true");
     a.style.background = on ? "var(--btn)" : "var(--sf)";
@@ -1048,7 +1053,7 @@ const qaHtml = () => {
     q = (t) => `<p style="font-weight:600;margin:0 0 10px">${esc(t)}</p>`,
     tx = (id, h) => `<textarea id="${id}" style="min-height:${h}px"></textarea>`;
   return (
-    `<div class="card"><h2>Seni daha iyi tanıyalım</h2><p class="mu" id="qp" aria-live="polite"></p><p class="mu"><small>Doğru ya da yanlış cevap yok, dokunman yeterli.</small></p><div style="display:flex;gap:8px;margin:6px 0 4px"><button type="button" id="qmq" aria-pressed="true" style="margin:0;padding:9px;font-size:.9rem">Hızlı sonuç (7 soru)</button><button type="button" id="qmd" aria-pressed="false" style="margin:0;padding:9px;font-size:.9rem">Detaylı sonuç</button></div><div id="qaw">` +
+    `<div class="card"><h2>Seni daha iyi tanıyalım</h2><p class="mu" id="qp" aria-live="polite"></p><p class="mu"><small>Doğru ya da yanlış cevap yok, dokunman yeterli.</small></p><div style="display:flex;gap:8px;margin:6px 0 4px"><button type="button" id="qmq" aria-pressed="true" style="margin:0;padding:9px;font-size:.9rem">Hızlı sonuç</button><button type="button" id="qmd" aria-pressed="false" style="margin:0;padding:9px;font-size:.9rem">Detaylı sonuç</button></div><div id="qaw">` +
     AB.map(
       ([t, a, b], i) =>
         `<div class="st" data-auto="1"${QUICK.includes(i) ? "" : ' data-d="1"'}>${q(t)}<div class="opts" style="grid-template-columns:1fr">${rd("ab" + i, 0, a[0])}${rd("ab" + i, 1, b[0])}</div>${wnav("Atla")}</div>`,
@@ -1795,7 +1800,7 @@ async function finish() {
             }</div></div>${INF[x.p.id] ? "" : `<div class="mu" style="margin-top:8px">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>`}${warn(x.p)}${elW(x.p)}${elNote(x.p)}${ovHtml(x.p)}${pickBtn(x.p)}<div id="dt${i}" class="mu" style="margin-top:10px">Avantajlar, dezavantajlar ve iş potansiyeli hazırlanıyor...</div>${bkHtml(x.p)}${chance(x.p, pn, pt, sr)}${infoBox(x.p)}</div>`,
         )
         .join("") +
-      `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${esc(nm(x.p))}</b> ${bandTag(x.s)}${simTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>${cmpCard([...show, ...oth.slice(0, 6)])}${listCard()}${shareCard()}${askCard()}${fbCard()}`;
+      `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${esc(nm(x.p))}</b> ${bandTag(x.s)}${simTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>${cmpCard(cmpList(show, oth))}${listCard()}${shareCard()}${askCard()}${fbCard()}`;
     ev("res");
     snapClear();
     recEv(show);
