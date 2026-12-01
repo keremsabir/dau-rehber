@@ -1451,7 +1451,7 @@ const ovHtml = (p) => {
   return whyHtml(p) + `<details class="mu" style="margin-top:8px"><summary><small>Ayrıntı: örtüşen yönler ve Holland kodu</small></summary>` + hollandLine(p) + `<div class="mu" style="margin-top:8px"><div><b style="color:var(--ok)">En çok örtüşen:</b> ${o.ov.length ? esc(o.ov.join(", ")) : "belirgin yok"}</div><div><b style="color:var(--no)">En çok çatışan:</b> ${o.cf.length ? esc(o.cf.join(", ")) : "belirgin yok"}</div><div>Bölümde öne çıkanlar: ${esc(top.join(", "))}</div></div></details>`;
 };
 const ocard = (p) =>
-  `<div style="margin-top:10px">${/y/.test(p.f) ? '<span class="tag">yetenek sınavı</span>' : ""}${INF[p.id] ? "" : '<div class="mu">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>'}${warn(p)}${elW(p)}${elNote(p)}${ovHtml(p)}${bkHtml(p)}${chance(p, S.pn, S.pt, S.sr)}${infoBox(p)}</div>`;
+  `<div style="margin-top:10px">${/y/.test(p.f) ? '<span class="tag">yetenek sınavı</span>' : ""}${INF[p.id] ? "" : '<div class="mu">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>'}${warn(p)}${elW(p)}${elNote(p)}${ovHtml(p)}${bkHtml(p)}${chance(p, S.pn, S.pt, S.sr)}${infoBox(p)}${pickBtn(p)}</div>`;
 const tierCard = (l) => {
   if (!(S.sr || (S.pn && S.pt))) return "";
   const b = {};
@@ -1792,10 +1792,10 @@ async function finish() {
                     return `<div class="mu">${r ? `Uygun ${pool.length} program arasında ${r}. sırada.` : "Uyruk veya program türü seçimine göre başvuru açık olmayabilir."}</div>`;
                   })()
                 : ""
-            }</div></div>${INF[x.p.id] ? "" : `<div class="mu" style="margin-top:8px">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>`}${warn(x.p)}${elW(x.p)}${elNote(x.p)}${ovHtml(x.p)}<div id="dt${i}" class="mu" style="margin-top:10px">Avantajlar, dezavantajlar ve iş potansiyeli hazırlanıyor...</div>${bkHtml(x.p)}${chance(x.p, pn, pt, sr)}${infoBox(x.p)}</div>`,
+            }</div></div>${INF[x.p.id] ? "" : `<div class="mu" style="margin-top:8px">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>`}${warn(x.p)}${elW(x.p)}${elNote(x.p)}${ovHtml(x.p)}${pickBtn(x.p)}<div id="dt${i}" class="mu" style="margin-top:10px">Avantajlar, dezavantajlar ve iş potansiyeli hazırlanıyor...</div>${bkHtml(x.p)}${chance(x.p, pn, pt, sr)}${infoBox(x.p)}</div>`,
         )
         .join("") +
-      `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${esc(nm(x.p))}</b> ${bandTag(x.s)}${simTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>${cmpCard([...show, ...oth.slice(0, 6)])}${shareCard()}${askCard()}${fbCard()}`;
+      `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${esc(nm(x.p))}</b> ${bandTag(x.s)}${simTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>${cmpCard([...show, ...oth.slice(0, 6)])}${listCard()}${shareCard()}${askCard()}${fbCard()}`;
     ev("res");
     snapClear();
     recEv(show);
