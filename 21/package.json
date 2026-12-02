@@ -4,6 +4,7 @@
   "description": "Bölüm Rehberi",
   "scripts": {
     "test": "node --test",
+    "deneme": "npx wrangler pages deploy site --project-name dau-rehber --branch deneme",
     "yayinla-site": "npx wrangler pages deploy site --project-name dau-rehber --branch production",
     "yayinla-sunucu": "npx wrangler deploy",
     "yayinla": "npm test && npm run yayinla-sunucu && npm run yayinla-site"

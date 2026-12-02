@@ -45,14 +45,14 @@ Moleküler Biyoloji ve Genetik|L|53293119841293
 Arkeoloji ve Sanat Tarihi|L|26458118569476
 İngilizce Mütercim-Tercümanlık|L|14609223631571
 Türk Dili ve Edebiyatı|L|06509025631571
-Tıp|L|72976228972687
-Diş Hekimliği|L|64894246951595
-Eczacılık|L|62685247951595
-Hemşirelik|L|32984124882478
-Fizyoterapi ve Rehabilitasyon|L|43983135882478
+Tıp|L|72966228972687
+Diş Hekimliği|L|64874246951595
+Eczacılık|L|62665247951595
+Hemşirelik|L|32964124882478
+Fizyoterapi ve Rehabilitasyon|L|43963135882478
 Beslenme ve Diyetetik|L|43853146651673
-Ebelik|L|32984114882478|k
-Paramedik|L|32893123882478|k
+Ebelik|L|32964114882478|k
+Paramedik|L|32873123882478|k
 Egzersiz ve Spor Bilimleri|L|33873144689649
 Sağlık Yönetimi|L|33726283561751
 İşletme|L|54615392561751
@@ -91,11 +91,11 @@ Aşçılık|O|16591031783479
 Pastacılık ve Ekmekçilik|O|28591031783479
 Sivil Havacılık Kabin Hizmetleri|O|13965031694856
 Turizm ve Otel İşletmeciliği|O|23944271694856
-Ağız ve Diş Sağlığı|O|23883123882478
-Ameliyathane Hizmetleri|O|22793113882478
-Anestezi|O|32793114882478
-Diyaliz|O|22883113882478
-Fizyoterapi|O|33983124882478
+Ağız ve Diş Sağlığı|O|23863123882478
+Ameliyathane Hizmetleri|O|22773113882478
+Anestezi|O|32773114882478
+Diyaliz|O|22863113882478
+Fizyoterapi|O|33963124882478
 Elektrik ve Elektronik Teknolojisi|O|62281523655274|k
 Harita ve Kadastro|O|72281433866375|k
 İnşaat Teknolojisi|O|63291333866375
@@ -103,10 +103,10 @@ Kurumsal Bilişim Uzmanlığı|O|53334824541271|k
 Muhasebe ve Vergi Uygulamaları|O|71313352543381|k
 Tıbbi Dökümantasyon ve Sekreterlik|O|31625432543381|k
 Yapay Zeka Operatörlüğü|O|63232923541271|k
-Radyoterapi|O|32783214882478
-İlk ve Acil Yardım|O|32893123882478
+Radyoterapi|O|32763214882478
+İlk ve Acil Yardım|O|32873123882478
 Ortopedik Protez ve Ortez|O|44692224882478
-Tıbbi Görüntüleme Teknikleri|O|42683414882478`
+Tıbbi Görüntüleme Teknikleri|O|42663414882478`
   .split("\n")
   .map((l) => {
     const [a, b, c, f] = l.split("|");
@@ -786,7 +786,7 @@ const SA = [
   "Sayılarla, matematikle ve mantık problemleriyle uğraşmak",
   "Yeni fikirler üretmek, tasarlamak, çizmek",
   "İnsanlara yardım etmek, onları dinlemek ve desteklemek",
-  "Elle bir şeyler yapmak, alet ve cihazlarla uğraşmak",
+  "Elle hassas ve dikkatli işler yapmak (alet kullanmak, tamir, maket, diş ve cerrahi gibi)",
   "Okumak, yazmak ve dillerle ilgilenmek",
   "Bilgisayar, yazılım ve teknolojiyle uğraşmak",
   "Bir iş kurmak, insanları yönetmek, karar vermek",
@@ -802,14 +802,15 @@ const AB = [
   [
     "Hafta sonu hangisi daha çok hoşuna gider?",
     [
-      "Bozuk bir cihazı açıp tamir etmek",
+      "Telefonun, robotun ya da bir uygulamanın nasıl çalıştığını çözmek",
       [
-        [3, 3],
-        [5, 1],
+        [5, 3],
+        [3, 1],
+        [0, 1],
       ],
     ],
     [
-      "Arkadaşlarım için bir etkinlik düzenlemek",
+      "Arkadaşlarım için bir gezi ya da etkinlik düzenlemek",
       [
         [2, 2],
         [6, 2],
@@ -820,7 +821,7 @@ const AB = [
   [
     "Hangisi sana daha çok keyif verir?",
     [
-      "2 saat tek bir zor problemle uğraşmak",
+      "2 saat tek bir zor matematik ya da fen sorusuyla uğraşmak",
       [
         [0, 2],
         [7, 2],
@@ -828,7 +829,7 @@ const AB = [
       ],
     ],
     [
-      "2 saat insanlarla konuşup fikir alışverişi yapmak",
+      "2 saat insanlarla konuşup onları dinlemek, fikir alışverişi yapmak",
       [
         [2, 2],
         [11, 2],
@@ -839,14 +840,14 @@ const AB = [
   [
     "Bir ekip projesinde sen daha çok…",
     [
-      "planı ve detayları kontrol ederim",
+      "planı, ayrıntıları ve hataları kontrol ederim",
       [
         [12, 3],
         [6, 1],
       ],
     ],
     [
-      "fikri bulup tasarlarım",
+      "yeni fikri bulup görselini ya da tasarımını yaparım",
       [
         [1, 3],
         [4, 1],
@@ -856,14 +857,14 @@ const AB = [
   [
     "Hangi çalışma ortamı sana daha uygun?",
     [
-      "Ekran başında, sessizce üretmek",
+      "Ekran başında (kod, hesap, tasarım) sessizce üretmek",
       [
         [5, 3],
         [12, 1],
       ],
     ],
     [
-      "Dışarıda, hareket halinde çalışmak",
+      "Dışarıda, sahada, hareket halinde çalışmak (şantiye, hasta başı, gezi)",
       [
         [10, 3],
         [13, 2],
@@ -880,7 +881,7 @@ const AB = [
       ],
     ],
     [
-      "Deney yapıp sonucu ölçmek",
+      "Deney yapıp sonucu ölçmek (laboratuvar, ölçüm)",
       [
         [7, 3],
         [0, 1],
@@ -928,7 +929,7 @@ const AB = [
       ],
     ],
     [
-      "Bir sorunu çözüp sistemi sağlamlaştırmak",
+      "Bir sorunu çözüp sistemi sağlamlaştırmak (yazılım, makine, süreç)",
       [
         [5, 2],
         [12, 1],
@@ -940,44 +941,44 @@ const AB = [
 // Zamanın nasıl geçtiğini anlamadığın işler: 7 grup, her biri 4 somut seçenek. [metin, ilgi boyutları, {yetenek: ağırlık}]
 const CHG = [
   ["Bilgisayar ve teknik", [
-    ["Uygulama veya oyun yapmak (kod yazmak)", [5, 0], { 11: 2, 2: 2 }],
-    ["Elektronik devre ve cihazlarla uğraşmak", [5, 3], { 10: 2, 14: 1 }],
-    ["Bozuk şeyleri tamir etmek", [3], { 14: 2, 10: 1 }],
-    ["Verilerden ve istatistikten sonuç bulmak", [0, 12], { 12: 2, 1: 1 }],
+    ["Telefon uygulaması veya oyun yapmak (kod yazmak)", [5, 0], { 11: 2, 2: 2 }],
+    ["Küçük cihazların içini açıp nasıl çalıştığına bakmak", [5, 3], { 10: 2, 14: 1 }],
+    ["Motor, makine veya robotun nasıl çalıştığını anlamak", [3, 0], { 0: 1, 10: 1, 2: 1 }],
+    ["Rakam ve tablolara bakıp ne anlama geldiğini bulmak", [0, 12], { 12: 2, 1: 1 }],
   ]],
   ["Sayı ve bilim", [
     ["Zor matematik problemleri çözmek", [0], { 1: 2, 2: 1 }],
-    ["Laboratuvarda deney yapmak", [7], { 13: 2 }],
-    ["Doğayı, canlıları, uzayı araştırmak", [7], { 13: 1, 3: 1 }],
-    ["Para, hesap ve rakam takibi yapmak", [12, 0], { 20: 2 }],
+    ["Laboratuvarda kimya, biyoloji gibi deneyler yapmak", [7], { 13: 2 }],
+    ["Doğa, canlılar veya uzay hakkında araştırma yapmak", [7], { 13: 1, 3: 1 }],
+    ["Gelir, gider ve faturaları düzenli tutmak", [12, 0], { 20: 2 }],
   ]],
   ["Sağlık ve insan", [
-    ["Hasta ya da yaşlıya bakmak", [2, 13], { 5: 2, 4: 1 }],
-    ["Acil durumda ilk yardım yapmak", [2, 13], { 22: 2, 4: 1 }],
-    ["İnsan vücudunu ve sağlığı öğrenmek", [7], { 3: 2, 4: 1 }],
-    ["Dert dinleyip yol göstermek", [2], { 5: 2 }],
+    ["Hasta, yaşlı veya yeni doğum yapmış birine bakmak", [2, 13], { 5: 2, 4: 1 }],
+    ["Acil durumda sakin kalıp ilk yardım yapmak", [2, 13], { 22: 2, 4: 1 }],
+    ["Vücudun ve hastalıkların nasıl işlediğini öğrenmek", [7], { 3: 2, 4: 1 }],
+    ["Sorunu olan birini dinleyip ona yol göstermek", [2], { 5: 2 }],
   ]],
   ["Yaratıcılık ve medya", [
-    ["Çizmek, tasarlamak", [1], { 15: 2 }],
-    ["Bina ve mekân tasarlamak", [1, 3], { 0: 2, 15: 2 }],
-    ["Video çekip hikâye kurmak", [1, 5], { 16: 2, 25: 1 }],
+    ["Çizim yapmak, afiş veya görsel tasarlamak", [1], { 15: 2 }],
+    ["Bir bina veya odanın görünüşünü tasarlamak", [1, 3], { 0: 2, 15: 2 }],
+    ["Video çekip bir hikâye anlatmak", [1, 5], { 16: 2, 25: 1 }],
     ["Müzik yapmak veya sahne almak", [1], { 24: 2, 25: 1 }],
   ]],
   ["İş ve hizmet", [
-    ["Bir ürün satmak, birini ikna etmek", [6], { 19: 2 }],
-    ["Etkinlik düzenlemek, ekibi yönetmek", [6, 9], { 18: 2 }],
-    ["Misafir ağırlamak, müşteriye hizmet vermek", [2], { 27: 2 }],
-    ["Yemek yapmak, mutfakta çalışmak", [3, 1], { 26: 2, 14: 1 }],
+    ["Bir ürünü satmak veya birini bir fikre ikna etmek", [6], { 19: 2 }],
+    ["Etkinlik planlayıp ekibe iş paylaştırmak", [6, 9], { 18: 2 }],
+    ["Gelen kişiyi karşılayıp memnun etmek", [2], { 27: 2 }],
+    ["Yemek veya tatlı yapmak", [3, 1], { 26: 2, 14: 1 }],
   ]],
   ["Dil, hukuk ve toplum", [
-    ["Tartışmak, görüşümü savunmak", [11, 4], { 6: 2 }],
-    ["Kitap okumak, yazı yazmak", [4], { 7: 2, 8: 2 }],
-    ["Yabancı dilde konuşmak, başka kültürleri tanımak", [4, 2], { 9: 2 }],
-    ["Çocuklarla ilgilenmek, bir şey öğretmek", [2, 11], { 21: 2, 5: 1 }],
+    ["Bir konuda haklı olduğumu kanıtlarla savunmak", [11, 4], { 6: 2 }],
+    ["Uzun yazılar okuyup kendi yazımı yazmak", [4], { 7: 2, 8: 2 }],
+    ["Yabancı dilde konuşup başka kültürleri tanımak", [4, 2], { 9: 2 }],
+    ["Çocuklarla ilgilenip onlara bir şey öğretmek", [2, 11], { 21: 2, 5: 1 }],
   ]],
   ["Çalışma tarzı", [
-    ["Spor yapmak, açık havada olmak", [13, 10], { 23: 2, 17: 1 }],
-    ["Arkadaşlarla bir grup işi yapmak", [9], {}],
+    ["Spor yapmak veya açık havada çalışmak", [13, 10], { 23: 2, 17: 1 }],
+    ["Elimle dikkatli, küçük işler yapmak (tamir, maket)", [3], { 14: 3, 10: 1 }],
     ["Küçük hataları bulup düzeltmek", [12], {}],
     ["Zor bir konuyla uzun süre tek başıma uğraşmak", [8, 7], {}],
   ]],
@@ -1009,7 +1010,8 @@ let WZ = null;
 function wiz(root, o) {
   const vis = () => [...root.querySelectorAll(".st")].filter((e) => !e.hidden);
   let st = vis(),
-    i = 0;
+    i = 0,
+    last = -1;
   const end = () => o.onEnd && o.onEnd();
   const show = (k) => {
     i = Math.max(0, Math.min(st.length - 1, k));
@@ -1018,6 +1020,9 @@ function wiz(root, o) {
     if (o.prog)
       o.prog.textContent =
         o.fin && i == st.length - 1 ? "Son adım" : "Soru " + (i + 1) + " / " + (o.fin ? st.length - 1 : st.length);
+    const dir = i < last ? -1 : 1;
+    last = i;
+    if (o.onShow && st[i]) o.onShow(st[i], dir);
     const fp = st[i] && st[i].querySelector("p");
     if (fp && i && fp.focus) {
       fp.setAttribute("tabindex", "-1");
@@ -1100,6 +1105,14 @@ const qaHtml = () => {
     `<div class="st">${q("Hangi alanlar ilgini çekiyor?")}<p class="mu"><small>Birden fazla seçebilirsin. Emin değilsen boş geç.</small></p><div class="opts" style="grid-template-columns:repeat(2,1fr)">` +
     ALAN.map(([id, t]) => `<label class="rd"><input type="checkbox" name="al" value="${id}">${esc(t)}</label>`).join("") +
     `</div>${wnav("Devam")}</div>` +
+    (S.t
+      ? ""
+      : `<div class="st">${q("Bunlarda ne kadar iyisin?")}<p class="mu"><small>Yazı yazmadığın için bu adım sonucu en çok belirleyen kısım. Her satırda sana en yakın olanı seç; emin olmadıklarını boş bırakabilirsin.</small></p>` +
+        SA.map(
+          (t, i) =>
+            `<div class="qb" style="margin-bottom:8px"><div style="font-weight:600;margin-bottom:6px">${esc(t)}</div><div class="opts" style="grid-template-columns:repeat(5,1fr)">${rd("sa" + i, 0, "Hiç")}${rd("sa" + i, 1, "Az")}${rd("sa" + i, 2, "Orta")}${rd("sa" + i, 3, "İyi")}${rd("sa" + i, 4, "Çok")}</div></div>`,
+        ).join("") +
+        `${wnav("Devam")}</div>`) +
     AB.map(
       ([t, a, b], i) =>
         `<div class="st" data-auto="1"${QUICK.includes(i) ? "" : ' data-d="1"'}>${q(t)}<div class="opts" style="grid-template-columns:1fr">${rd("ab" + i, 0, a[0])}${rd("ab" + i, 1, b[0])}</div>${wnav("Atla")}</div>`,
@@ -1110,17 +1123,9 @@ const qaHtml = () => {
     `<div class="st">${q("Bunlardan hangilerinden kaçınırsın?")}<p class="mu"><small>En fazla ${AV_MAX} seç, seçmek zorunda değilsin. Sana uymayan bölümleri elememize yardım eder. <b id="avn">0/${AV_MAX}</b></small></p><div class="opts" style="grid-template-columns:1fr">` +
     AV.map(([t], i) => `<label class="rd"><input type="checkbox" name="av" value="${i}">${esc(t)}</label>`).join("") +
     `</div>${wnav("Atla")}</div>` +
-    `<div class="st" data-auto="1">${q("Mezun olunca en çok neyi önemsiyorsun?")}<div class="opts" style="grid-template-columns:repeat(2,1fr)">` +
+    `<div class="st" data-auto="1" data-d="1">${q("Mezun olunca en çok neyi önemsiyorsun?")}<div class="opts" style="grid-template-columns:repeat(2,1fr)">` +
     HD.map((t, i) => rd("hd", i, t)).join("") +
     `</div>${wnav("Atla")}</div>` +
-    (S.t
-      ? ""
-      : `<div class="st">${q("Bunlarda ne kadar iyisin?")}<p class="mu"><small>Yazı yazmadığın için bu adım sonucu en çok belirleyen kısım. Her satırda sana en yakın olanı seç; emin olmadıklarını boş bırakabilirsin.</small></p>` +
-        SA.map(
-          (t, i) =>
-            `<div class="qb" style="margin-bottom:8px"><div style="font-weight:600;margin-bottom:6px">${esc(t)}</div><div class="opts" style="grid-template-columns:repeat(5,1fr)">${rd("sa" + i, 0, "Hiç")}${rd("sa" + i, 1, "Az")}${rd("sa" + i, 2, "Orta")}${rd("sa" + i, 3, "İyi")}${rd("sa" + i, 4, "Çok")}</div></div>`,
-        ).join("") +
-        `${wnav("Devam")}</div>`) +
     dqHtml(rd, q) +
     `<div class="st">${q("Eklemek istediğin bir şey var mı? (isteğe bağlı)")}${tx("oq0", 70)}<details style="margin-top:10px"><summary>İki kısa senaryo (isteğe bağlı)</summary>` +
     S.sc.map((t, i) => `<div class="qb"><label for="sc${i}">${esc(t)}</label>${tx("sc" + i, 80)}</div>`).join("") +
@@ -1702,7 +1707,7 @@ $("go").onclick = async () => {
     if (!S.sc.length)
       S.sc = ["Bir arkadaşın senden hiç bilmediğin bir konuda acil yardım istiyor. Sen ne yapardın ve neden?"];
     $("qa").innerHTML = qaHtml();
-    WZ = wiz($("qaw"), { prog: $("qp"), fin: 1 });
+    WZ = wiz($("qaw"), { prog: $("qp"), fin: 1, onShow: typeof adaptStep == "function" ? adaptStep : null });
     initQaMode(true);
     $("fin").onclick = finish;
     snapSave(1);
@@ -1792,10 +1797,11 @@ async function finish() {
     const all = P.map((p) => {
       const cs = coreState(p, v, kc),
         s = Math.round(score(p, v, av, kn) * cf + 50 * (1 - cf));
-      return { p, cs, sk: skState(p), s: Math.max(1, s - corePen(cs) + skAdj(p)) };
+      return { p, cs, sk: skState(p), raw: s, s: Math.max(1, Math.round(s - corePen(cs) + skAdj(p))) };
     });
     all.forEach((x) => {
       if (alanOf(x.p).some((id) => (S.al || []).includes(id))) x.s = Math.min(99, x.s + ALAN_BONUS);
+      else if ((S.al || []).length && !wants.includes(x.p)) x.s = Math.max(1, x.s - 8); // seçtiği alanların dışındaki bölümler biraz geriye düşer
       const o = elAns(x.p);
       if (o) {
         const no = o.a.filter((y) => y == "1").length,
@@ -1841,7 +1847,12 @@ async function finish() {
       setMsg("Birkaç şeyi netleştirelim. Aşağıdaki soruları cevapla ve Devam'a bas.");
       return;
     }
-    if (fineGate([...wxs, ...rest].map((x) => x.p))) {
+    const w0 = wants[0],
+      fdist = (a) => a.v.reduce((t, x, i) => t + Math.abs(x - w0.v[i]), 0),
+      fcand = w0
+        ? [...wants, ...P.filter((q) => !wants.includes(q)).sort((a, b) => fdist(a) - fdist(b)).slice(0, 5)]
+        : rest.filter((x) => x.s >= rest[0].s - 15).slice(0, 8).map((x) => x.p);
+    if (fineGate(fcand, wants)) {
       setMsg("Son birkaç ince soru var. Cevapla ve Devam'a bas.");
       return;
     }
@@ -1889,7 +1900,7 @@ async function finish() {
             }</div></div>${INF[x.p.id] ? "" : `<div class="mu" style="margin-top:8px">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>`}${warn(x.p)}${elW(x.p)}${elNote(x.p)}${coreNote(x)}${skNote(x)}${ovHtml(x.p)}${pickBtn(x.p)}<div id="dt${i}" class="mu" style="margin-top:10px">Avantajlar, dezavantajlar ve iş potansiyeli hazırlanıyor...</div>${bkHtml(x.p)}${chance(x.p, pn, pt, sr)}${infoBox(x.p)}</div>`,
         )
         .join("") +
-      `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${esc(nm(x.p))}</b> ${bandTag(x.s)}${simTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>${cmpCard(cmpList(show, oth))}${listCard()}${shareCard()}${askCard()}${fbCard()}`;
+      `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${esc(nm(x.p))}</b> ${bandTag(x.s)}${simTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>${exclNote()}${cmpCard(cmpList(show, oth))}${listCard()}${shareCard()}${askCard()}${fbCard()}`;
     ev("res");
     snapClear();
     recEv(show);

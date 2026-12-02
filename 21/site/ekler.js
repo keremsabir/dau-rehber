@@ -460,6 +460,8 @@ function whyNot(p) {
   const b = bl(p, S.sr, S.pt);
   if (b) L.push(b.k == "tur" ? `${esc2(b.a)} için ${esc2(b.t)} puan türü gerekiyor; sen ${esc2(S.pt || "puan türü belirtmedin")}.` : `${esc2(b.a)} için başarı sırası ${b.m.toLocaleString("tr-TR")} ve daha iyi olmalı; senin sıran ${S.sr.toLocaleString("tr-TR")}.`);
   if (elOut(p)) L.push("Evet / Hayır sorularındaki cevapların bu bölümün temel şartlarıyla uyuşmadı.");
+  if (x) exclReasons(x).forEach((r) => L.push(esc2(r.charAt(0).toLocaleUpperCase("tr") + r.slice(1)) + "."));
+  if ((S.al || []).length && !alanOf(p).some((id) => S.al.includes(id)) && !(S.wants || []).includes(p)) L.push("Seçtiğin ilgi alanlarının dışında kaldığı için puanı biraz düştü.");
   const o = ovc(p);
   if (!L.length) {
     const son = Math.min(...S.show.map((y) => y.s));
@@ -673,7 +675,7 @@ function dreamCard(x) {
   if (b) notlar.push(b.k == "tur" ? esc2(b.a) + " için " + esc2(b.t) + " puan türü gerekiyor." : esc2(b.a) + " için başarı sırası " + b.m.toLocaleString("tr-TR") + " ve daha iyi olmalı; senin sıran " + S.sr.toLocaleString("tr-TR") + ".");
   else if (o) notlar.push(esc2(o.x));
   if (elOut(p)) notlar.push('Evet / Hayır sorularında bu bölümün temel şartlarına "Hayır" dedin; yine de bölümü merak ediyorsan şartları okuldan öğren.');
-  if (x.cs && x.cs.low.length) notlar.unshift('<b style="color:var(--no)">Çekirdek yetenek:</b> bu bölümün asıl istediği yönlerde (' + x.cs.low.map(ad).join(", ") + ') zorlandığını belirttin. Hayalin bu olabilir; yine de bu yönleri geliştirmek ya da bir danışmanla konuşmak önemli.');
+  if (x.cs && x.cs.low.length) notlar.unshift('<b style="color:var(--no)">Yeterlilik karşılanmadı:</b> bu bölümün asıl istediği yönlerde (' + x.cs.low.map(ad).join(", ") + ') eksik olduğunu belirttin. Bu yönde kendini geliştirirsen bölüm sana uygun olabilir; bir danışmanla da konuşabilirsin.');
   const alan = alanOf(p).filter((id) => (S.al || []).includes(id));
   return `<div class="card noprint" style="border-left:4px solid var(--btn)"><h2>Hayalin: ${esc2(nm(p))}</h2><p>Uyum: <b>${esc2(band(x.s))} · %${x.s}</b>. Bu oran seni bu bölümden vazgeçirmek için değil, nelerin seni desteklediğini ve nelere hazırlanman gerektiğini göstermek için.</p>${alan.length ? "<p class='mu'><small>İlgilendiğin alanlardan biri: " + esc2(ALAN.find((a) => a[0] == alan[0])[1]) + ".</small></p>" : ""}<p><b style="color:var(--ok)">Güçlü yanların:</b> ${guc.length ? guc.map(ad).join(", ") + " alanlarında bölümün istediği düzeye yakınsın." : "Henüz bölümle belirgin örtüşen bir yön yakalayamadık; kaydırıcılarla ve detaylı sorularla netleşir."}</p>${zor.length ? '<p><b style="color:var(--no)">Seni zorlayabilecekler:</b> ' + zor.map(ad).join(", ") + ".</p><ul>" + zor.map((i) => "<li>" + esc2(DREAM_ONERI[i]) + "</li>").join("") + "</ul>" : ""}${bil.length ? '<p class="mu"><small>Henüz öğrenemediğimiz ama bölümün istediği yönler: ' + bil.map(ad).join(", ") + ". Detaylı sonuç sorularıyla netleşir.</small></p>" : ""}${notlar.length ? "<p><b>Puan ve şartlar:</b> " + notlar.join(" ") + "</p>" : ""}</div>`;
 }
@@ -700,8 +702,8 @@ const REQ = {
   "Fizik": [0, 7, 12], "Kimya": [7, 3, 12], "Matematik ve Bilgisayar Bilimleri": [0, 7], "İstatistik ve Bilgisayar Bilimleri": [0, 7],
   "Aktüerya Bilimleri": [0, 12], "Moleküler Biyoloji ve Genetik": [7, 3, 12], "Arkeoloji ve Sanat Tarihi": [7, 4],
   "İngilizce Mütercim-Tercümanlık": [4], "Türk Dili ve Edebiyatı": [4, 1],
-  "Tıp": [7, 2, 12], "Diş Hekimliği": [2, 3, 12, 7], "Eczacılık": [7, 12, 3], "Hemşirelik": [2, 3], "Fizyoterapi ve Rehabilitasyon": [2, 3, 7],
-  "Beslenme ve Diyetetik": [2, 7], "Ebelik": [2, 3, 7], "Paramedik": [2, 3], "Egzersiz ve Spor Bilimleri": [2, 3], "Sağlık Yönetimi": [6, 2],
+  "Tıp": [7, 2, 12], "Diş Hekimliği": [2, 12, 7], "Eczacılık": [7, 12], "Hemşirelik": [2], "Fizyoterapi ve Rehabilitasyon": [2, 7],
+  "Beslenme ve Diyetetik": [2, 7], "Ebelik": [2, 7], "Paramedik": [2], "Egzersiz ve Spor Bilimleri": [2, 3], "Sağlık Yönetimi": [6, 2],
   "İşletme": [6], "İktisat": [0, 4], "Finans, Bankacılık ve Sigortacılık": [0, 12], "Muhasebe ve Finans Yönetimi": [0, 12],
   "Pazarlama": [6, 2, 1], "İnsan Kaynakları Yönetimi": [2, 6], "Uluslararası İlişkiler": [4, 2], "Siyaset Bilimi": [4, 2],
   "Kamu Yönetimi": [2, 4], "Uluslararası Ticaret ve İşletmecilik": [6], "Yönetim Bilişim Sistemleri": [5, 0],
@@ -713,12 +715,12 @@ const REQ = {
   "Bilgisayar ve Öğretim Teknolojileri Öğretmenliği": [5, 2], "Sosyal Bilgiler Öğretmenliği": [4, 2],
   "Bilgisayar Programcılığı": [5, 0], "Bilişim Güvenliği Teknolojisi": [5], "Biyomedikal Cihaz Teknolojisi": [3, 0],
   "Bilgisayar Teknolojileri ve Programlama": [5], "Aşçılık": [3], "Pastacılık ve Ekmekçilik": [3, 1],
-  "Sivil Havacılık Kabin Hizmetleri": [2], "Turizm ve Otel İşletmeciliği": [2], "Ağız ve Diş Sağlığı": [2, 3],
-  "Ameliyathane Hizmetleri": [3, 12, 2], "Anestezi": [3, 12, 7], "Diyaliz": [2, 3], "Fizyoterapi": [2, 3],
+  "Sivil Havacılık Kabin Hizmetleri": [2], "Turizm ve Otel İşletmeciliği": [2], "Ağız ve Diş Sağlığı": [2],
+  "Ameliyathane Hizmetleri": [12, 2], "Anestezi": [12, 7], "Diyaliz": [2], "Fizyoterapi": [2],
   "Elektrik ve Elektronik Teknolojisi": [3, 0], "Harita ve Kadastro": [0, 3], "İnşaat Teknolojisi": [3, 0],
   "Kurumsal Bilişim Uzmanlığı": [5], "Muhasebe ve Vergi Uygulamaları": [0, 12], "Tıbbi Dökümantasyon ve Sekreterlik": [12, 4],
-  "Yapay Zeka Operatörlüğü": [5], "Radyoterapi": [3, 12, 2], "İlk ve Acil Yardım": [2, 3], "Ortopedik Protez ve Ortez": [3, 2],
-  "Tıbbi Görüntüleme Teknikleri": [3, 12, 2],
+  "Yapay Zeka Operatörlüğü": [5], "Radyoterapi": [12, 2], "İlk ve Acil Yardım": [2], "Ortopedik Protez ve Ortez": [3, 2],
+  "Tıbbi Görüntüleme Teknikleri": [12, 2],
 };
 const coreDims = (p) => REQ[p.n] || p.v.map((x, i) => [x, i]).filter(([x, i]) => x >= CORE_ESIK && GR[i] != "T").map(([, i]) => i);
 const coreState = (p, v, kn) => {
@@ -779,7 +781,7 @@ function coreGate(show, v, kn) {
 function coreNote(x) {
   const ad = (i) => esc2(D[i].toLocaleLowerCase("tr"));
   if (!x.cs) return "";
-  if (x.cs.low.length) return '<div style="color:var(--no);margin-top:8px"><b>Çekirdek yetenek uyarısı:</b> Bu bölümün asıl istediği yönlerde (' + x.cs.low.map(ad).join(", ") + ') zorlandığını belirttin. Bu bölümde zorlanabilirsin.</div>';
+  if (x.cs.low.length) return '<div style="color:var(--no);margin-top:8px"><b>Yeterlilik karşılanmadı:</b> bu bölümün asıl istediği yönlerde (' + x.cs.low.map(ad).join(", ") + ') eksik olduğunu belirttin. Bu yönde kendini geliştirirsen bölüm sana uygun olabilir.</div>';
   if (x.cs.unk.length) return '<div class="mu" style="margin-top:8px"><small>Bu bölümün asıl istediği yönler (' + x.cs.unk.map(ad).join(", ") + ") hakkında cevaplarında bilgi yoktu; puanı biraz düşük tuttuk.</small></div>";
   return "";
 }
@@ -871,7 +873,7 @@ const FQ = [
   L3("Hikâye, video ve içerik kurgulamak", 16, "Severim", "Orta", "İstemem"),
   L3("Kamera ya da sahne önünde konuşmak", 25, "Rahatım", "Orta", "Çekinirim"),
   L3("Mutfakta yoğun tempoda yemek yapmak", 26, "Severim", "Orta", "İstemem"),
-  L3("Misafir ağırlamak, müşteriye hizmet vermek", 27, "Severim", "Orta", "Sıkılırım"),
+  L3("Gelen kişiyi karşılayıp memnun etmek", 27, "Severim", "Orta", "Sıkılırım"),
   L3("Müzik, ritim ve sanatsal performans", 24, "Yeteneğim var", "Orta", "Yok"),
   L3("Uzun yazılı metin yazmak", 8, "Severim", "Orta", "Zorlanırım"),
 ];
@@ -899,17 +901,37 @@ function skAdj(p) {
   return Math.max(-40, Math.min(14, bon) - pen);
 }
 // Adaylar arasında en çok ayrım yapan soruları seçer (açgözlü). Çok az fark varsa hiç soru sormaz.
-function pickFine(cands, max = 4) {
+function pickFine(cands, max = 3, focus = []) {
   const cs = cands.slice(0, 9).map((p) => SKREQ[p.n] || {});
   const used = new Set(S.fqDone || []);
+  const out = [];
+  // 1) Öğrencinin hayalindeki bölümün bilinmeyen kritik yeteneklerini öncelikle sor
+  const need = {};
+  focus.forEach((p) => Object.entries(SKREQ[p.n] || {}).forEach(([s, r]) => { if (r >= 7 && skVal(+s) == null) need[s] = Math.max(need[s] || 0, r); }));
+  Object.entries(need).sort((a, b) => b[1] - a[1]).forEach(([s]) => {
+    if (out.length >= 2) return;
+    let qi = -1,
+      bw = 0;
+    FQ.forEach((q, i) => {
+      if (used.has(i) || out.includes(i)) return;
+      const m = Math.max(0, ...q[1].map(([, w]) => Math.abs(w[s] || 0))) - 0.01 * q[1].length; // o yeteneği en çok ölçen, en kısa soru
+      if (m > bw) ((bw = m), (qi = i));
+    });
+    if (qi >= 0) out.push(qi);
+  });
+  out.forEach((q) => used.add(q));
   const aff = (q, c) => q[1].map(([, w]) => Object.entries(w).reduce((a, [s, k]) => a + k * (c[s] || 0), 0));
   const cov = {};
-  const out = [];
-  for (let n = 0; n < max; n++) {
+  for (let n = out.length; n < max; n++) {
     let best = null,
       bs = 0;
+    const lo = liveEv().lo;
     FQ.forEach((q, qi) => {
       if (used.has(qi)) return;
+      // sevmediğini belirttiğin konuya başka sorudan dönme
+      const ks = [...new Set(q[1].flatMap(([, w]) => Object.keys(w).map(Number)))];
+      if (ks.length && ks.every((k) => (SKD[k] || []).length && SKD[k].every((i) => lo.has(i)))) return;
+      if (q[1].every(([, w]) => Object.keys(w).every((s) => skVal(+s) != null))) return; // zaten bildiğimiz yeteneği tekrar sorma
       const A = cs.map((c) => aff(q, c));
       let sc = 0;
       for (let a = 0; a < cs.length; a++)
@@ -931,10 +953,10 @@ function pickFine(cands, max = 4) {
   }
   return out;
 }
-function fineGate(cands) {
+function fineGate(cands, focus = []) {
   if (S.fineDone) return false;
   S.fineDone = 1;
-  const qs = pickFine(cands);
+  const qs = pickFine(cands, 3, focus);
   if (!qs.length) return false;
   if (dq("fg")) dq("fg").remove();
   const rd = (n, i, t) => '<label class="rd"><input type="radio" name="' + n + '" value="' + i + '">' + esc2(t) + "</label>";
@@ -986,3 +1008,139 @@ document.addEventListener("change", (e) => {
     sy = dq(t.name == "ch" ? "chn" : "avn");
   if (sy) sy.textContent = n + "/" + max;
 });
+
+// "Neden çıkmadı?" gerekçeleri: olmazsa olmaz boyut, yetenek ve kaçınma eşleşmeleri
+function exclReasons(x) {
+  const ad = (i) => D[i].toLocaleLowerCase("tr"),
+    R = [];
+  ((x.cs && x.cs.low) || []).forEach((i) => R.push(ad(i) + " konusunda zorlandığını belirttin"));
+  ((x.sk && x.sk.low) || []).forEach((s) => R.push(SK[s].toLocaleLowerCase("tr") + " yeteneğinde zorlanacağını söyledin"));
+  const av = (S.avc || []).filter((i) => x.p.v[i] >= 6);
+  if (av.length) R.push("kaçındığın şeylerle çatışıyor (" + av.map(ad).join(", ") + ")");
+  return R;
+}
+// Sonuç sayfasında kısa özet: puanı yüksek olduğu halde öğrencinin cevapları yüzünden elenen bölümler
+function exclNote() {
+  if (!S.all || !S.show || !S.show.length) return "";
+  const alt = Math.min(...S.show.map((y) => y.s)),
+    ex = S.all
+      .filter((x) => !S.show.some((y) => y.p == x.p) && x.raw != null && x.raw >= alt - 5 && exclReasons(x).some((r) => !/çatışıyor/.test(r)))
+      .sort((a, b) => b.raw - a.raw)
+      .slice(0, 4);
+  if (!ex.length) return "";
+  return (
+    '<div class="card noprint"><h2>Neden bazı bölümler çıkmadı?</h2><p class="mu"><small>Bunlar genel olarak sana yakın olsa da cevaplarına göre önermedik:</small></p><ul>' +
+    ex.map((x) => "<li><b>" + esc2(nm(x.p)) + ":</b> " + esc2(exclReasons(x).join("; ")) + ".</li>").join("") +
+    "</ul></div>"
+  );
+}
+
+// ===== Dinamik soru akışı: önceki cevaplara göre sonraki ekranlar şekillenir =====
+// Sevmediğini ya da zorlandığını belirttiğin konu başka bir soruda yeni kılıkla tekrar karşına çıkmaz.
+const FIELD_GRP = { sag: ["Sağlık ve insan"], muh: ["Bilgisayar ve teknik", "Sayı ve bilim"], bil: ["Bilgisayar ve teknik"], huk: ["Dil, hukuk ve toplum"], isl: ["İş ve hizmet"], egt: ["Dil, hukuk ve toplum"], san: ["Yaratıcılık ve medya"], tur: ["İş ve hizmet"], ilt: ["Yaratıcılık ve medya", "Dil, hukuk ve toplum"], spo: ["Çalışma tarzı", "Sağlık ve insan"], bilm: ["Sayı ve bilim"] };
+// yetenek → ilişkili ilgi boyutu (boyut gizlenmişse o yeteneği sorma)
+const SKD = { 0: [3], 1: [0], 2: [0, 5], 3: [7], 4: [2], 5: [2], 6: [11], 7: [4], 8: [4], 9: [4], 10: [5, 3], 11: [5], 12: [0, 12], 13: [7], 14: [3], 15: [1], 16: [1], 17: [10], 18: [6], 19: [6], 20: [12, 0], 21: [2], 22: [2], 23: [13], 24: [1], 25: [11], 26: [3], 27: [2] };
+function liveEv() {
+  const d = Array(14).fill(0),
+    h = Array(14).fill(0),
+    q = (sel) => document.querySelectorAll("#qaw " + sel);
+  for (let i = 0; i < 14; i++) {
+    const c = document.querySelector("#qaw input[name=sa" + i + "]:checked");
+    if (c) {
+      const k = +c.value;
+      if (k == 0) d[i] += 3;
+      else if (k == 1) d[i] += 2;
+      else if (k == 3) h[i] += 2;
+      else if (k == 4) h[i] += 3;
+    }
+  }
+  q("input[name=av]:checked").forEach((x) => AV[+x.value][1].forEach((i) => (d[i] += 3)));
+  q("input[name=ch]:checked").forEach((x) => CH[+x.value][1].forEach((i) => (h[i] += 2)));
+  AB.forEach(([, a, b], i) => {
+    const c = document.querySelector("#qaw input[name=ab" + i + "]:checked");
+    if (!c) return;
+    const ch = +c.value == 0 ? a : b,
+      ot = +c.value == 0 ? b : a;
+    ch[1].forEach(([x, w]) => (h[x] += w * 0.7));
+    ot[1].forEach(([x, w]) => (d[x] += w * 0.4));
+  });
+  ((S.pr && S.pr.avoid) || []).forEach((i) => Number.isInteger(+i) && +i >= 0 && +i < 14 && (d[+i] += 3));
+  (S.wants || []).filter(Boolean).forEach((p) => {
+    (REQ[p.n] || []).forEach((i) => (h[i] += 1.5));
+    p.v.forEach((x, i) => x >= 8 && GR[i] != "T" && (h[i] += 1));
+  });
+  const lo = new Set(d.map((x, i) => (x >= 3 && x > h[i] ? i : -1)).filter((i) => i >= 0));
+  const grp = {};
+  q("input[name=al]:checked").forEach((x) => (FIELD_GRP[x.value] || []).forEach((g) => (grp[g] = (grp[g] || 0) + 3)));
+  return { d, h, lo, grp };
+}
+function adaptStep(st, dir) {
+  try {
+    if (!st || S.noAdapt) return;
+    // Genel ikili sorular: iki tarafın da düzeyini kendini değerlendirmede zaten belirttiysen soruyu atla (cevabı oradan türet)
+    const ab = st.querySelector("input[name^=ab]");
+    if (ab) {
+      const n = +ab.name.slice(2),
+        lv = (d) => {
+          const c = document.querySelector("#qaw input[name=sa" + d + "]:checked");
+          return c ? +c.value : null;
+        },
+        la = lv(AB[n][1][1][0][0]),
+        lb = lv(AB[n][2][1][0][0]);
+      if (la != null && lb != null && Math.abs(la - lb) >= 2) {
+        const sec = st.querySelector("input[name=ab" + n + "][value=\"" + (la > lb ? 0 : 1) + "\"]");
+        if (sec && !st.querySelector("input:checked")) sec.checked = true;
+        const go = st.querySelector(dir < 0 ? "[data-go=back]" : "[data-go=next]");
+        if (go) setTimeout(() => go.click(), 40);
+        return;
+      }
+    }
+    const ev = liveEv(),
+      note = (id, n, extra) => {
+        let e = dq(id);
+        if (!e) {
+          e = document.createElement("p");
+          e.id = id;
+          e.className = "mu";
+          const nav = st.querySelector("[data-go]");
+          (nav ? nav.parentNode : st).insertAdjacentElement("beforebegin", e);
+        }
+        e.innerHTML = n ? "<small>Önceki cevaplarına göre düzenlendi: " + n + " seçenek gizlendi" + (extra || "") + '. <button type="button" class="adall" style="background:none;border:0;text-decoration:underline;padding:0;color:inherit;cursor:pointer">Hepsini göster</button></small>' : "";
+        const b = e.querySelector(".adall");
+        if (b) b.onclick = () => ((S.noAdapt = 1), st.querySelectorAll("label.rd,h3.chg,.opts").forEach((x) => (x.hidden = false)), (e.innerHTML = ""));
+      };
+    const hideIf = (labels, dimsOf, birincil) => {
+      let n = 0;
+      labels.forEach((l) => {
+        const dm = dimsOf(l),
+          inp = l.querySelector("input"),
+          gizle = dm.length && (birincil ? ev.lo.has(dm[0]) : dm.every((i) => ev.lo.has(i))) && !(inp && inp.checked);
+        l.hidden = !!gizle;
+        if (gizle) n++;
+      });
+      return n;
+    };
+    if (st.querySelector("input[name=ch]")) {
+      const n = hideIf([...st.querySelectorAll("label.rd")], (l) => CH[+l.querySelector("input").value][1], true);
+      const groups = [...st.querySelectorAll("h3.chg")].map((h) => ({ h, o: h.nextElementSibling }));
+      groups.forEach((g) => {
+        const vis = [...g.o.querySelectorAll("label.rd")].filter((l) => !l.hidden);
+        g.h.hidden = g.o.hidden = !vis.length;
+        g.sc = (ev.grp[g.h.textContent] || 0) + vis.reduce((a, l) => a + CH[+l.querySelector("input").value][1].reduce((t, i) => t + ev.h[i], 0), 0) / (vis.length || 1);
+      });
+      const nav = st.querySelector("[data-go]").parentNode;
+      [...groups].sort((a, b) => b.sc - a.sc).forEach((g) => (nav.insertAdjacentElement("beforebegin", g.h), nav.insertAdjacentElement("beforebegin", g.o)));
+      note("chd", n, ", ilgini çeken gruplar öne alındı");
+    } else if (st.querySelector("input[name=av]")) {
+      note("avd", hideIf([...st.querySelectorAll("label.rd")], (l) => AV[+l.querySelector("input").value][1]), " (bunlardan zaten kaçındığını belirttin)");
+    } else if (st.querySelector("input[name^=dqm]")) {
+      const nm0 = st.querySelector("input[name^=dqm]").name,
+        gi = +nm0.slice(3),
+        n = hideIf([...st.querySelectorAll("label.rd")], (l) => DQ[gi].o[+l.querySelector("input").value][1].filter(([, w]) => w > 0).map(([i]) => i));
+      note("dqd" + gi, n, "");
+      if (![...st.querySelectorAll("label.rd")].some((l) => !l.hidden)) setTimeout(() => (st.querySelector("[data-go=next]") || {}).click && st.querySelector("[data-go=next]").click(), 60);
+    }
+  } catch (e) {
+    console.error("adapt", e);
+  }
+}

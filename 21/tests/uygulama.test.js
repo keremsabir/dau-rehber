@@ -305,3 +305,14 @@ test("kaçındıkların: geçerli boyut ve yetenekler, negatif ağırlık; sın�
     Object.entries(k).forEach(([s, w]) => { assert.ok(T.SK[+s]); assert.ok(w < 0); });
   });
 });
+
+test("kaçınma elemesi: kalabalık önünde konuşmaktan kaçınan öğrenciye Hukuk önerilmez; gerekçe üretilir", () => {
+  const { T } = appYukle();
+  const S = T.getS();
+  const hukuk = T.P.find((p) => p.n === "Hukuk");
+  S.sk = { 25: -3, 6: -2 }; // AV: kalabalık önünde konuşmak
+  assert.ok(T.skState(hukuk).low.includes(6), "tartışma/savunma düşük sayılmalı");
+  S.avc = [11];
+  const r = T.exclReasons({ p: hukuk, cs: { low: [] }, sk: T.skState(hukuk) });
+  assert.ok(r.some((x) => /savunma/.test(x)), r.join(" | "));
+});
