@@ -1797,7 +1797,7 @@ async function finish() {
     const all = P.map((p) => {
       const cs = coreState(p, v, kc),
         s = Math.round(score(p, v, av, kn) * cf + 50 * (1 - cf));
-      return { p, cs, sk: skState(p), raw: s, s: Math.max(1, Math.round(s - corePen(cs) + skAdj(p))) };
+      return { p, cs, sk: skState(p), raw: s, s: Math.max(1, Math.round(s - corePen(cs) + skAdj(p) + (typeof ctxAdj == "function" ? ctxAdj(p) : 0))) };
     });
     all.forEach((x) => {
       if (alanOf(x.p).some((id) => (S.al || []).includes(id))) x.s = Math.min(99, x.s + ALAN_BONUS);

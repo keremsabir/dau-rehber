@@ -953,26 +953,85 @@ function pickFine(cands, max = 3, focus = []) {
   }
   return out;
 }
+// Ortam soruları: kardeş bölümleri yetenekle değil, çalışılacak ortamla ayırır. Kısa listede aynı aileden en az 3 bölüm varsa sorulur.
+// [id, soru, aile bölümleri, [[seçenek, öne çıkan bölümler]]]
+const CQ = [
+  [
+    "saglik",
+    "Sağlıkta hangi ortamda çalışmak seni daha çok çeker?",
+    ["Tıp", "Diş Hekimliği", "Hemşirelik", "Ebelik", "Diyaliz", "Paramedik", "İlk ve Acil Yardım", "Anestezi", "Ameliyathane Hizmetleri", "Fizyoterapi ve Rehabilitasyon", "Fizyoterapi", "Ortopedik Protez ve Ortez", "Egzersiz ve Spor Bilimleri", "Ağız ve Diş Sağlığı", "Radyoterapi", "Tıbbi Görüntüleme Teknikleri", "Tıbbi Dökümantasyon ve Sekreterlik", "Sağlık Yönetimi"],
+    [
+      ["Doğum, anne ve yeni doğan bebekle", ["Ebelik"]],
+      ["Hastane servisinde hastalara bakım vermek", ["Hemşirelik"]],
+      ["Böbrek hastalarının makineyle uzun süreli tedavisinde", ["Diyaliz"]],
+      ["Ambulansta, kaza veya acil durum yerinde", ["Paramedik", "İlk ve Acil Yardım"]],
+      ["Ameliyat odasında hekime yardım etmek", ["Ameliyathane Hizmetleri", "Anestezi"]],
+      ["Hareket ve egzersizle iyileşmeye destek olmak", ["Fizyoterapi ve Rehabilitasyon", "Fizyoterapi", "Egzersiz ve Spor Bilimleri", "Ortopedik Protez ve Ortez"]],
+      ["Röntgen, tomografi, ışın tedavisi gibi cihazlarla", ["Tıbbi Görüntüleme Teknikleri", "Radyoterapi"]],
+      ["Diş ve ağız sağlığıyla ilgilenmek", ["Ağız ve Diş Sağlığı", "Diş Hekimliği"]],
+      ["Hekim olup hastalığı bulmak ve tedavi etmek", ["Tıp"]],
+      ["Hastane kayıtlarını ve işleyişini düzenlemek", ["Tıbbi Dökümantasyon ve Sekreterlik", "Sağlık Yönetimi"]],
+    ],
+  ],
+  [
+    "bilisim",
+    "Bilgisayarla ilgili hangi iş seni daha çok çeker?",
+    ["Bilgisayar Mühendisliği", "Yazılım Mühendisliği", "Yapay Zeka Mühendisliği", "Bilişim Sistemleri Mühendisliği", "Bilişim Sistemleri ve Teknolojileri", "Bilgi Güvenliği Teknolojisi", "Bilişim Güvenliği Teknolojisi", "Yönetim Bilişim Sistemleri", "Bilgisayar Programcılığı", "Bilgisayar Teknolojileri ve Programlama", "Kurumsal Bilişim Uzmanlığı", "Yapay Zeka Operatörlüğü", "Dijital Oyun Tasarımı", "Bilgisayar ve Öğretim Teknolojileri Öğretmenliği", "Matematik ve Bilgisayar Bilimleri", "İstatistik ve Bilgisayar Bilimleri"],
+    [
+      ["Uygulama, site veya oyunun kodunu yazıp sıfırdan yapmak", ["Yazılım Mühendisliği", "Bilgisayar Mühendisliği", "Bilgisayar Programcılığı", "Bilgisayar Teknolojileri ve Programlama"]],
+      ["Verilerden öğrenen, tahmin yapan sistemler kurmak (yapay zekâ)", ["Yapay Zeka Mühendisliği", "İstatistik ve Bilgisayar Bilimleri", "Matematik ve Bilgisayar Bilimleri"]],
+      ["Hazır yapay zekâ araçlarını kullanıp işe yarar sonuç aldırmak", ["Yapay Zeka Operatörlüğü"]],
+      ["Sistemleri ve ağları saldırılara karşı korumak", ["Bilgi Güvenliği Teknolojisi", "Bilişim Güvenliği Teknolojisi"]],
+      ["Bir kurumun bilgisayar sistemlerini kurup çalışır tutmak", ["Kurumsal Bilişim Uzmanlığı", "Bilişim Sistemleri ve Teknolojileri"]],
+      ["İşletmenin ihtiyacını anlayıp teknolojiyi ona uyarlamak", ["Yönetim Bilişim Sistemleri", "Bilişim Sistemleri Mühendisliği"]],
+      ["Oyun veya görsel bir dünya tasarlamak", ["Dijital Oyun Tasarımı"]],
+      ["Bilgisayarla çocuklara ve öğrencilere bir şey öğretmek", ["Bilgisayar ve Öğretim Teknolojileri Öğretmenliği"]],
+    ],
+  ],
+];
+function pickCtx(cands) {
+  const done = new Set(S.ctxDone || []),
+    names = cands.map((p) => p.n);
+  return CQ.map((q, i) => [q, i]).filter(([q, i]) => !done.has(q[0]) && names[0] != null && q[2].includes(names[0]) && names.filter((n) => q[2].includes(n)).length >= 3).map(([, i]) => i).slice(0, 2);
+}
+// Cevaplanan ortam sorusuna göre: seçilen ortamın bölümleri öne, ailenin diğerleri biraz geri
+function ctxAdj(p) {
+  let a = 0;
+  Object.entries(S.ctx || {}).forEach(([id, o]) => {
+    const q = CQ.find((x) => x[0] == id);
+    if (!q || o < 0 || !q[2].includes(p.n)) return;
+    a += q[3][o][1].includes(p.n) ? 8 : -4;
+  });
+  return a;
+}
 function fineGate(cands, focus = []) {
   if (S.fineDone) return false;
   S.fineDone = 1;
-  const qs = pickFine(cands, 3, focus);
-  if (!qs.length) return false;
+  const cx = pickCtx(cands),
+    qs = pickFine(cands, Math.max(0, 3 - cx.length), focus);
+  if (!qs.length && !cx.length) return false;
   if (dq("fg")) dq("fg").remove();
   const rd = (n, i, t) => '<label class="rd"><input type="radio" name="' + n + '" value="' + i + '">' + esc2(t) + "</label>";
   dq("qa").insertAdjacentHTML(
     "beforeend",
-    '<div class="card" id="fg"><h2>Son birkaç ince soru</h2><p class="mu">Sana yakın çıkan bölümleri birbirinden ayırmak için ' + qs.length + " kısa soru soruyoruz. Hepsini cevapla.</p>" +
+    '<div class="card" id="fg"><h2>Son birkaç ince soru</h2><p class="mu">Sana yakın çıkan bölümleri birbirinden ayırmak için ' + (qs.length + cx.length) + " kısa soru soruyoruz. Hepsini cevapla.</p>" +
+      cx.map((ci) => '<div class="qb" style="margin-bottom:12px"><p style="font-weight:600;margin:0 0 8px">' + esc2(CQ[ci][1]) + '</p><div class="opts" style="grid-template-columns:1fr">' + CQ[ci][3].map(([t], o) => rd("cq" + ci, o, t)).join("") + rd("cq" + ci, -1, "Emin değilim, hepsi olabilir") + "</div></div>").join("") +
       qs.map((qi) => '<div class="qb" style="margin-bottom:12px"><p style="font-weight:600;margin:0 0 8px">' + esc2(FQ[qi][0]) + '</p><div class="opts" style="grid-template-columns:1fr">' + FQ[qi][1].map(([t], o) => rd("fq" + qi, o, t)).join("") + "</div></div>").join("") +
       '<button id="fgb" type="button">Devam</button></div>',
   );
   dq("fgb").onclick = () => {
-    if (qs.some((qi) => !document.querySelector("input[name=fq" + qi + "]:checked"))) {
+    if (qs.some((qi) => !document.querySelector("input[name=fq" + qi + "]:checked")) || cx.some((ci) => !document.querySelector("input[name=cq" + ci + "]:checked"))) {
       setMsg("Devam etmek için bütün soruları cevapla.");
       return;
     }
     S.sk = S.sk || {};
     S.fqDone = [...(S.fqDone || []), ...qs];
+    S.ctx = S.ctx || {};
+    S.ctxDone = S.ctxDone || [];
+    cx.forEach((ci) => {
+      S.ctx[CQ[ci][0]] = +document.querySelector("input[name=cq" + ci + "]:checked").value;
+      S.ctxDone.push(CQ[ci][0]);
+    });
     qs.forEach((qi) => {
       const o = +document.querySelector("input[name=fq" + qi + "]:checked").value;
       Object.entries(FQ[qi][1][o][1]).forEach(([s, w]) => (S.sk[s] = (S.sk[s] || 0) + w));

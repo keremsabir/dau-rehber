@@ -316,3 +316,45 @@ test("kaçınma elemesi: kalabalık önünde konuşmaktan kaçınan öğrenciye 
   const r = T.exclReasons({ p: hukuk, cs: { low: [] }, sk: T.skState(hukuk) });
   assert.ok(r.some((x) => /savunma/.test(x)), r.join(" | "));
 });
+
+test("ortam soruları: bölüm adları geçerli, her seçenek ailenin içinden", () => {
+  const { T } = appYukle();
+  const ad = new Set(T.P.map((p) => p.n));
+  assert.ok(T.CQ.length >= 2);
+  T.CQ.forEach(([id, soru, aile, ops]) => {
+    assert.ok(id && soru && aile.length >= 8 && ops.length >= 6 && ops.length <= 10);
+    aile.forEach((n) => assert.ok(ad.has(n), "bilinmeyen bölüm: " + n));
+    ops.forEach(([t, ps]) => {
+      assert.ok(t.length <= 62, "seçenek uzun: " + t);
+      assert.ok(ps.length >= 1);
+      ps.forEach((n) => assert.ok(aile.includes(n), n + " ailede yok"));
+    });
+  });
+});
+
+test("ortam sorusu: yalnızca kısa listede aynı aileden en az 3 bölüm varsa ve lider o aileden ise sorulur", () => {
+  const { T } = appYukle();
+  const P = (n) => T.P.find((p) => p.n === n);
+  const S = T.getS();
+  S.ctxDone = [];
+  const saglik = ["Ebelik", "Hemşirelik", "Diyaliz", "Fizyoterapi"].map(P);
+  assert.deepEqual(JSON.stringify(T.pickCtx(saglik)), JSON.stringify([0]));
+  assert.equal(T.pickCtx(["Hukuk", "Ebelik", "Hemşirelik"].map(P)).length, 0, "lider aileden değil");
+  assert.equal(T.pickCtx(["Ebelik", "Hemşirelik", "Hukuk", "İşletme"].map(P)).length, 0, "ailede 2 bölüm var");
+  S.ctxDone = ["saglik"];
+  assert.equal(T.pickCtx(saglik).length, 0, "bir kez sorulur");
+  S.ctxDone = [];
+});
+
+test("ortam cevabı: seçilen ortamın bölümü öne, ailenin diğerleri geri; 'emin değilim' etkisiz", () => {
+  const { T } = appYukle();
+  const P = (n) => T.P.find((p) => p.n === n);
+  const S = T.getS();
+  S.ctx = { saglik: 0 }; // Doğum, anne ve yeni doğan bebekle
+  assert.equal(T.ctxAdj(P("Ebelik")), 8);
+  assert.equal(T.ctxAdj(P("Hemşirelik")), -4);
+  assert.equal(T.ctxAdj(P("Hukuk")), 0, "aile dışı etkilenmez");
+  S.ctx = { saglik: -1 };
+  assert.equal(T.ctxAdj(P("Ebelik")), 0);
+  S.ctx = {};
+});
