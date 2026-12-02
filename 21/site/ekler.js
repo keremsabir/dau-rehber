@@ -660,7 +660,7 @@ const DREAM_ONERI = [
   "Titiz ve hatasız çalışmak gerekir; kontrol listesiyle çalışmayı alışkanlık yap.",
   "Ayakta ve fiziksel yük olabilir; ilk stajda dene.",
 ];
-function dreamCard(x) {
+function dreamCard(x, i) {
   const p = x.p,
     v = S.v,
     kn = S.kn,
@@ -677,7 +677,7 @@ function dreamCard(x) {
   if (elOut(p)) notlar.push('Evet / Hayır sorularında bu bölümün temel şartlarına "Hayır" dedin; yine de bölümü merak ediyorsan şartları okuldan öğren.');
   if (x.cs && x.cs.low.length) notlar.unshift('<b style="color:var(--no)">Yeterlilik karşılanmadı:</b> bu bölümün asıl istediği yönlerde (' + x.cs.low.map(ad).join(", ") + ') eksik olduğunu belirttin. Bu yönde kendini geliştirirsen bölüm sana uygun olabilir; bir danışmanla da konuşabilirsin.');
   const alan = alanOf(p).filter((id) => (S.al || []).includes(id));
-  return `<div class="card noprint" style="border-left:4px solid var(--btn)"><h2>Hayalin: ${esc2(nm(p))}</h2><p>Uyum: <b>${esc2(band(x.s))} · %${x.s}</b>. Bu oran seni bu bölümden vazgeçirmek için değil, nelerin seni desteklediğini ve nelere hazırlanman gerektiğini göstermek için.</p>${alan.length ? "<p class='mu'><small>İlgilendiğin alanlardan biri: " + esc2(ALAN.find((a) => a[0] == alan[0])[1]) + ".</small></p>" : ""}<p><b style="color:var(--ok)">Güçlü yanların:</b> ${guc.length ? guc.map(ad).join(", ") + " alanlarında bölümün istediği düzeye yakınsın." : "Henüz bölümle belirgin örtüşen bir yön yakalayamadık; kaydırıcılarla ve detaylı sorularla netleşir."}</p>${zor.length ? '<p><b style="color:var(--no)">Seni zorlayabilecekler:</b> ' + zor.map(ad).join(", ") + ".</p><ul>" + zor.map((i) => "<li>" + esc2(DREAM_ONERI[i]) + "</li>").join("") + "</ul>" : ""}${bil.length ? '<p class="mu"><small>Henüz öğrenemediğimiz ama bölümün istediği yönler: ' + bil.map(ad).join(", ") + ". Detaylı sonuç sorularıyla netleşir.</small></p>" : ""}${notlar.length ? "<p><b>Puan ve şartlar:</b> " + notlar.join(" ") + "</p>" : ""}</div>`;
+  return `<div class="card noprint" style="border-left:4px solid var(--btn)"><h2>Hayalin: ${esc2(nm(p))}</h2><p>Uyum: <b>${esc2(band(x.s))} · %${x.s}</b>. Bu oran seni bu bölümden vazgeçirmek için değil, nelerin seni desteklediğini ve nelere hazırlanman gerektiğini göstermek için.</p>${alan.length ? "<p class='mu'><small>İlgilendiğin alanlardan biri: " + esc2(ALAN.find((a) => a[0] == alan[0])[1]) + ".</small></p>" : ""}<p><b style="color:var(--ok)">Güçlü yanların:</b> ${guc.length ? guc.map(ad).join(", ") + " alanlarında bölümün istediği düzeye yakınsın." : "Henüz bölümle belirgin örtüşen bir yön yakalayamadık; kaydırıcılarla ve detaylı sorularla netleşir."}</p>${zor.length ? '<p><b style="color:var(--no)">Seni zorlayabilecekler:</b> ' + zor.map(ad).join(", ") + ".</p><ul>" + zor.map((i) => "<li>" + esc2(DREAM_ONERI[i]) + "</li>").join("") + "</ul>" : ""}${bil.length ? '<p class="mu"><small>Henüz öğrenemediğimiz ama bölümün istediği yönler: ' + bil.map(ad).join(", ") + ". Detaylı sonuç sorularıyla netleşir.</small></p>" : ""}${notlar.length ? "<p><b>Puan ve şartlar:</b> " + notlar.join(" ") + "</p>" : ""}<div id="yl${i}"></div></div>`;
 }
 
 // ===== Çekirdek yetenek kapısı =====
@@ -988,11 +988,64 @@ const CQ = [
       ["Bilgisayarla çocuklara ve öğrencilere bir şey öğretmek", ["Bilgisayar ve Öğretim Teknolojileri Öğretmenliği"]],
     ],
   ],
+  [
+    "dil",
+    "Dil ve edebiyatla ilgili hangi iş seni daha çok çeker?",
+    ["Türk Dili ve Edebiyatı", "İngilizce Mütercim-Tercümanlık", "İngilizce Öğretmenliği", "Türkçe Öğretmenliği", "Sosyal Bilgiler Öğretmenliği"],
+    [
+      ["Edebiyat eserlerini incelemek, yazı yazmak, dili araştırmak", ["Türk Dili ve Edebiyatı"]],
+      ["Bir yabancı dilden diğerine çeviri yapmak", ["İngilizce Mütercim-Tercümanlık"]],
+      ["Okulda yabancı dil öğretmek", ["İngilizce Öğretmenliği"]],
+      ["Okulda Türkçe ve yazı yazmayı öğretmek", ["Türkçe Öğretmenliği"]],
+      ["Tarih, coğrafya ve toplumu öğretmek", ["Sosyal Bilgiler Öğretmenliği"]],
+    ],
+  ],
+  [
+    "hukuk",
+    "Devlet, hukuk ve toplumla ilgili hangi iş seni daha çok çeker?",
+    ["Hukuk", "Siyaset Bilimi", "Uluslararası İlişkiler", "Kamu Yönetimi"],
+    [
+      ["Mahkemede insanları savunmak, kanunları yorumlamak", ["Hukuk"]],
+      ["Siyasetin ve yönetimlerin nasıl işlediğini incelemek", ["Siyaset Bilimi"]],
+      ["Ülkeler arası ilişkilerde ve diplomaside çalışmak", ["Uluslararası İlişkiler"]],
+      ["Devlet kurumlarının günlük işlerini yürütmek", ["Kamu Yönetimi"]],
+    ],
+    3,
+  ],
+  [
+    "isletme",
+    "İş dünyasında hangi iş seni daha çok çeker?",
+    ["İşletme", "İşletme Mühendisliği", "Pazarlama", "İnsan Kaynakları Yönetimi", "Uluslararası Ticaret ve İşletmecilik", "Finans, Bankacılık ve Sigortacılık", "Muhasebe ve Finans Yönetimi", "Muhasebe ve Vergi Uygulamaları", "İktisat", "Aktüerya Bilimleri", "Endüstri Mühendisliği"],
+    [
+      ["Bir ürünü veya markayı müşteriye tanıtıp satmak", ["Pazarlama"]],
+      ["Çalışanları işe almak, işyeri düzenini kurmak", ["İnsan Kaynakları Yönetimi"]],
+      ["Başka ülkelerle mal alıp satmak", ["Uluslararası Ticaret ve İşletmecilik"]],
+      ["Para, yatırım ve bankacılıkla ilgilenmek", ["Finans, Bankacılık ve Sigortacılık"]],
+      ["Şirketin gelir-gider kayıtlarını ve vergisini tutmak", ["Muhasebe ve Finans Yönetimi", "Muhasebe ve Vergi Uygulamaları"]],
+      ["Ekonominin nasıl işlediğini, fiyatların nedenini anlamak", ["İktisat"]],
+      ["Risk ve ihtimalleri hesaplayıp sigorta planlamak", ["Aktüerya Bilimleri"]],
+      ["Üretimi daha verimli ve ucuz hâle getirmek", ["Endüstri Mühendisliği", "İşletme Mühendisliği"]],
+      ["Bir şirketi baştan sona yönetmek", ["İşletme"]],
+    ],
+    3,
+  ],
+  [
+    "tasarim",
+    "Tasarım dendiğinde hangisi seni daha çok heyecanlandırır?",
+    ["Mimarlık", "İç Mimarlık", "Görsel İletişim Tasarımı", "Dijital Oyun Tasarımı"],
+    [
+      ["Bina, yapı ve şehir tasarlamak", ["Mimarlık"]],
+      ["Odanın içini, mobilya ve dekoru tasarlamak", ["İç Mimarlık"]],
+      ["Logo, afiş ve görsel kimlik tasarlamak", ["Görsel İletişim Tasarımı"]],
+      ["Oyun dünyası ve karakter tasarlamak", ["Dijital Oyun Tasarımı"]],
+    ],
+    2,
+  ],
 ];
 function pickCtx(cands) {
   const done = new Set(S.ctxDone || []),
     names = cands.map((p) => p.n);
-  return CQ.map((q, i) => [q, i]).filter(([q, i]) => !done.has(q[0]) && names[0] != null && q[2].includes(names[0]) && names.filter((n) => q[2].includes(n)).length >= 3).map(([, i]) => i).slice(0, 2);
+  return CQ.map((q, i) => [q, i]).filter(([q, i]) => !done.has(q[0]) && names[0] != null && q[2].includes(names[0]) && names.filter((n) => q[2].includes(n)).length >= (q[4] || 3)).map(([, i]) => i).slice(0, 2);
 }
 // Cevaplanan ortam sorusuna göre: seçilen ortamın bölümleri öne, ailenin diğerleri biraz geri
 function ctxAdj(p) {
@@ -1008,7 +1061,7 @@ function fineGate(cands, focus = []) {
   if (S.fineDone) return false;
   S.fineDone = 1;
   const cx = pickCtx(cands),
-    qs = pickFine(cands, Math.max(0, 3 - cx.length), focus);
+    qs = pickFine(cands, 4, focus);
   if (!qs.length && !cx.length) return false;
   if (dq("fg")) dq("fg").remove();
   const rd = (n, i, t) => '<label class="rd"><input type="radio" name="' + n + '" value="' + i + '">' + esc2(t) + "</label>";
@@ -1083,8 +1136,10 @@ function exclNote() {
   if (!S.all || !S.show || !S.show.length) return "";
   const alt = Math.min(...S.show.map((y) => y.s)),
     ex = S.all
-      .filter((x) => !S.show.some((y) => y.p == x.p) && x.raw != null && x.raw >= alt - 5 && exclReasons(x).some((r) => !/çatışıyor/.test(r)))
-      .sort((a, b) => b.raw - a.raw)
+      .filter((x) => !S.show.some((y) => y.p == x.p) && x.raw != null && ok(x.p, S.u) && (!S.lv || S.lv.includes(x.p.l)) && exclReasons(x).some((r) => !/çatışıyor/.test(r)))
+      // sınıra yakın olanlar ya da öğrencinin seçtiği alandaki ve genel olarak yüksek puanlı (sessizce kaybolmaması gereken) bölümler
+      .filter((x) => x.raw >= alt - 5 || (alanOf(x.p).some((id) => (S.al || []).includes(id)) && x.raw >= 55))
+      .sort((a, b) => (alanOf(b.p).some((id) => (S.al || []).includes(id)) ? 1 : 0) - (alanOf(a.p).some((id) => (S.al || []).includes(id)) ? 1 : 0) || b.raw - a.raw)
       .slice(0, 4);
   if (!ex.length) return "";
   return (
@@ -1129,9 +1184,10 @@ function liveEv() {
     p.v.forEach((x, i) => x >= 8 && GR[i] != "T" && (h[i] += 1));
   });
   const lo = new Set(d.map((x, i) => (x >= 3 && x > h[i] ? i : -1)).filter((i) => i >= 0));
+  const lo2 = new Set(d.map((x, i) => (x >= 2 && x > h[i] ? i : -1)).filter((i) => i >= 0)); // "Az" da sayılır (yalnızca ilgi listesi için)
   const grp = {};
   q("input[name=al]:checked").forEach((x) => (FIELD_GRP[x.value] || []).forEach((g) => (grp[g] = (grp[g] || 0) + 3)));
-  return { d, h, lo, grp };
+  return { d, h, lo, lo2, grp };
 }
 function adaptStep(st, dir) {
   try {
@@ -1154,6 +1210,15 @@ function adaptStep(st, dir) {
         return;
       }
     }
+    // Kaçınma adımı: yalnızca kan/bakım/konuşma gibi risk taşıyan alanlarda (sağlık, eğitim, hukuk) veya alan seçilmemişse sorulur
+    if (st.querySelector("input[name=av]")) {
+      const al = [...document.querySelectorAll("input[name=al]:checked")].map((x) => x.value);
+      if (al.length && !al.some((a) => ["sag", "egt", "huk"].includes(a))) {
+        const go = st.querySelector(dir < 0 ? "[data-go=back]" : "[data-go=next]");
+        if (go) setTimeout(() => go.click(), 40);
+        return;
+      }
+    }
     const ev = liveEv(),
       note = (id, n, extra) => {
         let e = dq(id);
@@ -1168,19 +1233,20 @@ function adaptStep(st, dir) {
         const b = e.querySelector(".adall");
         if (b) b.onclick = () => ((S.noAdapt = 1), st.querySelectorAll("label.rd,h3.chg,.opts").forEach((x) => (x.hidden = false)), (e.innerHTML = ""));
       };
-    const hideIf = (labels, dimsOf, birincil) => {
+    const hideIf = (labels, dimsOf, birincil, az) => {
+      const L = az ? ev.lo2 : ev.lo;
       let n = 0;
       labels.forEach((l) => {
         const dm = dimsOf(l),
           inp = l.querySelector("input"),
-          gizle = dm.length && (birincil ? ev.lo.has(dm[0]) : dm.every((i) => ev.lo.has(i))) && !(inp && inp.checked);
+          gizle = dm.length && (birincil ? L.has(dm[0]) : dm.every((i) => L.has(i))) && !(inp && inp.checked);
         l.hidden = !!gizle;
         if (gizle) n++;
       });
       return n;
     };
     if (st.querySelector("input[name=ch]")) {
-      const n = hideIf([...st.querySelectorAll("label.rd")], (l) => CH[+l.querySelector("input").value][1], true);
+      const n = hideIf([...st.querySelectorAll("label.rd")], (l) => CH[+l.querySelector("input").value][1], true, true);
       const groups = [...st.querySelectorAll("h3.chg")].map((h) => ({ h, o: h.nextElementSibling }));
       groups.forEach((g) => {
         const vis = [...g.o.querySelectorAll("label.rd")].filter((l) => !l.hidden);

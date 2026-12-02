@@ -320,9 +320,10 @@ test("kaçınma elemesi: kalabalık önünde konuşmaktan kaçınan öğrenciye 
 test("ortam soruları: bölüm adları geçerli, her seçenek ailenin içinden", () => {
   const { T } = appYukle();
   const ad = new Set(T.P.map((p) => p.n));
-  assert.ok(T.CQ.length >= 2);
-  T.CQ.forEach(([id, soru, aile, ops]) => {
-    assert.ok(id && soru && aile.length >= 8 && ops.length >= 6 && ops.length <= 10);
+  assert.ok(T.CQ.length >= 6);
+  T.CQ.forEach(([id, soru, aile, ops, min]) => {
+    assert.ok(min === undefined || (min >= 2 && min <= 3));
+    assert.ok(id && soru && aile.length >= 4 && ops.length >= 4 && ops.length <= 10);
     aile.forEach((n) => assert.ok(ad.has(n), "bilinmeyen bölüm: " + n));
     ops.forEach(([t, ps]) => {
       assert.ok(t.length <= 62, "seçenek uzun: " + t);
@@ -357,4 +358,23 @@ test("ortam cevabı: seçilen ortamın bölümü öne, ailenin diğerleri geri; 
   S.ctx = { saglik: -1 };
   assert.equal(T.ctxAdj(P("Ebelik")), 0);
   S.ctx = {};
+});
+
+test("çıkmayanlar kartı: seçtiği alandaki bölüm kaçınma yüzünden elenince (puanı sınırın altında bile olsa) açıklama yazılır", () => {
+  const { T } = appYukle();
+  const S = T.getS();
+  const P = (n) => T.P.find((p) => p.n === n);
+  const mk = (n, raw) => ({ p: P(n), cs: { low: [] }, sk: T.skState(P(n)), raw, s: raw });
+  S.u = "KKTC";
+  S.lv = "LO";
+  S.al = ["sag"];
+  S.sk = { 4: -3 }; // kan, yara ve hastane ortamından kaçınıyor
+  const show = [mk("Eczacılık", 97), mk("Beslenme ve Diyetetik", 95), mk("Psikoloji", 90)];
+  S.show = show;
+  S.all = [...show, mk("Tıp", 70), mk("Hukuk", 40)];
+  const h = T.exclNote();
+  assert.ok(/Neden bazı bölümler çıkmadı/.test(h) && /Tıp/.test(h) && /kan, yara ve hastane/.test(h), h.slice(0, 300));
+  assert.ok(!/Hukuk/.test(h), "alan dışı, düşük puanlı bölüm açıklanmaz");
+  S.al = [];
+  assert.ok(!/Tıp/.test(T.exclNote()), "alan seçilmediyse sınırın altındaki bölüm açıklanmaz");
 });
