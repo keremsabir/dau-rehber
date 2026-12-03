@@ -378,3 +378,42 @@ test("çıkmayanlar kartı: seçtiği alandaki bölüm kaçınma yüzünden elen
   S.al = [];
   assert.ok(!/Tıp/.test(T.exclNote()), "alan seçilmediyse sınırın altındaki bölüm açıklanmaz");
 });
+
+// ---- Veri tutarlılığı ve regresyon (puanlama ayarları değişince neyin bozulduğunu gösterir) ----
+const okU = (p, u) => (u == "TC" ? !/[kf]/.test(p.f || "") : !/[sf]/.test(p.f || ""));
+// Yetenek sınavıyla ya da burslu kontenjanla alınan, YKS puan satırı beklenmeyen programlar (bilerek eksik)
+const PUANSIZ_BEKLENEN = ["Rekreasyon", "Müzik Öğretmenliği", "Bilgisayar ve Öğretim Teknolojileri Öğretmenliği"];
+
+test("T.C. öğrencisine gösterilen her bölümün puan satırı var (bilinen istisnalar hariç)", () => {
+  T.P.filter((p) => okU(p, "TC")).forEach((p) => {
+    if (PUANSIZ_BEKLENEN.includes(p.n)) return;
+    assert.ok(T.PT[p.id], "T.C. öğrencisine açık ama puan satırı yok: " + p.n);
+  });
+});
+
+// Puan satırı olan bir bölüm "T.C. kabul edilmez" diye gizlenmiş olmamalı (Hukuk'ta bu çelişki var, okulun tablosuyla doğrulanınca açılacak)
+test("T.C. kabul edilmez (k) bayraklı bölümün YKS puan satırı olmaz", () => {
+  T.P.filter((p) => /k/.test(p.f || "")).forEach((p) => assert.ok(!T.PT[p.id], "çelişki: " + p.n));
+});
+
+test("regresyon: her bölümün kendi profili, kendi ilk 5'inde çıkar (T.C. ve KKTC)", () => {
+  ["TC", "KKTC"].forEach((u) => {
+    const L = T.P.filter((p) => okU(p, u)),
+      kacan = [];
+    L.forEach((p) => {
+      const r = L.map((q) => [q.n, T.score(q, p.v, [], null)]).sort((a, b) => b[1] - a[1]);
+      if (r.findIndex((x) => x[0] == p.n) >= 5) kacan.push(p.n);
+    });
+    assert.deepEqual(kacan, [], u + ": kendi ilk 5'inde çıkmayan bölümler");
+  });
+});
+
+test("regresyon: sabit örnek profiller beklenen aileden bölüm getirir", () => {
+  const L = T.P.filter((p) => okU(p, "KKTC")),
+    ilk5 = (v) => L.map((q) => [q.n, T.score(q, v, [], null)]).sort((a, b) => b[1] - a[1]).slice(0, 5).map((x) => x[0]);
+  const bil = ilk5(prog("Bilgisayar Mühendisliği").v);
+  assert.ok(bil.includes("Bilgisayar Mühendisliği"));
+  const sag = ilk5(prog("Hemşirelik").v);
+  assert.ok(sag.includes("Hemşirelik"));
+  assert.ok(!sag.includes("Bilgisayar Mühendisliği") && !bil.includes("Hemşirelik"), "sağlık ve bilişim profilleri karışmamalı");
+});

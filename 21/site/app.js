@@ -33,7 +33,7 @@ Endüstri Mühendisliği|L|84432574773561
 Biyomedikal Mühendisliği|L|84372527864383
 Mimarlık|L|59464343964773
 İç Mimarlık|L|39563242964773
-Hukuk|L|23609143831881|k
+Hukuk|L|23609143831881
 Psikoloji|L|44927128651661
 Rehberlik ve Psikolojik Danışmanlık|L|24916024651661
 Fizik|L|93163319832282
@@ -114,7 +114,7 @@ Tıbbi Görüntüleme Teknikleri|O|42663414882478`
   });
 const $ = (i) => document.getElementById(i),
   esc = (s) =>
-    String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const nm = (p) => p.n + (p.l == "O" ? " (ön lisans)" : "");
 [...P]
   .sort((a, b) => a.n.localeCompare(b.n, "tr"))
@@ -1525,7 +1525,7 @@ const ovHtml = (p) => {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3)
       .map((a) => D[a[0]]);
-  return whyHtml(p) + `<details class="mu" style="margin-top:8px"><summary><small>Ayrıntı: örtüşen yönler ve Holland kodu</small></summary>` + hollandLine(p) + `<div class="mu" style="margin-top:8px"><div><b style="color:var(--ok)">En çok örtüşen:</b> ${o.ov.length ? esc(o.ov.join(", ")) : "belirgin yok"}</div><div><b style="color:var(--no)">En çok çatışan:</b> ${o.cf.length ? esc(o.cf.join(", ")) : "belirgin yok"}</div><div>Bölümde öne çıkanlar: ${esc(top.join(", "))}</div></div></details>`;
+  return whyHtml(p) + `<details class="mu" style="margin-top:8px"><summary><small>Ayrıntı: örtüşen yönler</small></summary>` + `<div class="mu" style="margin-top:8px"><div><b style="color:var(--ok)">En çok örtüşen:</b> ${o.ov.length ? esc(o.ov.join(", ")) : "belirgin yok"}</div><div><b style="color:var(--no)">En çok çatışan:</b> ${o.cf.length ? esc(o.cf.join(", ")) : "belirgin yok"}</div><div>Bölümde öne çıkanlar: ${esc(top.join(", "))}</div></div></details>`;
 };
 const ocard = (p) =>
   `<div style="margin-top:10px">${/y/.test(p.f) ? '<span class="tag">yetenek sınavı</span>' : ""}${INF[p.id] ? "" : '<div class="mu">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>'}${warn(p)}${elW(p)}${elNote(p)}${ovHtml(p)}${bkHtml(p)}${chance(p, S.pn, S.pt, S.sr)}${infoBox(p)}${pickBtn(p)}</div>`;
@@ -1813,11 +1813,13 @@ async function finish() {
       ),
       nkn = kn.filter(Boolean).length,
       guv = nkn >= 13 ? "yüksek" : nkn >= 8 ? "orta" : "düşük";
-    if (guv == "düşük") {
+    const bv = v.filter((x, i) => kn[i]),
+      duz = nkn >= 8 && Math.max(...bv) - Math.min(...bv) <= 1; // neredeyse bütün cevaplar aynı: ayırt edici bilgi yok
+    if (guv == "düşük" || duz) {
       S.C = null;
       if (S.quick) setQuick(false);
       $("out").innerHTML =
-        `<div class="card"><h2>Daha çok bilgi lazım</h2><p>Şu an sadece ${nkn}/14 alanda yeterli bilgi var; bu kadarla güvenilir bir öneri veremem. Yukarıdaki soruları (özellikle kaydırıcıları) cevapla ve Devam düğmesine tekrar bas.</p><p class="mu"><small>Bilgi eksik alanlar: ${esc(D.filter((n, i) => !kn[i]).join(", "))}.</small></p></div>`;
+        `<div class="card"><h2>Daha çok bilgi lazım</h2><p>${duz ? "Neredeyse bütün cevapların aynı çıktı; bu şekilde bölümleri birbirinden ayıramam. Kendini en iyi ve en zayıf gördüğün alanları ayırarak (kaydırıcılarda farklı seçenekler işaretle) tekrar dene ve Devam düğmesine bas." : `Şu an sadece ${nkn}/14 alanda yeterli bilgi var; bu kadarla güvenilir bir öneri veremem. Yukarıdaki soruları (özellikle kaydırıcıları) cevapla ve Devam düğmesine tekrar bas.`}</p>${nkn < 14 ? `<p class="mu"><small>Bilgi eksik alanlar: ${esc(D.filter((n, i) => !kn[i]).join(", "))}.</small></p>` : ""}</div>`;
       ev("low");
       $("fin").disabled = false;
       if (WZ) WZ.show(0);

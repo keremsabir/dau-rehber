@@ -1,0 +1,86 @@
+// Gerçek tarayıcıda duman testi: sayfa açılıyor mu, sorular çıkıyor mu, sonuç geliyor mu.
+// Playwright kurulu değilse atlanır (kurulum: npm i -D playwright && npx playwright install chromium).
+const test = require("node:test"),
+  assert = require("node:assert/strict"),
+  http = require("http"),
+  fs = require("fs"),
+  path = require("path");
+let pw = null;
+for (const m of ["playwright", "/opt/npm-tools/node_modules/playwright"]) {
+  try {
+    pw = require(m);
+    break;
+  } catch {}
+}
+const SITE = path.join(__dirname, "..", "site");
+const API = "https://dau-rehber-api.kermes979.workers.dev";
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "access-control-allow-methods": "POST,OPTIONS" };
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
+
+test("duman: sayfa açılır, sorular çıkar, sonuç kartları gelir", { skip: !pw && "playwright kurulu değil", timeout: 120000 }, async () => {
+  const srv = http
+    .createServer((q, r) => {
+      const f = path.join(SITE, q.url == "/" ? "index.html" : q.url.split("?")[0]);
+      if (!fs.existsSync(f)) return (r.writeHead(404), r.end());
+      r.writeHead(200, { "content-type": MIME[path.extname(f)] || "text/plain" });
+      r.end(fs.readFileSync(f));
+    })
+    .listen(0);
+  const b = await pw.chromium.launch();
+  try {
+    const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+    await ctx.route(API + "/**", async (r) => {
+      const q = r.request(),
+        H = { ...CORS, "content-type": "application/json" };
+      if (q.method() == "OPTIONS") return r.fulfill({ status: 204, headers: CORS });
+      const bd = JSON.parse(q.postData());
+      if (bd.ev || bd.rec || bd.check) return r.fulfill({ status: 200, headers: H, body: '{"ok":true}' });
+      if (bd.begin) return r.fulfill({ status: 200, headers: H, body: '{"token":"t"}' });
+      const p = bd.prompt || "";
+      const c = p.startsWith("Bir lise") ? { v: Array(14).fill(4), g: Array(14).fill(0), avoid: [], ozet: "x", s1: "a", s2: "b" } : { v: Array(14).fill(4), avoid: [], ozet: "x" };
+      r.fulfill({ status: 200, headers: H, body: JSON.stringify({ content: JSON.stringify(c), token: "t" }) });
+    });
+    await ctx.addInitScript(() => localStorage.setItem("dr_kvkk", "1"));
+    const pg = await ctx.newPage(),
+      hatalar = [];
+    pg.on("pageerror", (e) => hatalar.push(e.message));
+    await pg.goto("http://localhost:" + srv.address().port + "/");
+    await pg.fill("#t", "");
+    await pg.click("#go");
+    await pg.waitForSelector("#qaw", { timeout: 8000 });
+    // her yetenek satırında farklı cevap ver (hepsi aynıysa sistem "yeterli bilgi yok" der)
+    await pg.evaluate(() => {
+      for (let i = 0; i < 14; i++) {
+        const x = document.querySelector(`input[name=sa${i}][value="${i % 5}"]`);
+        if (x) x.click();
+      }
+      document.getElementById("fin").click();
+    });
+    for (let k = 0; k < 20; k++) {
+      await pg.waitForTimeout(450);
+      if (await pg.$("#out .card.pk:not(.lst)")) break;
+      if (await pg.$("#cg")) {
+        await pg.evaluate(() => {
+          document.querySelectorAll("#cg .qb").forEach((q) => q.querySelector("input[value='1']").click());
+          document.getElementById("cgb").click();
+        });
+      } else if (await pg.$("#fg")) {
+        await pg.evaluate(() => {
+          [...new Set([...document.querySelectorAll("#fg input[type=radio]")].map((x) => x.name))].forEach((n) => document.querySelector(`input[name=${n}]`).click());
+          document.getElementById("fgb").click();
+        });
+      } else {
+        const l = await pg.$("#elw .st:not([style*='none']) label.rd");
+        if (l) await l.click();
+      }
+    }
+    const kart = await pg.$$("#out .card.pk:not(.lst)");
+    assert.ok(kart.length >= 1, "sonuç kartı gelmedi");
+    const metin = await pg.evaluate(() => document.getElementById("out").innerText);
+    assert.ok(!/NaN|undefined|\[object/.test(metin), "sonuçta bozuk metin var");
+    assert.deepEqual(hatalar, [], "sayfa hatası");
+  } finally {
+    await b.close();
+    srv.close();
+  }
+});

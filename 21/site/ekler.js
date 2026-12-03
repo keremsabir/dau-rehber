@@ -21,18 +21,32 @@ const LS = {
     } catch {}
   },
 };
-const esc2 = (s) =>
-  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const esc2 = (s) => esc(s); // tek kaçışlama fonksiyonu (app.js)
 
 // ---------- Aydınlatma ve onay ----------
 const KV_SURUM = "1";
 function consentOk() {
   return LS.get("dr_kvkk") == KV_SURUM;
 }
+let KV_ONCE = null;
+function kvKapat() {
+  const m = dq("kv");
+  if (!m) return;
+  m.classList.remove("on");
+  if (KV_ONCE && KV_ONCE.focus) KV_ONCE.focus({ preventScroll: true });
+}
 function showKvkk() {
   const m = dq("kv");
   if (!m) return;
+  KV_ONCE = document.activeElement;
   m.classList.add("on");
+  setTimeout(() => {
+    const h = dq("kvh");
+    if (h) {
+      h.setAttribute("tabindex", "-1");
+      h.focus({ preventScroll: true });
+    }
+  }, 30);
   dq("kvk").style.display = consentOk() ? "" : "none";
   dq("kvx").checked = consentOk();
   dq("kvb").disabled = !dq("kvx").checked;
@@ -48,9 +62,21 @@ function initKvkk() {
   dq("kvb").onclick = () => {
     if (!dq("kvx").checked) return;
     LS.set("dr_kvkk", KV_SURUM);
-    m.classList.remove("on");
+    kvKapat();
   };
-  dq("kvk").onclick = () => m.classList.remove("on");
+  dq("kvk").onclick = kvKapat;
+  // Klavye: Esc yalnızca onay zaten verilmişse kapatır; Tab pencerenin içinde döner
+  document.addEventListener("keydown", (ev) => {
+    if (!m.classList.contains("on")) return;
+    if (ev.key == "Escape" && consentOk()) return kvKapat();
+    if (ev.key != "Tab") return;
+    const f = [...m.querySelectorAll("button,input,a[href]")].filter((x) => !x.disabled && x.offsetParent !== null);
+    if (!f.length) return;
+    const ilk = f[0],
+      son = f[f.length - 1];
+    if (ev.shiftKey && (document.activeElement == ilk || document.activeElement == dq("kvh"))) (ev.preventDefault(), son.focus());
+    else if (!ev.shiftKey && document.activeElement == son) (ev.preventDefault(), ilk.focus());
+  });
   dq("kvd").onclick = () => {
     wipeLocal();
     dq("kvd").textContent = "Silindi ✓";
