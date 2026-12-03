@@ -6,25 +6,20 @@ Lise öğrencilerine ilgi ve yeteneklerine göre üniversite bölümü öneren t
 - `worker.js`: Cloudflare Worker. DeepSeek vekil sunucusu; IP başına hak sınırı, günlük tavan, imzalı jeton, yönetici istatistikleri. Sayaçlar `Limiter` Durable Object sınıfında.
 - `wrangler.toml`: Worker ayarı (Durable Object tanımı, izleme, izinli adres).
 - `site/index.html`: sayfa iskeleti ve stiller.
-- `site/app.js`: tüm istemci mantığı. Bölüm verisi (`P`), puanlama (`score`), soru sihirbazı (`wiz`, `qaHtml`, `collect`), eleme soruları (`EG`, `elGate`), sonuç ekranı (`finish`).
+- `site/app.js`: ana istemci mantığı. Bölüm verisi (`P`), puanlama (`score`), soru sihirbazı (`wiz`, `qaHtml`, `collect`), eleme soruları (`EG`, `elGate`), sonuç ekranı (`finish`).
 - `site/_headers`: Cloudflare Pages güvenlik başlıkları (CSP: yalnızca kendi `app.js`'e izin verir).
 
-## Yayınlama
-Bu klasörde:
-
-    npx wrangler deploy
-    npx wrangler pages deploy site --project-name dau-rehber --branch main
-
-Gizli değerler dosyada tutulmaz: `DEEPSEEK_API_KEY`, `TOKEN_SECRET`, `OWNER_KEY` (`npx wrangler secret put ...`).
-
 ## Testler
-Kurulum gerektirmez (Node 18 veya üstü): `21` klasöründe `node --test` yaz.
+Proje klasöründe (`package.json`'ın olduğu yer) `npm test` yaz (Node 18 veya üstü; asıl testler kurulum gerektirmez).
 - `tests/uygulama.test.js`: bölüm verisi bütünlüğü, `score()`, `cc()`, `bl()`, eleme mantığı.
 - `tests/worker.test.js`: hız sınırı, günlük tavan, jeton, hata iadesi, yönetici sayaçları (sahte Durable Object ile).
+- `tests/uygulama.test.js` içindeki regresyon testleri: her bölümün kendi profili ilk 5'te çıkıyor mu, cevaplara gürültü eklenince (±1, ±2, ±3) doğru bölüm ilk 5'te kalıyor mu, T.C. öğrencisine açık her bölümün puan satırı var mı. Puanlama sayısını değiştirince bu testler neyin bozulduğunu gösterir.
+- `tests/duman.test.js`: gerçek tarayıcıda uçtan uca test (sayfa açılıyor mu, rıza penceresi, sorular, sonuç, "hepsi aynı" uyarısı). **Playwright kurulu değilse bu test ATLANIR ve `npm test` yine yeşil görünür.** Çalıştırmak için bir kez `npm install` ve `npx playwright install chromium`, sonra `npm run duman`.
 
 ## Dosyalar
 - `site/ekler.js`: aydınlatma/onay, kaldığı yerden devam, sonucu kaydet/paylaş, bölüm karşılaştırma, yönetici paneli yardımcıları.
 - `site/kartlar.js`: 92 bölümün kısa bilgi kartları.
+- `holland_inceleme.csv`: eski Holland (RIASEC) denemesi. Danışman onayı olmadığı için uygulamada kullanılmıyor ve kartlardan kaldırıldı; dosya yalnızca kayıt için duruyor.
 
 
 ## İzleme ve bildirim
@@ -36,11 +31,9 @@ Kanal tanımlı değilse bildirim yalnızca Cloudflare günlüğüne yazılır. 
 ## Test sürümü
 `npx wrangler deploy --env test` ayrı bir Worker (`dau-rehber-api-test`) yayınlar; kendi sayaçları vardır. Gizli değerleri `--env test` ekleyerek ayrıca gir. Siteyi önizlemek için: `npx wrangler pages deploy site --project-name dau-rehber --branch test` (adres `test.dau-rehber.pages.dev`; bu adreste sayfa otomatik test Worker'ını kullanır ve üstte turuncu "TEST SÜRÜMÜ" şeridi görünür).
 
-## Holland (RIASEC)
-`holland_inceleme.csv`: her programın 14 boyuttan türetilen yaklaşık Holland kodu. Danışman sütunları doldurup düzeltirse eşleme tablosu buna göre ayarlanır. Kod puana girmez, kartta ek doğrulama olarak görünür.
-
-## Yayınlama (kısa yol)
+## Yayınlama
 Proje klasöründe terminalde:
+- `npm run deneme`: siteyi `https://deneme.dau-rehber.pages.dev` adresine yayınlar (gerçek Worker'ı kullanır; öğrencilere görünmez, denemek içindir).
 - `npm run yayinla`: önce testleri çalıştırır, hepsi geçerse sunucuyu (Worker) ve siteyi sırayla yayınlar.
 - `npm run yayinla-site`: yalnızca siteyi yayınlar. Dal adı **production** olmalıdır (projenin production dalı budur; `main` yazarsan yayın yalnızca önizleme adresinde görünür).
 - `npm run yayinla-sunucu`: yalnızca Worker'ı yayınlar.

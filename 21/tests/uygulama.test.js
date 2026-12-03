@@ -118,22 +118,6 @@ test("hızlı yol: seçilen 5 ikili soru 14 boyutun hepsini kapsar", () => {
   assert.equal(kap.size, 14, "kapsanmayan boyut var: " + [...Array(14).keys()].filter((d) => !kap.has(d)));
 });
 
-test("Holland: her programın 3 harfli, tutarlı kodu var; saf teknik ve saf sosyal vektörler beklenen koda gider", () => {
-  const { T } = appYukle();
-  T.P.forEach((p) => {
-    const h = T.hollandOf(p.v);
-    assert.match(h.kod, /^[RIASEC]{3}$/, p.n);
-    assert.equal(new Set(h.kod).size, 3, p.n);
-  });
-  const tek = Array(14).fill(4);
-  tek[0] = 10; tek[7] = 10; tek[5] = 10;
-  assert.equal(T.hollandOf(tek).kod[0], "I");
-  const sos = Array(14).fill(4);
-  sos[2] = 10; sos[9] = 10; sos[11] = 10;
-  assert.equal(T.hollandOf(sos).kod[0], "S");
-  assert.equal(T.hollandOf(tek).kod, T.hollandOf(tek).kod, "deterministik");
-});
-
 test("yönetici aşama grafiği: düşüşü yüzde olarak gösterir, veri yoksa boş döner", () => {
   const { T } = appYukle();
   assert.equal(T.funnelHtml([{ start: 0 }]), "");
@@ -416,4 +400,28 @@ test("regresyon: sabit örnek profiller beklenen aileden bölüm getirir", () =>
   const sag = ilk5(prog("Hemşirelik").v);
   assert.ok(sag.includes("Hemşirelik"));
   assert.ok(!sag.includes("Bilgisayar Mühendisliği") && !bil.includes("Hemşirelik"), "sağlık ve bilişim profilleri karışmamalı");
+});
+
+// Gürültülü regresyon: öğrencinin cevapları bölümün tam vektöründen sapınca doğru bölüm hâlâ ilk 5'te çıkıyor mu?
+// Ölçülen (sabit tohumla): ±1 → %98, ±2 → %89, ±3 → %71. Bir puanlama ayarı bunu düşürürse test kırılır.
+test("regresyon: cevaplara gürültü eklenince doğru bölüm ilk 5'te kalır", () => {
+  const alt = { 1: 95, 2: 83, 3: 63 };
+  Object.entries(alt).forEach(([g, esik]) => {
+    let s = 12345;
+    const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
+    let isabet = 0,
+      n = 0;
+    ["TC", "KKTC"].forEach((u) => {
+      const L = T.P.filter((p) => okU(p, u));
+      L.forEach((p) => {
+        for (let k = 0; k < 5; k++) {
+          const v = p.v.map((x) => Math.max(0, Math.min(9, Math.round(x + (rnd() * 2 - 1) * +g))));
+          const r = L.map((q) => [q.n, T.score(q, v, [], null)]).sort((a, b) => b[1] - a[1]).slice(0, 5).map((x) => x[0]);
+          n++;
+          if (r.includes(p.n)) isabet++;
+        }
+      });
+    });
+    assert.ok((100 * isabet) / n >= esik, `±${g} gürültüde isabet %${((100 * isabet) / n).toFixed(1)} < %${esik}`);
+  });
 });

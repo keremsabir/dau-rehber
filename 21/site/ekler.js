@@ -28,7 +28,8 @@ const KV_SURUM = "1";
 function consentOk() {
   return LS.get("dr_kvkk") == KV_SURUM;
 }
-let KV_ONCE = null;
+let KV_ONCE = null,
+  KV_BEKLE = false;
 function kvKapat() {
   const m = dq("kv");
   if (!m) return;
@@ -47,7 +48,7 @@ function showKvkk() {
       h.focus({ preventScroll: true });
     }
   }, 30);
-  dq("kvk").style.display = consentOk() ? "" : "none";
+  dq("kvk").style.display = "";
   dq("kvx").checked = consentOk();
   dq("kvb").disabled = !dq("kvx").checked;
   dq("kvb").style.display = consentOk() ? "none" : "";
@@ -63,12 +64,17 @@ function initKvkk() {
     if (!dq("kvx").checked) return;
     LS.set("dr_kvkk", KV_SURUM);
     kvKapat();
+    if (KV_BEKLE) {
+      KV_BEKLE = false;
+      const g = dq("go");
+      if (g && !g.disabled) g.click();
+    }
   };
-  dq("kvk").onclick = kvKapat;
+  dq("kvk").onclick = () => ((KV_BEKLE = false), kvKapat());
   // Klavye: Esc yalnızca onay zaten verilmişse kapatır; Tab pencerenin içinde döner
   document.addEventListener("keydown", (ev) => {
     if (!m.classList.contains("on")) return;
-    if (ev.key == "Escape" && consentOk()) return kvKapat();
+    if (ev.key == "Escape") return ((KV_BEKLE = false), kvKapat());
     if (ev.key != "Tab") return;
     const f = [...m.querySelectorAll("button,input,a[href]")].filter((x) => !x.disabled && x.offsetParent !== null);
     if (!f.length) return;
@@ -87,7 +93,6 @@ function initKvkk() {
       e.preventDefault();
       showKvkk();
     };
-  if (!consentOk()) showKvkk();
   const dv = dq("dsv");
   if (dv) dv.textContent = " Puan verileri: " + DATA_SURUM.ad + ", güncelleme " + DATA_SURUM.tarih + ".";
 }
@@ -95,6 +100,7 @@ function initKvkk() {
 // ---------- Kaldığı yerden devam ----------
 const DR_FIELDS = ["u", "s", "d", "d2", "pt", "pn", "sr", "t"];
 function draftSave() {
+  if (!consentOk()) return; // rıza verilmeden yazılanlar cihaza kaydedilmez
   const v = {};
   DR_FIELDS.forEach((k) => {
     if (dq(k)) v[k] = dq(k).value;
@@ -436,39 +442,6 @@ window.addEventListener("load", () => {
   initPersist();
   initResume();
 });
-
-// ===== Holland (RIASEC) eşlemesi: 14 boyuttan türetilen YAKLAŞIK kod. Puana girmez, yalnızca ek doğrulama olarak gösterilir. =====
-// Her harf için [boyut indeksi, ağırlık]. Boyut sırası app.js içindeki D listesiyle aynıdır.
-const RIASEC = {
-  R: [[3, 1], [10, 1], [13, 1]],
-  I: [[0, 1], [7, 1], [5, 0.5]],
-  A: [[1, 1], [4, 0.5]],
-  S: [[2, 1], [9, 0.5], [11, 0.5]],
-  E: [[6, 1], [11, 0.5]],
-  C: [[12, 1], [8, 0.5], [0, 0.3]],
-};
-const RIASEC_AD = { R: "Gerçekçi", I: "Araştırmacı", A: "Sanatçı", S: "Sosyal", E: "Girişimci", C: "Geleneksel" };
-function hollandOf(vec) {
-  const sc = {};
-  for (const h in RIASEC) {
-    const w = RIASEC[h],
-      t = w.reduce((s, [, k]) => s + k, 0);
-    sc[h] = w.reduce((s, [i, k]) => s + k * (vec[i] ?? 4), 0) / t;
-  }
-  const kod = Object.keys(sc)
-    .sort((a, b) => sc[b] - sc[a] || "RIASEC".indexOf(a) - "RIASEC".indexOf(b))
-    .slice(0, 3)
-    .join("");
-  return { kod, sc };
-}
-function hollandLine(p) {
-  if (!S || !S.v || !S.kn) return "";
-  const ö = hollandOf(S.v.map((x, i) => (S.kn[i] ? x : 4))),
-    b = hollandOf(p.v),
-    ort = [...b.kod].filter((h) => ö.kod.includes(h)).length,
-    not = ort >= 2 ? "Holland ile de örtüşüyor." : ort == 1 ? "Holland açısından kısmen örtüşüyor." : "Holland açısından farklı bir tip.";
-  return `<div class="mu" style="margin-top:6px"><small><b>Holland (RIASEC):</b> bölüm ${b.kod} (${[...b.kod].map((h) => RIASEC_AD[h]).join("-")}), sen ${ö.kod}. ${not} <span title="Bu kod aracın 14 boyutundan türetilmiş yaklaşık bir eşlemedir; resmi Holland envanteri değildir.">(yaklaşık)</span></small></div>`;
-}
 
 // ===== Sonuçtan sonra soru: "Neden şu bölüm çıkmadı?" (yapay zekâ kullanmaz, hak harcamaz, en fazla 5 soru) =====
 const ASK_MAX = 5;

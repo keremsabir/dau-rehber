@@ -1634,6 +1634,7 @@ async function admLoad() {
 $("admr").onclick = admLoad;
 $("go").onclick = async () => {
   if (typeof consentOk == "function" && !consentOk()) {
+    KV_BEKLE = true; // onaylayınca başlatma kendiliğinden sürer
     showKvkk();
     return;
   }
@@ -1814,7 +1815,7 @@ async function finish() {
       nkn = kn.filter(Boolean).length,
       guv = nkn >= 13 ? "yüksek" : nkn >= 8 ? "orta" : "düşük";
     const bv = v.filter((x, i) => kn[i]),
-      duz = nkn >= 8 && Math.max(...bv) - Math.min(...bv) <= 1; // neredeyse bütün cevaplar aynı: ayırt edici bilgi yok
+      duz = nkn >= 8 && Math.max(...bv) - Math.min(...bv) <= 1 && !av.length && !ans.some((x) => x.soru == "Kaçındığı iş"); // neredeyse bütün cevaplar aynı: ayırt edici bilgi yok
     if (guv == "düşük" || duz) {
       S.C = null;
       if (S.quick) setQuick(false);

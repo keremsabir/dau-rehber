@@ -1,5 +1,6 @@
 // Gerçek tarayıcıda duman testi: sayfa açılıyor mu, sorular çıkıyor mu, sonuç geliyor mu.
-// Playwright kurulu değilse atlanır (kurulum: npm i -D playwright && npx playwright install chromium).
+// Playwright kurulu değilse bu testler ATLANIR (npm test yine yeşil görünür). Çalıştırmak için bir kez:
+//   npm install && npx playwright install chromium   sonra:   npm run duman
 const test = require("node:test"),
   assert = require("node:assert/strict"),
   http = require("http"),
@@ -17,7 +18,7 @@ const API = "https://dau-rehber-api.kermes979.workers.dev";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "access-control-allow-methods": "POST,OPTIONS" };
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
 
-test("duman: sayfa açılır, sorular çıkar, sonuç kartları gelir", { skip: !pw && "playwright kurulu değil", timeout: 120000 }, async () => {
+async function kur(rza) {
   const srv = http
     .createServer((q, r) => {
       const f = path.join(SITE, q.url == "/" ? "index.html" : q.url.split("?")[0]);
@@ -27,24 +28,55 @@ test("duman: sayfa açılır, sorular çıkar, sonuç kartları gelir", { skip: 
     })
     .listen(0);
   const b = await pw.chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  await ctx.route(API + "/**", async (r) => {
+    const q = r.request(),
+      H = { ...CORS, "content-type": "application/json" };
+    if (q.method() == "OPTIONS") return r.fulfill({ status: 204, headers: CORS });
+    const bd = JSON.parse(q.postData());
+    if (bd.ev || bd.rec || bd.check) return r.fulfill({ status: 200, headers: H, body: '{"ok":true}' });
+    if (bd.begin) return r.fulfill({ status: 200, headers: H, body: '{"token":"t"}' });
+    const p = bd.prompt || "";
+    const c = p.startsWith("Bir lise") ? { v: Array(14).fill(4), g: Array(14).fill(0), avoid: [], ozet: "x", s1: "a", s2: "b" } : { v: Array(14).fill(4), avoid: [], ozet: "x" };
+    r.fulfill({ status: 200, headers: H, body: JSON.stringify({ content: JSON.stringify(c), token: "t" }) });
+  });
+  if (rza) await ctx.addInitScript(() => localStorage.setItem("dr_kvkk", "1"));
+  const pg = await ctx.newPage(),
+    hatalar = [];
+  pg.on("pageerror", (e) => hatalar.push(e.message));
+  await pg.goto("http://localhost:" + srv.address().port + "/");
+  return { pg, hatalar, kapat: async () => (await b.close(), srv.close()) };
+}
+// sonuç gelene kadar çıkan ek soruları (ince soru, Evet/Hayır) cevapla
+async function bitir(pg) {
+  for (let k = 0; k < 20; k++) {
+    await pg.waitForTimeout(450);
+    if (await pg.$("#out .card.pk:not(.lst)")) break;
+    if (await pg.$("#out .card h2")) {
+      const h = await pg.evaluate(() => document.querySelector("#out .card h2").innerText);
+      if (/Daha çok bilgi lazım/.test(h)) break;
+    }
+    if (await pg.$("#cg")) {
+      await pg.evaluate(() => {
+        document.querySelectorAll("#cg .qb").forEach((q) => q.querySelector("input[value='1']").click());
+        document.getElementById("cgb").click();
+      });
+    } else if (await pg.$("#fg")) {
+      await pg.evaluate(() => {
+        [...new Set([...document.querySelectorAll("#fg input[type=radio]")].map((x) => x.name))].forEach((n) => document.querySelector(`input[name=${n}]`).click());
+        document.getElementById("fgb").click();
+      });
+    } else {
+      const l = await pg.$("#elw .st:not([style*='none']) label.rd");
+      if (l) await l.click();
+    }
+  }
+}
+const opt = { skip: !pw && "playwright kurulu değil", timeout: 120000 };
+
+test("duman: sayfa açılır, sorular çıkar, sonuç kartları gelir", opt, async () => {
+  const { pg, hatalar, kapat } = await kur(true);
   try {
-    const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
-    await ctx.route(API + "/**", async (r) => {
-      const q = r.request(),
-        H = { ...CORS, "content-type": "application/json" };
-      if (q.method() == "OPTIONS") return r.fulfill({ status: 204, headers: CORS });
-      const bd = JSON.parse(q.postData());
-      if (bd.ev || bd.rec || bd.check) return r.fulfill({ status: 200, headers: H, body: '{"ok":true}' });
-      if (bd.begin) return r.fulfill({ status: 200, headers: H, body: '{"token":"t"}' });
-      const p = bd.prompt || "";
-      const c = p.startsWith("Bir lise") ? { v: Array(14).fill(4), g: Array(14).fill(0), avoid: [], ozet: "x", s1: "a", s2: "b" } : { v: Array(14).fill(4), avoid: [], ozet: "x" };
-      r.fulfill({ status: 200, headers: H, body: JSON.stringify({ content: JSON.stringify(c), token: "t" }) });
-    });
-    await ctx.addInitScript(() => localStorage.setItem("dr_kvkk", "1"));
-    const pg = await ctx.newPage(),
-      hatalar = [];
-    pg.on("pageerror", (e) => hatalar.push(e.message));
-    await pg.goto("http://localhost:" + srv.address().port + "/");
     await pg.fill("#t", "");
     await pg.click("#go");
     await pg.waitForSelector("#qaw", { timeout: 8000 });
@@ -56,31 +88,52 @@ test("duman: sayfa açılır, sorular çıkar, sonuç kartları gelir", { skip: 
       }
       document.getElementById("fin").click();
     });
-    for (let k = 0; k < 20; k++) {
-      await pg.waitForTimeout(450);
-      if (await pg.$("#out .card.pk:not(.lst)")) break;
-      if (await pg.$("#cg")) {
-        await pg.evaluate(() => {
-          document.querySelectorAll("#cg .qb").forEach((q) => q.querySelector("input[value='1']").click());
-          document.getElementById("cgb").click();
-        });
-      } else if (await pg.$("#fg")) {
-        await pg.evaluate(() => {
-          [...new Set([...document.querySelectorAll("#fg input[type=radio]")].map((x) => x.name))].forEach((n) => document.querySelector(`input[name=${n}]`).click());
-          document.getElementById("fgb").click();
-        });
-      } else {
-        const l = await pg.$("#elw .st:not([style*='none']) label.rd");
-        if (l) await l.click();
-      }
-    }
-    const kart = await pg.$$("#out .card.pk:not(.lst)");
-    assert.ok(kart.length >= 1, "sonuç kartı gelmedi");
+    await bitir(pg);
+    assert.ok((await pg.$$("#out .card.pk:not(.lst)")).length >= 1, "sonuç kartı gelmedi");
     const metin = await pg.evaluate(() => document.getElementById("out").innerText);
     assert.ok(!/NaN|undefined|\[object/.test(metin), "sonuçta bozuk metin var");
     assert.deepEqual(hatalar, [], "sayfa hatası");
   } finally {
-    await b.close();
-    srv.close();
+    await kapat();
+  }
+});
+
+test("duman: rıza penceresi sayfa açılınca çıkmaz; ilk veri gönderen düğmede çıkar, Esc kapatır, onayla devam eder", opt, async () => {
+  const { pg, hatalar, kapat } = await kur(false);
+  try {
+    assert.equal(await pg.evaluate(() => document.getElementById("kv").classList.contains("on")), false, "açılışta pencere çıkmamalı");
+    await pg.click("#go");
+    assert.equal(await pg.evaluate(() => document.getElementById("kv").classList.contains("on")), true, "düğmede pencere çıkmalı");
+    await pg.keyboard.press("Escape");
+    assert.equal(await pg.evaluate(() => document.getElementById("kv").classList.contains("on")), false, "Esc kapatmalı");
+    assert.equal(await pg.$("#qaw"), null, "onaysız sorulara geçilmemeli");
+    await pg.click("#go");
+    await pg.check("#kvx");
+    await pg.click("#kvb");
+    await pg.waitForSelector("#qaw", { timeout: 8000 }); // onaydan sonra başlatma kendiliğinden sürer
+    assert.deepEqual(hatalar, [], "sayfa hatası");
+  } finally {
+    await kapat();
+  }
+});
+
+test("duman: bütün cevaplar aynıysa uyarı çıkar; net kaçınma bildirilmişse engellenmez", opt, async () => {
+  for (const kacin of [false, true]) {
+    const { pg, kapat } = await kur(true);
+    try {
+      await pg.fill("#t", "");
+      await pg.click("#go");
+      await pg.waitForSelector("#qaw", { timeout: 8000 });
+      await pg.evaluate((kacin) => {
+        for (let i = 0; i < 14; i++) document.querySelector(`input[name=sa${i}][value="2"]`).click();
+        if (kacin) document.querySelector("input[name=av]").click();
+        document.getElementById("fin").click();
+      }, kacin);
+      await bitir(pg);
+      const uyari = /Daha çok bilgi lazım/.test(await pg.evaluate(() => document.getElementById("out").innerText));
+      assert.equal(uyari, !kacin, kacin ? "kaçınma bildirilmişken engellenmemeli" : "hepsi aynıyken uyarı çıkmalı");
+    } finally {
+      await kapat();
+    }
   }
 });
