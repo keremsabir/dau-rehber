@@ -1737,7 +1737,7 @@ $("go").onclick = async () => {
       pr,
       v1: fx(pr.v),
     };
-    S.sc = [pr.s1, pr.s2].map((x) => cl(String(x || "")).slice(0, 500)).filter(Boolean);
+    S.sc = [pr.s1, pr.s2].map((x) => aiTxt(cl(String(x || "")).slice(0, 500), t + " " + $("d").value + " " + $("d2").value, 500)).filter(Boolean);
     if (!S.sc.length)
       S.sc = ["Bir arkadaşın senden hiç bilmediğin bir konuda acil yardım istiyor. Sen ne yapardın ve neden?"];
     $("qa").innerHTML = qaHtml();
@@ -2010,7 +2010,7 @@ async function finish() {
       ...wants,
     ].filter((p) => bl(p, sr, pt));
     $("out").innerHTML =
-      `<div class="card noprint"><h2>Seni böyle gördüm</h2><div>${esc(r2.ozet)}</div><details style="margin-top:10px"><summary>Profilini düzelt (isteğe bağlı)</summary>${profHtml(v, kn, show[0].p)}</details>${S.bsd < 8 ? '<p class="mu"><small><b>Not:</b> Cevapların bölümler arasında belirgin fark yaratmadı, bu yüzden "Çok uyumlu" etiketi verilmedi. Kaydırıcılarda ve seçimlerde net tercihlerini işaretlemek sonucu netleştirir.</small></p>' : ""}<p class="mu"><small>Güven düzeyi: <b>${guv}</b> (${nkn}/14 boyutta yeterli bilgi var).</small></p>${S.en > 0 ? '<p class="mu"><small><b>Eğitim dili:</b> Bazı programların dersleri İngilizce olabilir. Önerilen programların eğitim dilini ve hazırlık sınıfı şartını okuldan doğrula.</small></p>' : ""}${((pn && pt) || sr) && !PUAN.trim() ? '<p class="mu">Okulun puan ve sıralama tablosu henüz eklenmediği için yeterlilik karşılaştırması yapılamıyor.</p>' : ""}</div>${(() => {
+      `<div class="card noprint"><h2>Seni böyle gördüm</h2><div>${esc(aiTxt(r2.ozet, txtAll + " " + JSON.stringify(ans), 700) || "Cevaplarına ve yazına göre ilgi profilin çıkarıldı. Aşağıdaki öneriler bu profile göre sıralandı.")}</div><details style="margin-top:10px"><summary>Profilini düzelt (isteğe bağlı)</summary>${profHtml(v, kn, show[0].p)}</details>${S.bsd < 8 ? '<p class="mu"><small><b>Not:</b> Cevapların bölümler arasında belirgin fark yaratmadı, bu yüzden "Çok uyumlu" etiketi verilmedi. Kaydırıcılarda ve seçimlerde net tercihlerini işaretlemek sonucu netleştirir.</small></p>' : ""}<p class="mu"><small>Güven düzeyi: <b>${guv}</b> (${nkn}/14 boyutta yeterli bilgi var).</small></p>${S.en > 0 ? '<p class="mu"><small><b>Eğitim dili:</b> Bazı programların dersleri İngilizce olabilir. Önerilen programların eğitim dilini ve hazırlık sınıfı şartını okuldan doğrula.</small></p>' : ""}${((pn && pt) || sr) && !PUAN.trim() ? '<p class="mu">Okulun puan ve sıralama tablosu henüz eklenmediği için yeterlilik karşılaştırması yapılamıyor.</p>' : ""}</div>${(() => {
         const fl = sr ? BARAJ.filter((b) => bar2.some((p) => b[0](p))) : [];
         return fl.length
           ? `<div class="card"><h2>Başarı sırası uyarısı</h2><p>${esc(sr.toLocaleString("tr-TR"))}. başarı sırası ve puan türünle şu alanlardaki şartı karşılamıyorsun: ${esc(fl.map(([, m, a, t]) => a + " (" + ({ SAY: "Sayısal, ", EA: "Eşit Ağırlık, " }[t] || "") + "en fazla " + m.toLocaleString("tr-TR") + ". sıra)").join(", "))}. Bu alanlardaki programlar önerilerden çıkarıldı.</p></div>`
@@ -2111,10 +2111,14 @@ async function finish() {
       if (!e) return;
       e.className = "";
       e.style.color = "";
-      e.innerHTML = `<p>${esc(r.neden)}</p><div class="cols"><div class="pro"><b>Avantajlar</b><ul>${li(r.art)}</ul></div><div class="con"><b>Dezavantajlar</b><ul>${li(r.eks)}</ul></div></div><details><summary>Daha fazlasını göster</summary><div class="cols"><div class="pro"><b>Ek avantajlar</b><ul>${li(r.art2)}</ul></div><div class="con"><b>Ek dezavantajlar</b><ul>${li(r.eks2)}</ul></div></div><div class="is"><b>İş potansiyeli</b><ul>${li(r.is)}</ul></div></details><p><span class="tag">${/^okul/i.test(r.kaynak || "") ? "Okul kaynak notları kullanıldı" : "Genel bilgi"}</span></p>`;
+      const sx = show[r.i],
+        iz = sx ? src(sx.p.n) + " " + (facts[r.i] || "") + " " + t + " " + JSON.stringify(ans) + " " + dur(sx.p) : "",
+        gv = (x) => aiList(x, iz, 300),
+        nd = aiTxt(r.neden, iz, 500);
+      e.innerHTML = `<p>${esc(nd)}</p><div class="cols"><div class="pro"><b>Avantajlar</b><ul>${li(gv(r.art))}</ul></div><div class="con"><b>Dezavantajlar</b><ul>${li(gv(r.eks))}</ul></div></div><details><summary>Daha fazlasını göster</summary><div class="cols"><div class="pro"><b>Ek avantajlar</b><ul>${li(gv(r.art2))}</ul></div><div class="con"><b>Ek dezavantajlar</b><ul>${li(gv(r.eks2))}</ul></div></div><div class="is"><b>İş potansiyeli</b><ul>${li(gv(r.is))}</ul></div></details><p><span class="tag">${sx && src(sx.p.n) && /^okul/i.test(r.kaynak || "") ? "Okul kaynak notları kullanıldı" : "Genel bilgi"}</span></p>`;
     });
-    if (dt.kars && wxs.length > 1)
-      $("cmp").innerHTML = `<div class="card"><h2>İki bölüm senin için nasıl?</h2><p>${esc(dt.kars)}</p></div>`;
+    if (aiTxt(dt.kars, t + " " + JSON.stringify(ans), 900) && wxs.length > 1)
+      $("cmp").innerHTML = `<div class="card"><h2>İki bölüm senin için nasıl?</h2><p>${esc(aiTxt(dt.kars, t + " " + JSON.stringify(ans), 900))}</p></div>`;
     // hayal bölüm yol haritası: eksikleri biz yazarız, yapay zekâ yalnızca adımları ve alternatifleri önerir (alternatifler listeden doğrulanır)
     if (!er && S.yol)
       (dt.y || []).forEach((r) => {
@@ -2123,7 +2127,7 @@ async function finish() {
           g = S.yol.gaps[i],
           alts = S.yol.yolOn[i];
         if (!e || !r.karar || !g || !alts) return;
-        const gel = (Array.isArray(r.gel) ? r.gel : []).slice(0, 3).map((x) => cl(String(x)).slice(0, 220)).filter(Boolean),
+        const gel = aiList(Array.isArray(r.gel) ? r.gel : [], t + " " + JSON.stringify(ans), 220, 3).map((x) => cl(String(x)).slice(0, 220)),
           alt = (Array.isArray(r.alt) ? r.alt : []).filter((n) => alts.includes(n)).slice(0, 2),
           eks = [...g.cek, ...g.yet];
         e.innerHTML =

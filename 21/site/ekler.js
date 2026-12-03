@@ -2,6 +2,44 @@
 // app.js'ten ÖNCE yüklenir; yalnızca fonksiyon tanımlar, app.js'in değişkenlerini (S, TOK, STEP, P, D...) çağrı anında kullanır.
 const DATA_SURUM = { ad: "2026 yerleştirme tablosu (taban puan ve başarı sırası)", tarih: "01.12.2026" };
 const dq = (id) => document.getElementById(id);
+
+// ---- Yapay zekâ çıktısı denetimi ----
+// DeepSeek'in yazdığı serbest metin ekrana basılmadan önce süzülür. Süzmeye takılan madde ekranda gösterilmez (sessizce atılır);
+// atılan sayısı AIG.red'de tutulur. Denetlenenler: bağlantı/kod, başka alfabe (Çince, Kiril), İngilizce talimat sızıntısı,
+// "garanti" türü vaatler, kaynakta olmayan sayısal iddia (kontenjan, ücret, maaş, yüzde...), aşırı uzunluk.
+const AIG = { red: 0, son: [] };
+const AI_YASAK = /https?:\/\/|www\.|[<>{}]|```|[Ѐ-ӿ一-鿿぀-ヿ가-힯؀-ۿ]|\b(ignore|previous instructions|system prompt|as an ai|language model|assistant)\b/i;
+const AI_VAAT = /garanti|kesin(likle)? (iş|işe|bul|kazan|yerleş|başar)|mutlaka (iş|işe|bul|kazan|başar)|yüzde yüz|%\s*100\b|iş bulursun|işsiz kalmazsın|en iyi (okul|üniversite)|dünyanın en|türkiye'nin en/i;
+const AI_VAAT_OLUMSUZ = /(yok|değil|vermez|verilmez|vermiyor|olmaz|sunmaz|sunulmaz|söz(ü)? verilemez|verme)\b/i;
+const AI_IDDIA = /kontenjan|ücret|harç|burs|maaş|\bTL\b|₺|dolar|euro|€|%|yüzde|istihdam|mezun(lar)?ının|ünlü mezun|sıralama|taban|puan/i;
+const aiSayi = (s) => (String(s).match(/\d+(?:[.,]\d+)?/g) || []).map((x) => x.replace(",", "."));
+// s: denetlenecek metin; izin: bu metinde geçmesine izin verilen kaynak (okul notu, hesaplanan gerçekler, öğrencinin yazdıkları)
+function aiOk(s, izin, max) {
+  if (typeof s != "string") return false;
+  const t = s.trim();
+  if (!t || t.length > (max || 400)) return false;
+  if (AI_YASAK.test(t)) return false;
+  if (AI_VAAT.test(t) && !AI_VAAT_OLUMSUZ.test(t)) return false;
+  if (AI_IDDIA.test(t)) {
+    const var_ = new Set(aiSayi(izin || ""));
+    if (aiSayi(t).some((n) => !var_.has(n))) return false;
+  }
+  return true;
+}
+// Tek metin: geçerse temizlenmiş metin, geçmezse "" döner.
+function aiTxt(s, izin, max) {
+  const t = typeof s == "string" ? s.replace(/\s+/g, " ").trim() : "";
+  if (aiOk(t, izin, max)) return t;
+  if (t) {
+    AIG.red++;
+    if (AIG.son.length < 20) AIG.son.push(t.slice(0, 120));
+  }
+  return "";
+}
+// Liste: yalnızca geçen maddeler kalır.
+function aiList(a, izin, max, n) {
+  return (Array.isArray(a) ? a : []).map((x) => aiTxt(x, izin, max)).filter(Boolean).slice(0, n || 6);
+}
 const LS = {
   get(k) {
     try {
