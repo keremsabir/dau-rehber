@@ -137,3 +137,58 @@ test("duman: bütün cevaplar aynıysa uyarı çıkar; net kaçınma bildirilmi�
     }
   }
 });
+
+test("duman: son adım düğmesi boşken 'Geç', yazılınca 'Devam' der", opt, async () => {
+  const { pg, kapat } = await kur(true);
+  try {
+    await pg.fill("#t", "");
+    await pg.click("#go");
+    await pg.waitForSelector("#qaw", { timeout: 8000 });
+    assert.equal(await pg.evaluate(() => document.getElementById("fin").textContent), "Geç");
+    await pg.evaluate(() => {
+      const t = document.getElementById("oq0");
+      t.value = "Bilgisayarlarla uğraşmayı seviyorum";
+      t.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    assert.equal(await pg.evaluate(() => document.getElementById("fin").textContent), "Devam");
+  } finally {
+    await kapat();
+  }
+});
+
+test("duman: ince sorularda seçime ikinci kez dokunmak seçimi kaldırır; hiçbiri zorunlu değildir", opt, async () => {
+  const { pg, hatalar, kapat } = await kur(true);
+  try {
+    await pg.fill("#t", "");
+    await pg.click("#go");
+    await pg.waitForSelector("#qaw", { timeout: 8000 });
+    await pg.evaluate(() => {
+      for (let i = 0; i < 14; i++) document.querySelector(`input[name=sa${i}][value="${i % 5}"]`).click();
+      document.getElementById("fin").click();
+    });
+    for (let k = 0; k < 20 && !(await pg.$("#fg")); k++) {
+      await pg.waitForTimeout(450);
+      if (await pg.$("#cg")) {
+        await pg.evaluate(() => {
+          document.querySelectorAll("#cg .qb").forEach((q) => q.querySelector("input[value='1']").click());
+          document.getElementById("cgb").click();
+        });
+      } else {
+        const l = await pg.$("#elw .st:not([style*='none']) label.rd");
+        if (l) await l.click();
+      }
+    }
+    assert.ok(await pg.$("#fg"), "ince sorular çıkmadı");
+    const ilk = await pg.$("#fg input[type=radio]");
+    await ilk.click();
+    assert.equal(await ilk.isChecked(), true);
+    await ilk.click();
+    assert.equal(await ilk.isChecked(), false, "ikinci dokunuş seçimi kaldırmalı");
+    await pg.click("#fgb"); // hiçbir şey seçmeden devam
+    await pg.waitForTimeout(1500);
+    assert.equal(await pg.$("#fg"), null, "boş bırakınca da devam etmeli");
+    assert.deepEqual(hatalar, [], "sayfa hatası");
+  } finally {
+    await kapat();
+  }
+});

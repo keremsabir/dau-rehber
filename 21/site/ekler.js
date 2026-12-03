@@ -900,6 +900,8 @@ function skAdj(p) {
   return Math.max(-40, Math.min(14, bon) - pen);
 }
 // Adaylar arasında en çok ayrım yapan soruları seçer (açgözlü). Çok az fark varsa hiç soru sormaz.
+// Aile sorularının ana boyutu: bu boyuta "Hiç/Az" dediysen soru gizlenir (0 yazılım, 1 mühendislik, 2 sağlık)
+const FQFAM = { 0: [5], 1: [0], 2: [2] };
 function pickFine(cands, max = 3, focus = []) {
   const cs = cands.slice(0, 9).map((p) => SKREQ[p.n] || {});
   const used = new Set(S.fqDone || []);
@@ -924,12 +926,16 @@ function pickFine(cands, max = 3, focus = []) {
   for (let n = out.length; n < max; n++) {
     let best = null,
       bs = 0;
-    const lo = liveEv().lo;
+    const lo = liveEv().lo2; // "Hiç" ve "Az" dediğin alanlar
+    const top3 = cands.slice(0, 3).map((p) => SKREQ[p.n] || {});
     FQ.forEach((q, qi) => {
       if (used.has(qi)) return;
-      // sevmediğini belirttiğin konuya başka sorudan dönme
+      // sevmediğini belirttiğin konuya başka sorudan dönme; ilk 3 aday o yeteneği güçlü istiyorsa yine sor
       const ks = [...new Set(q[1].flatMap(([, w]) => Object.keys(w).map(Number)))];
-      if (ks.length && ks.every((k) => (SKD[k] || []).length && SKD[k].every((i) => lo.has(i)))) return;
+      const guclu = top3.some((c) => ks.some((k) => (c[k] || 0) >= 8));
+      const gFam = cands.slice(0, 3).some((p) => (REQ[p.n] || []).some((i) => (FQFAM[qi] || []).includes(i)));
+      if (!gFam && FQFAM[qi] && FQFAM[qi].every((i) => lo.has(i))) return;
+      if (!guclu && ks.length && ks.every((k) => (SKD[k] || []).length && SKD[k].every((i) => lo.has(i)))) return;
       if (q[1].every(([, w]) => Object.keys(w).every((s) => skVal(+s) != null))) return; // zaten bildiğimiz yeteneği tekrar sorma
       const A = cs.map((c) => aff(q, c));
       let sc = 0;
@@ -1041,10 +1047,11 @@ const CQ = [
     2,
   ],
 ];
-function pickCtx(cands) {
+const CQCORE = { saglik: 2, bilisim: 5, dil: 4, hukuk: 4, isletme: 6, tasarim: 1 };
+function pickCtx(cands, lo2 = new Set()) {
   const done = new Set(S.ctxDone || []),
     names = cands.map((p) => p.n);
-  return CQ.map((q, i) => [q, i]).filter(([q, i]) => !done.has(q[0]) && names[0] != null && q[2].includes(names[0]) && names.filter((n) => q[2].includes(n)).length >= (q[4] || 3)).map(([, i]) => i).slice(0, 2);
+  return CQ.map((q, i) => [q, i]).filter(([q, i]) => !done.has(q[0]) && !lo2.has(CQCORE[q[0]]) && names[0] != null && q[2].includes(names[0]) && names.filter((n) => q[2].includes(n)).length >= (q[4] || 3)).map(([, i]) => i).slice(0, 2);
 }
 // Cevaplanan ortam sorusuna göre: seçilen ortamın bölümleri öne, ailenin diğerleri biraz geri
 function ctxAdj(p) {
@@ -1059,34 +1066,44 @@ function ctxAdj(p) {
 function fineGate(cands, focus = []) {
   if (S.fineDone) return false;
   S.fineDone = 1;
-  const cx = pickCtx(cands),
+  const cx = pickCtx(cands, liveEv().lo2),
     qs = pickFine(cands, 4, focus);
   if (!qs.length && !cx.length) return false;
   if (dq("fg")) dq("fg").remove();
   const rd = (n, i, t) => '<label class="rd"><input type="radio" name="' + n + '" value="' + i + '">' + esc2(t) + "</label>";
   dq("qa").insertAdjacentHTML(
     "beforeend",
-    '<div class="card" id="fg"><h2>Son birkaç ince soru</h2><p class="mu">Sana yakın çıkan bölümleri birbirinden ayırmak için ' + (qs.length + cx.length) + " kısa soru soruyoruz. Hepsini cevapla.</p>" +
+    '<div class="card" id="fg"><h2>Son birkaç ince soru</h2><p class="mu">Sana yakın çıkan bölümleri birbirinden ayırmak için ' + (qs.length + cx.length) + " kısa soru soruyoruz. İstediğini boş bırakabilirsin; seçtiğine tekrar dokunursan seçim kalkar.</p>" +
       cx.map((ci) => '<div class="qb" style="margin-bottom:12px"><p style="font-weight:600;margin:0 0 8px">' + esc2(CQ[ci][1]) + '</p><div class="opts" style="grid-template-columns:1fr">' + CQ[ci][3].map(([t], o) => rd("cq" + ci, o, t)).join("") + rd("cq" + ci, -1, CQ[ci][0] == "hukuk" ? "Hepsi" : "Emin değilim, hepsi olabilir") + "</div></div>").join("") +
       qs.map((qi) => '<div class="qb" style="margin-bottom:12px"><p style="font-weight:600;margin:0 0 8px">' + esc2(FQ[qi][0]) + '</p><div class="opts" style="grid-template-columns:1fr">' + FQ[qi][1].map(([t], o) => rd("fq" + qi, o, t)).join("") + "</div></div>").join("") +
       '<button id="fgb" type="button">Devam</button></div>',
   );
-  dq("fgb").onclick = () => {
-    if (qs.some((qi) => !document.querySelector("input[name=fq" + qi + "]:checked")) || cx.some((ci) => !document.querySelector("input[name=cq" + ci + "]:checked"))) {
-      setMsg("Devam etmek için bütün soruları cevapla.");
-      return;
+  // Seçili şıkka ikinci kez dokununca seçim kalksın
+  dq("fg").addEventListener("click", (ev) => {
+    const r = ev.target;
+    if (!r || r.tagName != "INPUT" || r.type != "radio") return;
+    if (r._was) {
+      r.checked = false;
+      r._was = false;
+    } else {
+      document.querySelectorAll("#fg input[name=" + r.name + "]").forEach((x) => (x._was = false));
+      r._was = true;
     }
+  });
+  dq("fgb").onclick = () => {
     S.sk = S.sk || {};
     S.fqDone = [...(S.fqDone || []), ...qs];
     S.ctx = S.ctx || {};
     S.ctxDone = S.ctxDone || [];
     cx.forEach((ci) => {
-      S.ctx[CQ[ci][0]] = +document.querySelector("input[name=cq" + ci + "]:checked").value;
+      const c = document.querySelector("input[name=cq" + ci + "]:checked");
+      S.ctx[CQ[ci][0]] = c ? +c.value : -1; // boş bırakılan = "hepsi"
       S.ctxDone.push(CQ[ci][0]);
     });
     qs.forEach((qi) => {
-      const o = +document.querySelector("input[name=fq" + qi + "]:checked").value;
-      Object.entries(FQ[qi][1][o][1]).forEach(([s, w]) => (S.sk[s] = (S.sk[s] || 0) + w));
+      const c = document.querySelector("input[name=fq" + qi + "]:checked");
+      if (!c) return; // boş bırakılan soru puana girmez
+      Object.entries(FQ[qi][1][+c.value][1]).forEach(([s, w]) => (S.sk[s] = (S.sk[s] || 0) + w));
     });
     setMsg("");
     dq("fg").remove();

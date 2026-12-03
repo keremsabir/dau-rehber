@@ -1136,7 +1136,7 @@ const qaHtml = () => {
     dqHtml(rd, q) +
     `<div class="st">${q("Eklemek istediğin bir şey var mı? (isteğe bağlı)")}${tx("oq0", 70)}<details style="margin-top:10px"><summary>İki kısa senaryo (isteğe bağlı)</summary>` +
     S.sc.map((t, i) => `<div class="qb"><label for="sc${i}">${esc(t)}</label>${tx("sc" + i, 80)}</div>`).join("") +
-    `</details><button id="fin" style="margin-top:14px">Devam</button><p class="mu" style="margin:8px 0 0"><small>Sonucu görmeden önce birkaç kısa soru daha çıkabilir.</small></p><div id="qm" class="mu" style="margin-top:10px"></div>${wnav("")}</div></div></div>`
+    `</details><button id="fin" style="margin-top:14px">Geç</button><p class="mu" style="margin:8px 0 0"><small>Yazmak zorunda değilsin. Sonucu görmeden önce birkaç kısa soru daha çıkabilir.</small></p><div id="qm" class="mu" style="margin-top:10px"></div>${wnav("")}</div></div></div>`
   );
 };
 function collect() {
@@ -1739,6 +1739,9 @@ $("go").onclick = async () => {
     WZ = wiz($("qaw"), { prog: $("qp"), fin: 1, onShow: typeof adaptStep == "function" ? adaptStep : null });
     initQaMode(true);
     $("fin").onclick = finish;
+    const finEtiket = () => ($("fin").textContent = ["oq0", "sc0", "sc1"].some((k) => $(k) && $(k).value.trim()) ? "Devam" : "Geç");
+    ["oq0", "sc0", "sc1"].forEach((k) => $(k) && $(k).addEventListener("input", finEtiket));
+    finEtiket();
     snapSave(1);
     ev("qa");
     setMsg(aiFb ? '<span class="err">Yapay zekâ şu an yanıt vermedi, bu yüzden yazını değerlendiremedik.</span> Sana sorularla devam ediyoruz; sonuç yine çıkacak, yazı olmadan biraz daha çok soru soruyoruz.' : "");
