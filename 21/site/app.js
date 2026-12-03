@@ -1022,9 +1022,14 @@ function wiz(root, o) {
     if (o.prog)
       o.prog.textContent =
         o.fin && i == st.length - 1 ? "Son adım" : "Soru " + (i + 1) + " / " + (o.fin ? st.length - 1 : st.length);
-    const dir = i < last ? -1 : 1;
+    const dir = i < last ? -1 : 1,
+      last0 = last;
     last = i;
     if (o.onShow && st[i]) o.onShow(st[i], dir);
+    if (dir && last0 >= 0) {
+      const r = root.getBoundingClientRect();
+      if (r.top < 0 || r.top > window.innerHeight * 0.6) window.scrollTo({ top: Math.max(0, window.scrollY + r.top - 12) });
+    }
     const fp = st[i] && st[i].querySelector("p");
     if (fp && i && fp.focus) {
       fp.setAttribute("tabindex", "-1");
@@ -1131,7 +1136,7 @@ const qaHtml = () => {
     dqHtml(rd, q) +
     `<div class="st">${q("Eklemek istediğin bir şey var mı? (isteğe bağlı)")}${tx("oq0", 70)}<details style="margin-top:10px"><summary>İki kısa senaryo (isteğe bağlı)</summary>` +
     S.sc.map((t, i) => `<div class="qb"><label for="sc${i}">${esc(t)}</label>${tx("sc" + i, 80)}</div>`).join("") +
-    `</details><button id="fin" style="margin-top:14px">Sonucu göster</button><div id="qm" class="mu" style="margin-top:10px"></div>${wnav("")}</div></div></div>`
+    `</details><button id="fin" style="margin-top:14px">Devam</button><p class="mu" style="margin:8px 0 0"><small>Sonucu görmeden önce birkaç kısa soru daha çıkabilir.</small></p><div id="qm" class="mu" style="margin-top:10px"></div>${wnav("")}</div></div></div>`
   );
 };
 function collect() {
@@ -1812,7 +1817,7 @@ async function finish() {
       S.C = null;
       if (S.quick) setQuick(false);
       $("out").innerHTML =
-        `<div class="card"><h2>Daha çok bilgi lazım</h2><p>Şu an sadece ${nkn}/14 alanda yeterli bilgi var; bu kadarla güvenilir bir öneri veremem. Yukarıdaki soruları (özellikle kaydırıcıları) cevapla ve Sonucu göster düğmesine tekrar bas.</p><p class="mu"><small>Bilgi eksik alanlar: ${esc(D.filter((n, i) => !kn[i]).join(", "))}.</small></p></div>`;
+        `<div class="card"><h2>Daha çok bilgi lazım</h2><p>Şu an sadece ${nkn}/14 alanda yeterli bilgi var; bu kadarla güvenilir bir öneri veremem. Yukarıdaki soruları (özellikle kaydırıcıları) cevapla ve Devam düğmesine tekrar bas.</p><p class="mu"><small>Bilgi eksik alanlar: ${esc(D.filter((n, i) => !kn[i]).join(", "))}.</small></p></div>`;
       ev("low");
       $("fin").disabled = false;
       if (WZ) WZ.show(0);
@@ -1885,7 +1890,7 @@ async function finish() {
       return;
     }
     if (elGate(show)) {
-      setMsg("Aşağıda birkaç Evet / Hayır sorusu çıktı. Cevapla ve en alttaki Sonucu göster düğmesine bas.");
+      setMsg("Aşağıda birkaç Evet / Hayır sorusu çıktı. Hepsini cevapla; son soruyu cevaplayınca sonuç kendiliğinden gelir.");
       return;
     }
     {

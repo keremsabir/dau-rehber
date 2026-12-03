@@ -1068,7 +1068,7 @@ function fineGate(cands, focus = []) {
   dq("qa").insertAdjacentHTML(
     "beforeend",
     '<div class="card" id="fg"><h2>Son birkaç ince soru</h2><p class="mu">Sana yakın çıkan bölümleri birbirinden ayırmak için ' + (qs.length + cx.length) + " kısa soru soruyoruz. Hepsini cevapla.</p>" +
-      cx.map((ci) => '<div class="qb" style="margin-bottom:12px"><p style="font-weight:600;margin:0 0 8px">' + esc2(CQ[ci][1]) + '</p><div class="opts" style="grid-template-columns:1fr">' + CQ[ci][3].map(([t], o) => rd("cq" + ci, o, t)).join("") + rd("cq" + ci, -1, "Emin değilim, hepsi olabilir") + "</div></div>").join("") +
+      cx.map((ci) => '<div class="qb" style="margin-bottom:12px"><p style="font-weight:600;margin:0 0 8px">' + esc2(CQ[ci][1]) + '</p><div class="opts" style="grid-template-columns:1fr">' + CQ[ci][3].map(([t], o) => rd("cq" + ci, o, t)).join("") + rd("cq" + ci, -1, CQ[ci][0] == "hukuk" ? "Hepsi" : "Emin değilim, hepsi olabilir") + "</div></div>").join("") +
       qs.map((qi) => '<div class="qb" style="margin-bottom:12px"><p style="font-weight:600;margin:0 0 8px">' + esc2(FQ[qi][0]) + '</p><div class="opts" style="grid-template-columns:1fr">' + FQ[qi][1].map(([t], o) => rd("fq" + qi, o, t)).join("") + "</div></div>").join("") +
       '<button id="fgb" type="button">Devam</button></div>',
   );
@@ -1229,7 +1229,9 @@ function adaptStep(st, dir) {
           const nav = st.querySelector("[data-go]");
           (nav ? nav.parentNode : st).insertAdjacentElement("beforebegin", e);
         }
-        e.innerHTML = n ? "<small>Önceki cevaplarına göre düzenlendi: " + n + " seçenek gizlendi" + (extra || "") + '. <button type="button" class="adall" style="background:none;border:0;text-decoration:underline;padding:0;color:inherit;cursor:pointer">Hepsini göster</button></small>' : "";
+        e.className = "";
+        e.style.cssText = n ? "margin:14px 0;padding:14px 16px;border:2px solid var(--a2,#b45309);border-radius:12px;background:rgba(245,158,11,.12);font-size:1.05rem;line-height:1.5;font-weight:600" : "";
+        e.innerHTML = n ? "Cevaplarına göre " + n + " seçenek gizlendi" + (extra || "") + '.<br><button type="button" class="adall" style="width:auto;background:transparent;box-shadow:none;border:0;text-decoration:underline;padding:6px 0 0;color:inherit;cursor:pointer;font:inherit">Hepsini göster</button>' : "";
         const b = e.querySelector(".adall");
         if (b) b.onclick = () => ((S.noAdapt = 1), st.querySelectorAll("label.rd,h3.chg,.opts").forEach((x) => (x.hidden = false)), (e.innerHTML = ""));
       };
