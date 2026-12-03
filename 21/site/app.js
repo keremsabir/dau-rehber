@@ -1479,9 +1479,13 @@ const fam = (p) => {
   return g ? g[1] : p.n;
 };
 // Bant, öğrencinin kendi puan dağılımına göre belirlenir (medyan ve sapma); dağılım düzse "Çok uyumlu" verilmez
-const band = (s) =>
-    S.bsd >= 8 && s >= S.bm + 1.5 * S.bsd ? "Çok uyumlu" : s >= S.bm + 0.5 * S.bsd ? "Uyumlu" : "Kısmen uyumlu",
-  bandTag = (s) => `<span class="tag${band(s) == "Çok uyumlu" ? " ok" : ""}">${band(s)} · %${s}</span>`;
+const SMAX = 95; // ekranda gösterilen en yüksek uyum yüzdesi (%99 aşırı kesin görünüyordu)
+const band = (s, p) => {
+    const b = S.bsd >= 8 && s >= S.bm + 1.5 * S.bsd ? "Çok uyumlu" : s >= S.bm + 0.5 * S.bsd ? "Uyumlu" : "Kısmen uyumlu";
+    // sevmediğini belirttiğin alan bölümde yoğunsa ("Dikkat" uyarısı varsa) en üst etiket verilmez
+    return b == "Çok uyumlu" && p && AVW.some((i) => (p.v[i] ?? 0) >= 6) ? "Uyumlu" : b;
+  },
+  bandTag = (s, p) => `<span class="tag${band(s, p) == "Çok uyumlu" ? " ok" : ""}">${band(s, p)} · %${s}</span>`;
 const tierOf = (p) => {
   const o = cc(p, S.pn, S.pt, S.sr);
   return o ? (o.x == "Yüksek ihtimalle girer" ? "Güvenli" : o.x.startsWith("Taban puana") ? "Hedef" : "İddialı") : null;
@@ -1921,18 +1925,22 @@ async function finish() {
       return { p, cs, sk: skState(p), raw: s, s: Math.max(1, Math.round(s - corePen(cs) + skAdj(p) + (typeof ctxAdj == "function" ? ctxAdj(p) : 0))) };
     });
     all.forEach((x) => {
-      if (alanOf(x.p).some((id) => (S.al || []).includes(id))) x.s = Math.min(99, x.s + ALAN_BONUS);
-      else if ((S.al || []).length && !wants.includes(x.p)) x.s = Math.max(1, x.s - 8); // seçtiği alanların dışındaki bölümler biraz geriye düşer
+      // x.u: kırpılmamış puan (sıralama bununla yapılır, yakın bölümlerin sırası kaybolmasın); x.s: ekranda gösterilen, en çok SMAX
+      x.u = x.s;
+      if (alanOf(x.p).some((id) => (S.al || []).includes(id))) x.u += ALAN_BONUS;
+      else if ((S.al || []).length && !wants.includes(x.p)) x.u -= 8; // seçtiği alanların dışındaki bölümler biraz geriye düşer
       const o = elAns(x.p);
       if (o) {
         const no = o.a.filter((y) => y == "1").length,
           ye = o.a.filter((y) => y == "0").length;
-        x.s = Math.max(1, Math.min(99, x.s - 22 * no + 3 * ye));
+        x.u += -22 * no + 3 * ye;
       }
+      x.u = Math.max(1, x.u);
+      x.s = Math.max(1, Math.min(SMAX, Math.round(x.u)));
     });
     const pool = all
       .filter((x) => lv.includes(x.p.l) && ok(x.p, u) && !bl(x.p, sr, pt) && !elOut(x.p))
-      .sort((a, b) => b.s - a.s);
+      .sort((a, b) => b.u - a.u);
     const wxs = wants.map((w) => all.find((x) => x.p == w)),
       cand = pool.filter((x) => !wants.includes(x.p)),
       strict = cand.filter((x) => !x.cs.low.length && !x.sk.low.length),
@@ -1961,7 +1969,7 @@ async function finish() {
       lf.unshift(dv[dusuk]);
       dv[dusuk] = yeni;
     });
-    dv.sort((a, b) => b.s - a.s);
+    dv.sort((a, b) => b.u - a.u);
     const show = [...wxs, ...dv],
       oth = lf.slice(0, 20);
     if (!S.noGate && coreGate(show, v, kc)) {
@@ -1996,7 +2004,7 @@ async function finish() {
     const bar2 = [
       ...all
         .filter((x) => lv.includes(x.p.l) && ok(x.p, u))
-        .sort((a, b) => b.s - a.s)
+        .sort((a, b) => b.u - a.u)
         .slice(0, 5)
         .map((x) => x.p),
       ...wants,
@@ -2011,7 +2019,7 @@ async function finish() {
       show
         .map(
           (x, i) =>
-            `<div class="card pk"><div class="top"><div class="gt"><h2>${esc(nm(x.p))}</h2>${bandTag(x.s)}${alanTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${wxs.includes(x) ? '<span class="tag w">istediğin bölüm</span>' : ""}${/y/.test(x.p.f) ? '<span class="tag">yetenek sınavı</span>' : ""}${
+            `<div class="card pk"><div class="top"><div class="gt"><h2>${esc(nm(x.p))}</h2>${bandTag(x.s, x.p)}${alanTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${wxs.includes(x) ? '<span class="tag w">istediğin bölüm</span>' : ""}${/y/.test(x.p.f) ? '<span class="tag">yetenek sınavı</span>' : ""}${
               wxs.includes(x)
                 ? (() => {
                     const r = pool.indexOf(x) + 1;
@@ -2021,7 +2029,7 @@ async function finish() {
             }</div></div>${INF[x.p.id] ? "" : `<div class="mu" style="margin-top:8px">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>`}${warn(x.p)}${elW(x.p)}${elNote(x.p)}${coreNote(x)}${skNote(x)}${ovHtml(x.p)}${pickBtn(x.p)}<div id="dt${i}" class="mu" style="margin-top:10px">Avantajlar, dezavantajlar ve iş potansiyeli hazırlanıyor...</div>${bkHtml(x.p)}${chance(x.p, pn, pt, sr)}${infoBox(x.p)}</div>`,
         )
         .join("") +
-      `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${esc(nm(x.p))}</b> ${bandTag(x.s)}${simTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>${exclNote()}${cmpCard(cmpList(show, oth))}${listCard()}${shareCard()}${askCard()}${fbCard()}`;
+      `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${esc(nm(x.p))}</b> ${bandTag(x.s, x.p)}${simTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>${exclNote()}${cmpCard(cmpList(show, oth))}${listCard()}${shareCard()}${askCard()}${fbCard()}`;
     S.editing = 0;
     $("qa").style.display = "none";
     $("out").style.display = "";

@@ -281,7 +281,7 @@ function summaryText() {
   if (!LASTRES) return "";
   const l = LASTRES.show.map((x, i) => {
     const t = tierOf(x.p);
-    return i + 1 + ". " + nm(x.p) + " — " + band(x.s) + " (%" + x.s + ")" + (t ? " · " + t : "");
+    return i + 1 + ". " + nm(x.p) + " — " + band(x.s, x.p) + " (%" + x.s + ")" + (t ? " · " + t : "");
   });
   return (
     "Bölüm Rehberi özeti (" +
@@ -320,7 +320,7 @@ function cmpRender() {
     '</th><th style="text-align:left;padding:4px">' +
     esc2(nm(b.p)) +
     "</th></tr>" +
-    `<tr><td style="padding:4px;border-top:1px solid var(--bd)">Uyum</td><td style="padding:4px;border-top:1px solid var(--bd)">${band(a.s)} (%${a.s})</td><td style="padding:4px;border-top:1px solid var(--bd)">${band(b.s)} (%${b.s})</td></tr>` +
+    `<tr><td style="padding:4px;border-top:1px solid var(--bd)">Uyum</td><td style="padding:4px;border-top:1px solid var(--bd)">${band(a.s, a.p)} (%${a.s})</td><td style="padding:4px;border-top:1px solid var(--bd)">${band(b.s)} (%${b.s})</td></tr>` +
     `<tr><td style="padding:4px;border-top:1px solid var(--bd)">Yeterlilik</td><td style="padding:4px;border-top:1px solid var(--bd)">${ch(a)}</td><td style="padding:4px;border-top:1px solid var(--bd)">${ch(b)}</td></tr>` +
     rows
       .map(
@@ -538,7 +538,7 @@ function pickText() {
     const p = P.find((q) => q.id == id),
       x = S.all.find((y) => y.p == p),
       t = tierOf(p);
-    return i + 1 + ". " + nm(p) + " — " + band(x.s) + " (%" + x.s + ")" + (t ? " · " + t : "");
+    return i + 1 + ". " + nm(p) + " — " + band(x.s, x.p) + " (%" + x.s + ")" + (t ? " · " + t : "");
   });
   return "Tercih listem (" + new Date().toLocaleDateString("tr-TR") + ")\n" + l.join("\n") + "\n\nBu liste ilgi ve yetenek uyumunu gösterir; kabul ihtimali değildir. Kontenjan ve şartları okuldan doğrula.";
 }
@@ -550,7 +550,7 @@ function renderPick() {
     const p = P.find((q) => q.id == id),
       x = S.all.find((y) => y.p == p),
       t = tierOf(p);
-    return `<li style="margin:8px 0"><b>${esc2(nm(p))}</b> <span class="mu">${esc2(band(x.s))} · %${x.s}${t ? " · " + esc2(t) : ""}</span><span class="noprint" style="white-space:nowrap;margin-left:6px"><button type="button" class="lsb" data-a="up" data-i="${i}" aria-label="Yukarı taşı" style="${PB}"${i ? "" : " disabled"}>▲</button><button type="button" class="lsb" data-a="dn" data-i="${i}" aria-label="Aşağı taşı" style="${PB}"${i < L.length - 1 ? "" : " disabled"}>▼</button><button type="button" class="lsb" data-a="rm" data-i="${i}" aria-label="Listeden çıkar" style="${PB}">✕</button></span></li>`;
+    return `<li style="margin:8px 0"><b>${esc2(nm(p))}</b> <span class="mu">${esc2(band(x.s, x.p))} · %${x.s}${t ? " · " + esc2(t) : ""}</span><span class="noprint" style="white-space:nowrap;margin-left:6px"><button type="button" class="lsb" data-a="up" data-i="${i}" aria-label="Yukarı taşı" style="${PB}"${i ? "" : " disabled"}>▲</button><button type="button" class="lsb" data-a="dn" data-i="${i}" aria-label="Aşağı taşı" style="${PB}"${i < L.length - 1 ? "" : " disabled"}>▼</button><button type="button" class="lsb" data-a="rm" data-i="${i}" aria-label="Listeden çıkar" style="${PB}">✕</button></span></li>`;
   }).join("");
   dq("lste").style.display = L.length ? "none" : "";
   dq("lstn").style.display = L.length ? "" : "none";
@@ -676,7 +676,7 @@ function dreamCard(x, i) {
   if (elOut(p)) notlar.push('Evet / Hayır sorularında bu bölümün temel şartlarına "Hayır" dedin; yine de bölümü merak ediyorsan şartları okuldan öğren.');
   if (x.cs && x.cs.low.length) notlar.unshift('<b style="color:var(--no)">Yeterlilik karşılanmadı:</b> bu bölümün asıl istediği yönlerde (' + x.cs.low.map(ad).join(", ") + ') eksik olduğunu belirttin. Bu yönde kendini geliştirirsen bölüm sana uygun olabilir; bir danışmanla da konuşabilirsin.');
   const alan = alanOf(p).filter((id) => (S.al || []).includes(id));
-  return `<div class="card noprint" style="border-left:4px solid var(--btn)"><h2>Hayalin: ${esc2(nm(p))}</h2><p>Uyum: <b>${esc2(band(x.s))} · %${x.s}</b>. Bu oran seni bu bölümden vazgeçirmek için değil, nelerin seni desteklediğini ve nelere hazırlanman gerektiğini göstermek için.</p>${alan.length ? "<p class='mu'><small>İlgilendiğin alanlardan biri: " + esc2(ALAN.find((a) => a[0] == alan[0])[1]) + ".</small></p>" : ""}<p><b style="color:var(--ok)">Güçlü yanların:</b> ${guc.length ? guc.map(ad).join(", ") + " alanlarında bölümün istediği düzeye yakınsın." : "Henüz bölümle belirgin örtüşen bir yön yakalayamadık; kaydırıcılarla ve detaylı sorularla netleşir."}</p>${zor.length ? '<p><b style="color:var(--no)">Seni zorlayabilecekler:</b> ' + zor.map(ad).join(", ") + ".</p><ul>" + zor.map((i) => "<li>" + esc2(DREAM_ONERI[i]) + "</li>").join("") + "</ul>" : ""}${bil.length ? '<p class="mu"><small>Henüz öğrenemediğimiz ama bölümün istediği yönler: ' + bil.map(ad).join(", ") + ". Detaylı sonuç sorularıyla netleşir.</small></p>" : ""}${notlar.length ? "<p><b>Puan ve şartlar:</b> " + notlar.join(" ") + "</p>" : ""}<div id="yl${i}"></div></div>`;
+  return `<div class="card noprint" style="border-left:4px solid var(--btn)"><h2>Hayalin: ${esc2(nm(p))}</h2><p>Uyum: <b>${esc2(band(x.s, x.p))} · %${x.s}</b>. Bu oran seni bu bölümden vazgeçirmek için değil, nelerin seni desteklediğini ve nelere hazırlanman gerektiğini göstermek için.</p>${alan.length ? "<p class='mu'><small>İlgilendiğin alanlardan biri: " + esc2(ALAN.find((a) => a[0] == alan[0])[1]) + ".</small></p>" : ""}<p><b style="color:var(--ok)">Güçlü yanların:</b> ${guc.length ? guc.map(ad).join(", ") + " alanlarında bölümün istediği düzeye yakınsın." : "Henüz bölümle belirgin örtüşen bir yön yakalayamadık; kaydırıcılarla ve detaylı sorularla netleşir."}</p>${zor.length ? '<p><b style="color:var(--no)">Seni zorlayabilecekler:</b> ' + zor.map(ad).join(", ") + ".</p><ul>" + zor.map((i) => "<li>" + esc2(DREAM_ONERI[i]) + "</li>").join("") + "</ul>" : ""}${bil.length ? '<p class="mu"><small>Henüz öğrenemediğimiz ama bölümün istediği yönler: ' + bil.map(ad).join(", ") + ". Detaylı sonuç sorularıyla netleşir.</small></p>" : ""}${notlar.length ? "<p><b>Puan ve şartlar:</b> " + notlar.join(" ") + "</p>" : ""}<div id="yl${i}"></div></div>`;
 }
 
 // ===== Çekirdek yetenek kapısı =====
