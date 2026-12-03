@@ -425,3 +425,20 @@ test("regresyon: cevaplara gürültü eklenince doğru bölüm ilk 5'te kalır",
     assert.ok((100 * isabet) / n >= esik, `±${g} gürültüde isabet %${((100 * isabet) / n).toFixed(1)} < %${esik}`);
   });
 });
+
+test("yeni ortam soruları: mühendislik, eğitim, turizm, fen, psikoloji doğru lider ve sayıyla sorulur; en fazla bir soru", () => {
+  const { T } = appYukle();
+  const P = (n) => T.P.find((p) => p.n === n);
+  const S = T.getS();
+  S.ctxDone = [];
+  const id = (ad) => JSON.stringify(T.pickCtx(ad.map(P)).map((i) => T.CQ[i][0]));
+  assert.deepEqual(id(["Makine Mühendisliği", "Mekatronik Mühendisliği", "Endüstri Mühendisliği"]), JSON.stringify(["muhendislik"]));
+  assert.deepEqual(id(["Okul Öncesi Öğretmenliği", "Sınıf Öğretmenliği", "Özel Eğitim Öğretmenliği"]), JSON.stringify(["egitim"]));
+  assert.deepEqual(id(["Aşçılık", "Pastacılık ve Ekmekçilik", "Gastronomi ve Mutfak Sanatları"]), JSON.stringify(["turizm"]));
+  assert.deepEqual(id(["Fizik", "Kimya", "Moleküler Biyoloji ve Genetik"]), JSON.stringify(["fen"]));
+  assert.deepEqual(id(["Psikoloji", "Rehberlik ve Psikolojik Danışmanlık"]), JSON.stringify(["psiko"]));
+  assert.equal(id(["Makine Mühendisliği", "Hukuk", "Ebelik"]), "[]", "ailede yalnız bir bölüm");
+  // çakışan ailede (Özel Eğitim hem eğitim hem psikoloji) tek soru
+  assert.equal(id(["Özel Eğitim Öğretmenliği", "Okul Öncesi Öğretmenliği", "Psikoloji", "Rehberlik ve Psikolojik Danışmanlık"]).split(",").length, 1);
+  S.ctxDone = [];
+});

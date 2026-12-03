@@ -393,14 +393,14 @@ function admCsv() {
 function funnelHtml(days) {
   const S = (k) => days.reduce((s, x) => s + (x[k] || 0), 0),
     st = [["Başladı (değerlendirme)", S("start")], ["Sorulara geldi", S("qa")], ["Sonucu istedi", S("fin")], ["Sonucu gördü", S("res")]],
-    mx = Math.max(1, st[0][1]);
+    mx = Math.max(1, ...st.map((x) => x[1])); // sonuç sayısı başlayandan fazla çıkabilir; çubuk taşmasın
   if (!st[0][1]) return "";
   return (
     '<h3 style="margin:14px 0 4px;font-size:1rem">Hangi aşamada bırakıyorlar? (son 7 gün)</h3>' +
     st
       .map(([n, v], i) => {
-        const w = Math.round((100 * v) / mx), kayip = i && st[i - 1][1] ? Math.round(100 * (1 - v / st[i - 1][1])) : 0;
-        return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>' + n + "</span><b>" + v + (i && kayip > 0 ? ' <span class="mu">(önceki aşamadan %' + kayip + " düştü)</span>" : "") + '</b></div><div style="background:var(--bd);border-radius:8px;height:14px"><div style="background:var(--ac);border-radius:8px;height:14px;width:' + w + '%"></div></div></div>';
+        const w = Math.min(100, Math.round((100 * v) / mx)), kayip = i && st[i - 1][1] ? Math.round(100 * (1 - v / st[i - 1][1])) : 0;
+        return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>' + n + "</span><b>" + v + (i && kayip > 0 ? ' <span class="mu">(önceki aşamadan %' + kayip + " düştü)</span>" : "") + '</b></div><div style="background:var(--bd);border-radius:8px;height:14px;overflow:hidden"><div style="background:var(--ac);border-radius:8px;height:14px;width:' + w + '%"></div></div></div>';
       })
       .join("") +
     '<small class="mu">Sorulara gelen sayısı yalnızca yazı sonrası ek sorulara geçenleri içerir; sonucu doğrudan görenler bu basamağı atlayabilir.</small>'
@@ -1046,12 +1046,84 @@ const CQ = [
     ],
     2,
   ],
+  [
+    "muhendislik",
+    "Mühendislikte hangi iş seni daha çok çeker?",
+    ["İnşaat Mühendisliği", "Makine Mühendisliği", "Mekatronik Mühendisliği", "Elektrik ve Elektronik Mühendisliği", "Elektronik ve Haberleşme Mühendisliği", "Elektrik ve Yenilenebilir Enerji Mühendisliği", "Enerji Sistemleri Mühendisliği", "Endüstri Mühendisliği", "İşletme Mühendisliği", "Biyomedikal Mühendisliği", "İnşaat Teknolojisi", "Harita ve Kadastro", "Elektrik ve Elektronik Teknolojisi", "Biyomedikal Cihaz Teknolojisi"],
+    [
+      ["Bina, köprü ve yol gibi yapıların yapımını yönetmek", ["İnşaat Mühendisliği", "İnşaat Teknolojisi"]],
+      ["Arazide ölçüm yapıp harita ve plan çıkarmak", ["Harita ve Kadastro"]],
+      ["Motor, makine ve mekanik parçaları tasarlamak", ["Makine Mühendisliği"]],
+      ["Robot ve otomasyon kurmak (mekanik ile elektronik birlikte)", ["Mekatronik Mühendisliği"]],
+      ["Elektrik devreleri, panolar ve şebeke ile uğraşmak", ["Elektrik ve Elektronik Mühendisliği", "Elektrik ve Elektronik Teknolojisi"]],
+      ["Telefon, internet ve kablosuz haberleşme sistemleri", ["Elektronik ve Haberleşme Mühendisliği"]],
+      ["Güneş ve rüzgâr gibi yenilenebilir elektrik tesisleri", ["Elektrik ve Yenilenebilir Enerji Mühendisliği"]],
+      ["Santral, ısıtma-soğutma ve enerji sistemlerini kurmak", ["Enerji Sistemleri Mühendisliği"]],
+      ["Fabrika ve iş süreçlerini daha verimli hale getirmek", ["Endüstri Mühendisliği", "İşletme Mühendisliği"]],
+      ["Tıbbi cihaz tasarlamak veya bakımını yapmak", ["Biyomedikal Mühendisliği", "Biyomedikal Cihaz Teknolojisi"]],
+    ],
+  ],
+  [
+    "egitim",
+    "Öğretmenlikte hangi iş seni daha çok çeker?",
+    ["Okul Öncesi Öğretmenliği", "Sınıf Öğretmenliği", "Özel Eğitim Öğretmenliği", "Türkçe Öğretmenliği", "İlköğretim Matematik Öğretmenliği", "İngilizce Öğretmenliği", "Müzik Öğretmenliği", "Bilgisayar ve Öğretim Teknolojileri Öğretmenliği", "Sosyal Bilgiler Öğretmenliği"],
+    [
+      ["3-6 yaş çocuklarla oyun ve etkinlik yapmak", ["Okul Öncesi Öğretmenliği"]],
+      ["İlkokulda bir sınıfa bütün temel dersleri öğretmek", ["Sınıf Öğretmenliği"]],
+      ["Özel gereksinimli çocuklarla birebir çalışmak", ["Özel Eğitim Öğretmenliği"]],
+      ["Türkçeyi, okumayı ve yazmayı sevdirmek", ["Türkçe Öğretmenliği"]],
+      ["Matematiği anlaşılır hale getirip sevdirmek", ["İlköğretim Matematik Öğretmenliği"]],
+      ["Öğrencilere yabancı dil öğretmek", ["İngilizce Öğretmenliği"]],
+      ["Müzik öğretmek, koro veya çalgı çalıştırmak", ["Müzik Öğretmenliği"]],
+      ["Bilgisayar ve teknolojiyi derslere katmak", ["Bilgisayar ve Öğretim Teknolojileri Öğretmenliği"]],
+      ["Tarih, coğrafya ve toplumu öğretmek", ["Sosyal Bilgiler Öğretmenliği"]],
+    ],
+  ],
+  [
+    "turizm",
+    "Yemek ve turizmde hangi iş seni daha çok çeker?",
+    ["Gastronomi ve Mutfak Sanatları", "Aşçılık", "Pastacılık ve Ekmekçilik", "Sivil Havacılık Kabin Hizmetleri", "Turizm ve Otel İşletmeciliği", "Turizm İşletmeciliği", "Rekreasyon"],
+    [
+      ["Mutfakta yoğun tempoda yemek pişirmek", ["Aşçılık"]],
+      ["Yeni tarifler ve mutfak kültürü üzerine çalışmak", ["Gastronomi ve Mutfak Sanatları"]],
+      ["Pasta, tatlı ve ekmek yapmak", ["Pastacılık ve Ekmekçilik"]],
+      ["Uçakta yolcuları karşılayıp güvenliğini sağlamak", ["Sivil Havacılık Kabin Hizmetleri"]],
+      ["Otelde misafir ağırlamak, resepsiyon ve konaklama işleri", ["Turizm ve Otel İşletmeciliği"]],
+      ["Turizm işletmesini yönetmek, tur ve seyahat planlamak", ["Turizm İşletmeciliği"]],
+      ["Eğlence, spor ve açık hava etkinlikleri düzenlemek", ["Rekreasyon"]],
+    ],
+  ],
+  [
+    "fen",
+    "Bilim ve matematikte hangi iş seni daha çok çeker?",
+    ["Fizik", "Kimya", "Moleküler Biyoloji ve Genetik", "Matematik ve Bilgisayar Bilimleri", "İstatistik ve Bilgisayar Bilimleri", "Aktüerya Bilimleri"],
+    [
+      ["Evrenin ve maddenin işleyişini fizik yasalarıyla çözmek", ["Fizik"]],
+      ["Madde ve tepkimeleri laboratuvarda incelemek", ["Kimya"]],
+      ["Canlıların hücre ve gen yapısını araştırmak", ["Moleküler Biyoloji ve Genetik"]],
+      ["Soyut matematikle problem ve ispat üzerinde çalışmak", ["Matematik ve Bilgisayar Bilimleri"]],
+      ["Veriden istatistikle sonuç çıkarıp tahmin yapmak", ["İstatistik ve Bilgisayar Bilimleri"]],
+      ["Sigorta ve risk hesapları yapmak", ["Aktüerya Bilimleri"]],
+    ],
+  ],
+  [
+    "psiko",
+    "İnsanlara nasıl yardım etmek istersin?",
+    ["Psikoloji", "Rehberlik ve Psikolojik Danışmanlık", "Özel Eğitim Öğretmenliği", "Okul Öncesi Öğretmenliği"],
+    [
+      ["İnsan davranışını ve zihni araştırıp anlamak", ["Psikoloji"]],
+      ["Okulda öğrencilere rehberlik ve danışmanlık yapmak", ["Rehberlik ve Psikolojik Danışmanlık"]],
+      ["Özel gereksinimli çocuklarla eğitim çalışması yapmak", ["Özel Eğitim Öğretmenliği"]],
+      ["Küçük çocukların gelişimini oyunla desteklemek", ["Okul Öncesi Öğretmenliği"]],
+    ],
+    2,
+  ],
 ];
-const CQCORE = { saglik: 2, bilisim: 5, dil: 4, hukuk: 4, isletme: 6, tasarim: 1 };
+const CQCORE = { saglik: 2, bilisim: 5, dil: 4, hukuk: 4, isletme: 6, tasarim: 1, muhendislik: 0, egitim: 2, turizm: 3, fen: 7, psiko: 2 };
 function pickCtx(cands, lo2 = new Set()) {
   const done = new Set(S.ctxDone || []),
     names = cands.map((p) => p.n);
-  return CQ.map((q, i) => [q, i]).filter(([q, i]) => !done.has(q[0]) && !lo2.has(CQCORE[q[0]]) && names[0] != null && q[2].includes(names[0]) && names.filter((n) => q[2].includes(n)).length >= (q[4] || 3)).map(([, i]) => i).slice(0, 2);
+  return CQ.map((q, i) => [q, i]).filter(([q, i]) => !done.has(q[0]) && !lo2.has(CQCORE[q[0]]) && names[0] != null && q[2].includes(names[0]) && names.filter((n) => q[2].includes(n)).length >= (q[4] || 3)).map(([, i]) => i).slice(0, 1); // lider tek aileden olduğu için tek ortam sorusu
 }
 // Cevaplanan ortam sorusuna göre: seçilen ortamın bölümleri öne, ailenin diğerleri biraz geri
 function ctxAdj(p) {
