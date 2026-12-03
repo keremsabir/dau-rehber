@@ -1169,6 +1169,7 @@ function collect() {
   S.avc = [];
   cs.forEach((c) => Object.entries(c[2] || {}).forEach(([k, w]) => (S.sk[k] = (S.sk[k] || 0) + w)));
   Object.entries((S.pr && S.pr.skx) || {}).forEach(([k, w]) => (S.sk[k] = (S.sk[k] || 0) + w));
+  Object.entries(S.skF || {}).forEach(([k, w]) => (S.sk[k] = (S.sk[k] || 0) + w)); // ince soru cevapları (yeniden hesapta korunur)
   [...document.querySelectorAll("input[name=av]:checked")].map((x) => AV[+x.value]).forEach((a) => {
     a[1].forEach((d) => S.avc.push(d));
     Object.entries(a[2]).forEach(([k, w]) => (S.sk[k] = (S.sk[k] || 0) + w));
@@ -1179,7 +1180,7 @@ function collect() {
   if (!S.t)
     S.ve = D.map((_, i) => {
       const c = document.querySelector(`input[name=sa${i}]:checked`);
-      return c ? [1, 3, 5, 7, 9][+c.value] : null;
+      return c ? [1, 3, 5, 7, 9][+c.value] : (S.veCg || {})[i] ?? null;
     });
   S.en = -1;
   DQ.forEach((g, gi) => {
@@ -1738,9 +1739,8 @@ $("go").onclick = async () => {
     $("qa").innerHTML = qaHtml();
     WZ = wiz($("qaw"), { prog: $("qp"), fin: 1, onShow: typeof adaptStep == "function" ? adaptStep : null });
     initQaMode(true);
-    $("fin").onclick = finish;
-    const finEtiket = () => ($("fin").textContent = ["oq0", "sc0", "sc1"].some((k) => $(k) && $(k).value.trim()) ? "Devam" : "Geç");
-    ["oq0", "sc0", "sc1"].forEach((k) => $(k) && $(k).addEventListener("input", finEtiket));
+    $("fin").onclick = () => (S.editing ? finEdit() : finish());
+    ["change", "input"].forEach((t) => $("qaw").addEventListener(t, finEtiket));
     finEtiket();
     snapSave(1);
     ev("qa");
@@ -1750,6 +1750,78 @@ $("go").onclick = async () => {
   }
   $("go").disabled = false;
 };
+// ===== Sonuçtan sonra cevapları düzenleme =====
+const sigMain = () => [...document.querySelectorAll("#qaw input:checked")].map((x) => x.name + "=" + x.value).sort().join("|"),
+  sigText = () => [...document.querySelectorAll("#qaw textarea")].map((x) => x.value.trim()).join("|");
+function finEtiket() {
+  const f = $("fin");
+  if (!f) return;
+  if (S.editing) f.textContent = sigMain() != S.sigDone ? "Tekrar hesapla" : "Sonuçlara dön";
+  else f.textContent = ["oq0", "sc0", "sc1"].some((k) => $(k) && $(k).value.trim()) ? "Devam" : "Geç";
+}
+const edBar = () =>
+  '<div class="card noprint" id="edbar"><b>Cevaplarını değiştirmek ister misin?</b><p class="mu" style="margin:4px 0 0"><small>Sorulara dönüp cevapları değiştirebilirsin. Sıralama, sen "Tekrar hesapla"ya basınca yenilenir.</small></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="edbtn" style="' +
+  GH +
+  '">Cevaplarımı düzenle</button>' +
+  (S.stale ? '<button type="button" id="rfbtn" style="width:auto;padding:8px 16px">Açıklamaları yenile</button>' : "") +
+  "</div>" +
+  (S.stale ? '<p class="mu" style="margin:8px 0 0"><small>Açıklamalar eski cevaplarına göre. Yenilemek 1-2 yapay zekâ hakkı harcar. Yazılı kutuları değiştirdiysen yazdıkların yalnızca yenilerken hesaba katılır; sıralama biraz değişebilir.</small></p>' : "") +
+  "</div>";
+function bindEdit() {
+  if ($("edbtn")) $("edbtn").onclick = editStart;
+  if ($("rfbtn")) $("rfbtn").onclick = refreshAI;
+}
+function editStart() {
+  S.editing = 1;
+  S.noAdapt = 1; // düzenlerken bütün seçenekler görünsün, adım atlanmasın
+  $("out").style.display = "none";
+  $("qa").style.display = "";
+  if (WZ) WZ.show(0);
+  $("fin").disabled = false;
+  finEtiket();
+  setMsg("Cevaplarını değiştirebilirsin. Son adımda “Tekrar hesapla” ya da “Sonuçlara dön” düğmesine bas.");
+  $("qa").scrollIntoView({ behavior: "smooth" });
+}
+function finEdit() {
+  const ch = sigMain() != S.sigDone,
+    tx = sigText() != S.sigTextDone;
+  if (tx) S.textDirty = 1;
+  if (!ch) {
+    // hiçbir şey değişmediyse (ya da yalnızca yazı değiştiyse) eski sonuç aynen geri gelir
+    if (tx) {
+      S.stale = 1;
+      S.sigTextDone = sigText();
+      if ($("edbar")) $("edbar").outerHTML = edBar();
+      bindEdit();
+    }
+    S.editing = 0;
+    $("qa").style.display = "none";
+    $("out").style.display = "";
+    setMsg("");
+    $("out").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  S.oldTxt = {};
+  (S.show || []).forEach((x, i) => {
+    const e = $("dt" + i);
+    if (e && e.className === "") S.oldTxt[x.p.id] = e.innerHTML;
+  });
+  S.recalc = 1;
+  S.noGate = 1;
+  S.C = null;
+  finish();
+}
+function refreshAI() {
+  S.refresh = 1;
+  S.noGate = 1;
+  S.dk = null;
+  if (S.textDirty) {
+    S.textDirty = 0;
+    S.r2 = null;
+    S.C = null;
+  }
+  finish();
+}
 async function finish() {
   const { t, u, lv, wants, pr, v1, pn, pt, sr } = S;
   $("fin").disabled = true;
@@ -1819,6 +1891,16 @@ async function finish() {
       guv = nkn >= 13 ? "yüksek" : nkn >= 8 ? "orta" : "düşük";
     const bv = v.filter((x, i) => kn[i]),
       duz = nkn >= 8 && Math.max(...bv) - Math.min(...bv) <= 1 && !av.length && !ans.some((x) => x.soru == "Kaçındığı iş"); // neredeyse bütün cevaplar aynı: ayırt edici bilgi yok
+    if ((guv == "düşük" || duz) && (S.recalc || S.noGate)) {
+      // düzenleme sırasında: eski sonucu bozma, uyarıyı soruların yanında göster
+      S.recalc = 0;
+      S.noGate = 0;
+      S.C = null;
+      $("fin").disabled = false;
+      finEtiket();
+      setMsg('<span class="err">' + (duz ? "Neredeyse bütün cevapların aynı çıktı; bölümleri ayıramam. Farklı seçenekler işaretle." : "Bu cevaplarla yeterli bilgi kalmadı; biraz daha soruyu cevapla.") + "</span>");
+      return;
+    }
     if (guv == "düşük" || duz) {
       S.C = null;
       if (S.quick) setQuick(false);
@@ -1882,7 +1964,7 @@ async function finish() {
     dv.sort((a, b) => b.s - a.s);
     const show = [...wxs, ...dv],
       oth = lf.slice(0, 20);
-    if (coreGate(show, v, kc)) {
+    if (!S.noGate && coreGate(show, v, kc)) {
       setMsg("Birkaç şeyi netleştirelim. Aşağıdaki soruları cevapla ve Devam'a bas.");
       return;
     }
@@ -1891,11 +1973,11 @@ async function finish() {
       fcand = w0
         ? [...wants, ...P.filter((q) => !wants.includes(q)).sort((a, b) => fdist(a) - fdist(b)).slice(0, 5)]
         : rest.filter((x) => x.s >= rest[0].s - 15).slice(0, 8).map((x) => x.p);
-    if (fineGate(fcand, wants)) {
+    if (!S.noGate && fineGate(fcand, wants)) {
       setMsg("Son birkaç ince soru var. Cevapla ve Devam'a bas.");
       return;
     }
-    if (elGate(show)) {
+    if (!S.noGate && elGate(show)) {
       setMsg("Aşağıda birkaç Evet / Hayır sorusu çıktı. Hepsini cevapla; son soruyu cevaplayınca sonuç kendiliğinden gelir.");
       return;
     }
@@ -1940,9 +2022,16 @@ async function finish() {
         )
         .join("") +
       `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${esc(nm(x.p))}</b> ${bandTag(x.s)}${simTag(x.p)}${tierTag(x.p)}${bar(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>${exclNote()}${cmpCard(cmpList(show, oth))}${listCard()}${shareCard()}${askCard()}${fbCard()}`;
-    ev("res");
+    S.editing = 0;
+    $("qa").style.display = "none";
+    $("out").style.display = "";
+    $("out").insertAdjacentHTML("afterbegin", edBar());
+    S.sigDone = sigMain();
+    S.sigTextDone = sigText();
+    if (!S.noGate) ev("res");
     snapClear();
-    recEv(show);
+    if (!S.noGate) recEv(show);
+    bindEdit();
     bindFb();
     bindExtras(show, oth, v, kn);
     bindProf();
@@ -1971,6 +2060,24 @@ async function finish() {
       return g.cek.length + g.yet.length > 0 ? altOf(x) : null;
     });
     S.yol = { yolOn, wxs, gaps: wxs.map(gaps) };
+    if (S.recalc) {
+      // "Tekrar hesapla": sıralama yenilendi, yapay zekâ çağrılmaz; açıklamalar eski cevaplara göre kalır
+      S.recalc = 0;
+      S.noGate = 0;
+      S.stale = 1;
+      show.forEach((x, i) => {
+        const e = $("dt" + i);
+        if (!e) return;
+        const eski = S.oldTxt && S.oldTxt[x.p.id];
+        e.className = "mu";
+        e.innerHTML = (eski ? '<div style="opacity:.55">' + eski + "</div>" : "") + "<p><b>Cevaplarını değiştirdin.</b> " + (eski ? "Yukarıdaki açıklama eski cevaplarına göre." : "Bu bölüm için açıklama henüz hazırlanmadı.") + ' Güncellemek için sayfanın üstündeki "Açıklamaları yenile" düğmesine bas.</p>';
+      });
+      if ($("edbar")) $("edbar").outerHTML = edBar();
+      bindEdit();
+      setMsg("");
+      $("out").scrollIntoView({ behavior: "smooth" });
+      return;
+    }
     const dkey = show.map((x) => x.p.id).join("|") + "|" + facts.join("|"),
       [dt] =
         S.dk == dkey
@@ -2025,7 +2132,17 @@ async function finish() {
           (er.code == "noai" ? "" : "<br><small>Teknik ayrıntı: " + esc((er.label || "?") + " / " + (er.code || "hata") + (er.message ? " · " + er.message : "")) + "</small>"),
       );
     else er ? fail(er) : setMsg("");
+    S.noGate = 0;
+    if (S.refresh && !er) {
+      S.refresh = 0;
+      S.stale = 0;
+      if ($("edbar")) $("edbar").outerHTML = edBar();
+      bindEdit();
+    }
   } catch (e) {
+    S.noGate = 0;
+    S.recalc = 0;
+    S.refresh = 0;
     fail(e);
     $("fin").disabled = false;
   }

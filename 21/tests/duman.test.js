@@ -28,7 +28,8 @@ async function kur(rza) {
     })
     .listen(0);
   const b = await pw.chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }),
+    cagrilar = [];
   await ctx.route(API + "/**", async (r) => {
     const q = r.request(),
       H = { ...CORS, "content-type": "application/json" };
@@ -37,6 +38,7 @@ async function kur(rza) {
     if (bd.ev || bd.rec || bd.check) return r.fulfill({ status: 200, headers: H, body: '{"ok":true}' });
     if (bd.begin) return r.fulfill({ status: 200, headers: H, body: '{"token":"t"}' });
     const p = bd.prompt || "";
+    cagrilar.push(p.slice(0, 20));
     const c = p.startsWith("Bir lise") ? { v: Array(14).fill(4), g: Array(14).fill(0), avoid: [], ozet: "x", s1: "a", s2: "b" } : { v: Array(14).fill(4), avoid: [], ozet: "x" };
     r.fulfill({ status: 200, headers: H, body: JSON.stringify({ content: JSON.stringify(c), token: "t" }) });
   });
@@ -45,7 +47,7 @@ async function kur(rza) {
     hatalar = [];
   pg.on("pageerror", (e) => hatalar.push(e.message));
   await pg.goto("http://localhost:" + srv.address().port + "/");
-  return { pg, hatalar, kapat: async () => (await b.close(), srv.close()) };
+  return { pg, hatalar, cagrilar, kapat: async () => (await b.close(), srv.close()) };
 }
 // sonuç gelene kadar çıkan ek soruları (ince soru, Evet/Hayır) cevapla
 async function bitir(pg) {
@@ -187,6 +189,77 @@ test("duman: ince sorularda seçime ikinci kez dokunmak seçimi kaldırır; hiç
     await pg.click("#fgb"); // hiçbir şey seçmeden devam
     await pg.waitForTimeout(1500);
     assert.equal(await pg.$("#fg"), null, "boş bırakınca da devam etmeli");
+    assert.deepEqual(hatalar, [], "sayfa hatası");
+  } finally {
+    await kapat();
+  }
+});
+
+test("duman: sonuçtan sonra cevapları düzenle: değişiklik yoksa eski sonuç aynen döner, değişirse Tekrar hesapla yapay zekâsız çalışır", opt, async () => {
+  const { pg, hatalar, cagrilar, kapat } = await kur(true);
+  try {
+    await pg.fill("#t", "");
+    await pg.click("#go");
+    await pg.waitForSelector("#qaw", { timeout: 8000 });
+    await pg.evaluate(() => {
+      [4, 1, 3, 2, 4, 0, 3, 4, 2, 3, 3, 2, 4, 3].forEach((v, i) => document.querySelector(`input[name=sa${i}][value="${v}"]`).click());
+      document.getElementById("fin").click();
+    });
+    for (let k = 0; k < 24 && !(await pg.$("#edbar")); k++) {
+      await pg.waitForTimeout(450);
+      if (await pg.$("#cg")) {
+        await pg.evaluate(() => {
+          document.querySelectorAll("#cg .qb").forEach((q) => q.querySelector("input[value='1']").click());
+          document.getElementById("cgb").click();
+        });
+      } else if (await pg.$("#fg")) {
+        await pg.evaluate(() => {
+          [...new Set([...document.querySelectorAll("#fg input[type=radio]")].map((x) => x.name))].forEach((n) => document.querySelector(`input[name=${n}]`).click());
+          document.getElementById("fgb").click();
+        });
+      } else {
+        for (const l of await pg.$$("#elw .st:not([style*='none']) label.rd")) if (await l.isVisible()) (await l.click(), (k = k));
+      }
+    }
+    await pg.waitForTimeout(1200);
+    assert.ok(await pg.$("#edbtn"), "Cevaplarımı düzenle düğmesi yok");
+    const ilk = await pg.evaluate(() => document.getElementById("out").innerHTML),
+      cagri0 = cagrilar.length;
+    const sona = async () => {
+      for (let k = 0; k < 30; k++) {
+        if (await (await pg.$("#fin")).isVisible()) return;
+        const gorunen = async (sel) => {
+          for (const h of await pg.$$(sel)) if (await h.isVisible()) return h;
+          return null;
+        };
+        const nx = await gorunen("#qaw [data-go=next]");
+        if (nx) await nx.click();
+        else {
+          const l = await gorunen("#qaw label.rd");
+          if (l) await l.click();
+        }
+        await pg.waitForTimeout(300);
+      }
+    };
+    await pg.click("#edbtn");
+    assert.equal(await pg.evaluate(() => document.querySelector("input[name=sa5][value='0']").checked), true, "cevaplar dolu gelmeli");
+    await sona();
+    assert.equal(await pg.textContent("#fin"), "Sonuçlara dön");
+    await pg.click("#fin");
+    await pg.waitForTimeout(400);
+    assert.equal(await pg.evaluate(() => document.getElementById("out").innerHTML), ilk, "değişiklik yokken sonuç aynı kalmalı");
+    assert.equal(cagrilar.length, cagri0, "hiç yapay zekâ çağrısı olmamalı");
+    await pg.click("#edbtn");
+    await pg.evaluate(() => {
+      document.querySelector("input[name=sa5][value='4']").click();
+      document.querySelector("input[name=sa0][value='4']").click();
+    });
+    await sona();
+    assert.equal(await pg.textContent("#fin"), "Tekrar hesapla");
+    await pg.click("#fin");
+    await pg.waitForTimeout(2500);
+    assert.equal(cagrilar.length, cagri0, "Tekrar hesapla yapay zekâ çağırmamalı");
+    assert.ok(await pg.$("#rfbtn"), "Açıklamaları yenile düğmesi çıkmalı");
     assert.deepEqual(hatalar, [], "sayfa hatası");
   } finally {
     await kapat();

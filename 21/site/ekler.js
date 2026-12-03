@@ -763,7 +763,7 @@ function coreGate(show, v, kn) {
     S.ve = S.ve || [];
     dims.forEach((d) => {
       const c = document.querySelector("input[name=cg" + d + "]:checked");
-      if (c) S.ve[d] = [8, 5, 2][+c.value];
+      if (c) ((S.ve[d] = [8, 5, 2][+c.value]), ((S.veCg = S.veCg || {})[d] = S.ve[d]));
     });
     if (dims.some((d) => S.ve[d] == null)) {
       setMsg("Devam etmek için bütün soruları cevapla. Bu bölümlerin olmazsa olmaz yetenekleri bunlar.");
@@ -1103,7 +1103,8 @@ function fineGate(cands, focus = []) {
     qs.forEach((qi) => {
       const c = document.querySelector("input[name=fq" + qi + "]:checked");
       if (!c) return; // boş bırakılan soru puana girmez
-      Object.entries(FQ[qi][1][+c.value][1]).forEach(([s, w]) => (S.sk[s] = (S.sk[s] || 0) + w));
+      S.skF = S.skF || {};
+      Object.entries(FQ[qi][1][+c.value][1]).forEach(([s, w]) => ((S.sk[s] = (S.sk[s] || 0) + w), (S.skF[s] = (S.skF[s] || 0) + w)));
     });
     setMsg("");
     dq("fg").remove();
@@ -1246,10 +1247,11 @@ function adaptStep(st, dir) {
           (nav ? nav.parentNode : st).insertAdjacentElement("beforebegin", e);
         }
         e.className = "";
+        e.hidden = !n;
         e.style.cssText = n ? "margin:14px 0;padding:14px 16px;border:2px solid var(--a2,#b45309);border-radius:12px;background:rgba(245,158,11,.12);font-size:1.05rem;line-height:1.5;font-weight:600" : "";
         e.innerHTML = n ? "Cevaplarına göre " + n + " seçenek gizlendi" + (extra || "") + '.<br><button type="button" class="adall" style="width:auto;background:transparent;box-shadow:none;border:0;text-decoration:underline;padding:6px 0 0;color:inherit;cursor:pointer;font:inherit">Hepsini göster</button>' : "";
         const b = e.querySelector(".adall");
-        if (b) b.onclick = () => ((S.noAdapt = 1), st.querySelectorAll("label.rd,h3.chg,.opts").forEach((x) => (x.hidden = false)), (e.innerHTML = ""));
+        if (b) b.onclick = () => ((S.noAdapt = 1), st.querySelectorAll("label.rd,h3.chg,.opts").forEach((x) => (x.hidden = false)), (e.innerHTML = ""), (e.style.cssText = ""), (e.hidden = true));
       };
     const hideIf = (labels, dimsOf, birincil, az) => {
       const L = az ? ev.lo2 : ev.lo;
