@@ -68,6 +68,11 @@ async function bitir(pg) {
         [...new Set([...document.querySelectorAll("#fg input[type=radio]")].map((x) => x.name))].forEach((n) => document.querySelector(`input[name=${n}]`).click());
         document.getElementById("fgb").click();
       });
+    } else if (await pg.$("#sg")) {
+      await pg.evaluate(() => {
+        [...new Set([...document.querySelectorAll("#sg input[type=radio]")].map((x) => x.name))].forEach((n) => document.querySelector(`input[name=${n}]`).click());
+        document.getElementById("sgb").click();
+      });
     } else {
       const l = await pg.$("#elw .st:not([style*='none']) label.rd");
       if (l) await l.click();
@@ -217,6 +222,11 @@ test("duman: sonuçtan sonra cevapları düzenle: değişiklik yoksa eski sonuç
           [...new Set([...document.querySelectorAll("#fg input[type=radio]")].map((x) => x.name))].forEach((n) => document.querySelector(`input[name=${n}]`).click());
           document.getElementById("fgb").click();
         });
+      } else if (await pg.$("#sg")) {
+        await pg.evaluate(() => {
+          [...new Set([...document.querySelectorAll("#sg input[type=radio]")].map((x) => x.name))].forEach((n) => document.querySelector(`input[name=${n}]`).click());
+          document.getElementById("sgb").click();
+        });
       } else {
         for (const l of await pg.$$("#elw .st:not([style*='none']) label.rd")) if (await l.isVisible()) (await l.click(), (k = k));
       }
@@ -260,6 +270,50 @@ test("duman: sonuçtan sonra cevapları düzenle: değişiklik yoksa eski sonuç
     await pg.waitForTimeout(2500);
     assert.equal(cagrilar.length, cagri0, "Tekrar hesapla yapay zekâ çağırmamalı");
     assert.ok(await pg.$("#rfbtn"), "Açıklamaları yenile düğmesi çıkmalı");
+    assert.deepEqual(hatalar, [], "sayfa hatası");
+  } finally {
+    await kapat();
+  }
+});
+
+test("duman: senaryo adımı çıkar, çoktan seçmelidir, seçime ikinci dokunuş kaldırır, boş bırakılıp devam edilebilir", opt, async () => {
+  const { pg, hatalar, kapat } = await kur(true);
+  try {
+    await pg.fill("#t", "");
+    await pg.click("#go");
+    await pg.waitForSelector("#qaw", { timeout: 8000 });
+    await pg.evaluate(() => {
+      for (let i = 0; i < 14; i++) document.querySelector(`input[name=sa${i}][value="${i % 5}"]`).click();
+      document.getElementById("fin").click();
+    });
+    for (let k = 0; k < 30 && !(await pg.$("#sg")); k++) {
+      await pg.waitForTimeout(450);
+      if (await pg.$("#cg")) {
+        await pg.evaluate(() => {
+          document.querySelectorAll("#cg .qb").forEach((q) => q.querySelector("input[value='1']").click());
+          document.getElementById("cgb").click();
+        });
+      } else if (await pg.$("#fg")) {
+        await pg.evaluate(() => {
+          [...new Set([...document.querySelectorAll("#fg input[type=radio]")].map((x) => x.name))].forEach((n) => document.querySelector(`input[name=${n}]`).click());
+          document.getElementById("fgb").click();
+        });
+      } else {
+        const l = await pg.$("#elw .st:not([style*='none']) label.rd");
+        if (l) await l.click();
+      }
+    }
+    assert.ok(await pg.$("#sg"), "senaryo adımı çıkmadı");
+    const sayi = await pg.evaluate(() => new Set([...document.querySelectorAll("#sg input[type=radio]")].map((x) => x.name)).size);
+    assert.ok(sayi >= 1 && sayi <= 8, "senaryo sayısı makul: " + sayi);
+    const ilk = await pg.$("#sg input[type=radio]");
+    await ilk.click();
+    assert.equal(await ilk.isChecked(), true);
+    await ilk.click();
+    assert.equal(await ilk.isChecked(), false, "ikinci dokunuş seçimi kaldırmalı");
+    await pg.click("#sgb");
+    await pg.waitForTimeout(1500);
+    assert.equal(await pg.$("#sg"), null, "boş bırakınca da devam etmeli");
     assert.deepEqual(hatalar, [], "sayfa hatası");
   } finally {
     await kapat();

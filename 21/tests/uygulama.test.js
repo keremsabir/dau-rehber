@@ -471,3 +471,43 @@ test("yapay zekâ denetimi: aiList yalnızca geçen maddeleri bırakır, aiTxt r
   assert.equal(T.AIG.red, before + 1, "yalnızca atılan metin sayılır, sayı/null değil");
   assert.equal(JSON.stringify(T.aiList("liste değil", "", 300)), "[]");
 });
+
+test("senaryo bankası: geçerli yetenek numaraları, sınırlı ağırlık, her yetenek en az bir senaryoda, boş seçenek var", () => {
+  const { T } = appYukle();
+  const kapsa = new Set();
+  T.SQ.forEach(([q, o], i) => {
+    assert.ok(q.length > 15, "senaryo metni " + i);
+    assert.ok(o.length >= 3 && o.length <= 4, "seçenek sayısı " + i);
+    assert.ok(o.some(([, w]) => Object.keys(w).length == 0) || o.some(([, w]) => Object.values(w).every((x) => x <= 0)), "yansız veya olumsuz seçenek " + i);
+    o.forEach(([t, w]) => {
+      assert.ok(t.length > 3);
+      Object.entries(w).forEach(([s, k]) => {
+        assert.ok(+s >= 0 && +s < T.SK.length, "yetenek no " + s);
+        assert.ok(Math.abs(k) <= 3 && k !== 0, "ağırlık " + k);
+        kapsa.add(+s);
+      });
+    });
+  });
+  assert.equal(kapsa.size, T.SK.length, "28 yeteneğin hepsi senaryolarda ölçülüyor");
+  assert.ok(T.SQ.length >= 25);
+});
+
+test("senaryo seçimi: sevmediği alandaki yeteneği sormaz, bildiğimiz yeteneği tekrar sormaz, aynı soruyu iki kez sormaz", () => {
+  const { T } = appYukle();
+  const P = (n) => T.P.find((p) => p.n === n);
+  const S = T.getS();
+  S.sk = {};
+  S.sqDone = [];
+  const cands = ["Bilgisayar Mühendisliği", "Yazılım Mühendisliği", "Elektrik ve Elektronik Mühendisliği", "Makine Mühendisliği"].map(P);
+  const a = T.pickFine(cands, 6, [], T.SQ, "sqDone", 1.2, {});
+  assert.ok(a.length >= 1 && a.length <= 6, "en az bir, en çok 6 senaryo");
+  assert.equal(new Set(a).size, a.length, "tekrar yok");
+  S.sqDone = a;
+  const b = T.pickFine(cands, 6, [], T.SQ, "sqDone", 1.2, {});
+  a.forEach((x) => assert.ok(!b.includes(x), "sorulan tekrar sorulmaz"));
+  // bütün yetenekler biliniyorsa hiç senaryo sorulmaz
+  S.sqDone = [];
+  S.sk = Object.fromEntries(T.SK.map((_, i) => [i, 1]));
+  assert.equal(T.pickFine(cands, 6, [], T.SQ, "sqDone", 1.2, {}).length, 0);
+  S.sk = {};
+});
