@@ -281,7 +281,7 @@ test("yetenek cezası: zorlandığını söyleyen öğrenci o bölümden düşer
 
 test("kaçındıkların: geçerli boyut ve yetenekler, negatif ağırlık; sınırlar tanımlı", () => {
   const { T } = appYukle();
-  assert.ok(T.AV.length >= 8 && T.CH_MAX === 7 && T.AV_MAX === 3);
+  assert.ok(T.AV.length >= 8 && T.CH_MAX === 7 && T.AV_MAX === 5);
   T.AV.forEach(([t, d, k]) => {
     assert.ok(t.length <= 60);
     d.forEach((i) => assert.ok(i >= 0 && i < 14));

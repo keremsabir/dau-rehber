@@ -1001,7 +1001,7 @@ const AV = [
   ["Başkalarına bakım vermek, onların sorunlarıyla ilgilenmek", [2], { 5: -2, 21: -2 }],
   ["Ekip toplantıları ve sürekli ekip çalışması", [9], { 18: -2 }],
 ];
-const AV_MAX = 3;
+const AV_MAX = 5;
 const HD = ["İyi maaş", "Akademik kariyer", "Kendi işimi kurmak", "Güvenli bir iş", "Yurt dışında çalışmak"];
 // Tek tek soru gösterimi (sihirbaz): .st adımlarını sırayla gösterir, data-auto olan adımda seçim yapılınca ilerler
 const GH =
