@@ -83,6 +83,18 @@ test("aşama olayları: geçerli jeton ister, bilinmeyen ad sayılmaz", async ()
   c.geri();
 });
 
+test("yazı ve senaryo olayları (yz, sg, sa) sayılır ve istatistikte çıkar", async () => {
+  const c = await workerYukle();
+  const tok = (await bas(c, "5.5.5.5")).j.token;
+  for (const e of ["yz", "sg", "sa", "sa"]) await c.cagir({ ev: e, token: tok }, { ip: "5.5.5.5" });
+  await c.cagir({ ev: "sa", token: "gecersiz.token" }, { ip: "5.5.5.5" });
+  const d = (await c.cagir({ stats: 1, owner: "sahip-sifre" }, { ip: "3.3.3.3" })).j.days[0];
+  assert.equal(d.yz, 1);
+  assert.equal(d.sg, 1);
+  assert.equal(d.sa, 2, "geçersiz jetonlu olay sayılmamalı");
+  c.geri();
+});
+
 test("önerilen bölüm sayacı: toplam, 1. sıra, geçersiz karakter ve 150 sınırı", async () => {
   const c = await workerYukle();
   const tok = (await bas(c, "4.4.4.4")).j.token;

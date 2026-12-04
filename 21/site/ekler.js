@@ -412,8 +412,8 @@ let ADM_LAST = null;
 function admCsv() {
   if (!ADM_LAST) return;
   const q = (c) => '"' + String(c ?? "").replace(/"/g, '""') + '"',
-    H = ["gun", "kisi", "degerlendirme", "sorulara_geldi", "sonucu_basti", "eleme", "sonuc_gordu", "bilgi_azdi", "uydu", "kismen", "uymadi", "ag_hatasi", "zaman_asimi", "diger_hata", "sunucu_hatasi"],
-    K = ["day", "people", "start", "qa", "fin", "el", "res", "low", "fy", "fp", "fn", "ern", "ert", "erx", "up"];
+    H = ["gun", "kisi", "degerlendirme", "sorulara_geldi", "sonucu_basti", "eleme", "sonuc_gordu", "bilgi_azdi", "uydu", "kismen", "uymadi", "yazi_yazdi", "senaryo_gosterildi", "senaryo_cevapladi", "ag_hatasi", "zaman_asimi", "diger_hata", "sunucu_hatasi"],
+    K = ["day", "people", "start", "qa", "fin", "el", "res", "low", "fy", "fp", "fn", "yz", "sg", "sa", "ern", "ert", "erx", "up"];
   const lines = [H.join(",")].concat(ADM_LAST.days.map((r) => K.map((k) => q(r[k] ?? 0)).join(",")));
   lines.push("", "bolum,onerilme,1_sirada");
   (ADM_LAST.top || []).forEach((t) => lines.push([q(t.n), t.c, t.f].join(",")));
@@ -427,6 +427,19 @@ function admCsv() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+// Yazı ve senaryo katılımı: bu özelliklerin gerçekten kullanılıp kullanılmadığını gösterir
+function katilimHtml(days) {
+  const S = (k) => days.reduce((s, x) => s + (x[k] || 0), 0),
+    pc = (a, b) => (b ? " (%" + Math.round((100 * a) / b) + ")" : ""),
+    st = S("start"), yz = S("yz"), sg = S("sg"), sa = S("sa");
+  if (!st) return "";
+  return (
+    '<h3 style="margin:14px 0 4px;font-size:1rem">Yazı ve senaryo katılımı (son 7 gün)</h3><ul style="margin:4px 0;padding-left:20px;font-size:.9rem">' +
+    "<li>Yazı yazan: <b>" + yz + "</b>" + pc(yz, st) + " <span class=\"mu\">(başlayanlara göre)</span></li>" +
+    "<li>Senaryo adımını gören: <b>" + sg + "</b>" + pc(sg, st) + " <span class=\"mu\">(başlayanlara göre)</span></li>" +
+    "<li>En az bir senaryo cevaplayan: <b>" + sa + "</b>" + pc(sa, sg) + " <span class=\"mu\">(senaryoyu görenlere göre)</span></li></ul>"
+  );
 }
 function funnelHtml(days) {
   const S = (k) => days.reduce((s, x) => s + (x[k] || 0), 0),
@@ -454,7 +467,7 @@ function admHtml(d) {
         : pct >= 0.8
           ? '<p class="err"><b>⚠️ Günlük sınıra yaklaşıldı</b> (%' + Math.round(pct * 100) + ").</p>"
           : "",
-    cols = [["Gün", "day"], ["Kişi", "people"], ["Değerlendirme", "start"], ["Sorulara geldi", "qa"], ["Sonucu bastı", "fin"], ["Eleme", "el"], ["Sonuç gördü", "res"], ["Bilgi azdı", "low"], ["👍", "fy"], ["🤔", "fp"], ["👎", "fn"], ["Ağ hatası", "ern"], ["Zaman aşımı", "ert"], ["Diğer hata", "erx"], ["Sunucu hatası", "up"]],
+    cols = [["Gün", "day"], ["Kişi", "people"], ["Değerlendirme", "start"], ["Sorulara geldi", "qa"], ["Sonucu bastı", "fin"], ["Eleme", "el"], ["Sonuç gördü", "res"], ["Bilgi azdı", "low"], ["👍", "fy"], ["🤔", "fp"], ["👎", "fn"], ["Yazı yazdı", "yz"], ["Senaryo gösterildi", "sg"], ["Senaryo cevapladı", "sa"], ["Ağ hatası", "ern"], ["Zaman aşımı", "ert"], ["Diğer hata", "erx"], ["Sunucu hatası", "up"]],
     top = d.top || [],
     totF = top.reduce((s, x) => s + x.f, 0),
     t1 = [...top].sort((a, b) => b.f - a.f)[0],
@@ -465,6 +478,7 @@ function admHtml(d) {
     d.days.map((r) => `<tr>${cols.map(([, k]) => `<td style="padding:4px;border-top:1px solid var(--bd)">${r[k] ?? 0}</td>`).join("")}</tr>`).join("") +
     `</table></div>` +
     funnelHtml(d.days) +
+    katilimHtml(d.days) +
     infl +
     (top.length
       ? '<h3 style="margin:14px 0 4px;font-size:1rem">Son 7 günde en çok önerilen bölümler</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.85rem"><tr><th style="text-align:left;padding:4px">Bölüm</th><th style="text-align:left;padding:4px">Önerilme</th><th style="text-align:left;padding:4px">1. sırada</th></tr>' +
@@ -1302,12 +1316,14 @@ function scenGate(cands, focus = []) {
       if (c) uygula(SQ[qi][1][+c.value][1]);
     });
     S.sqN = (S.sqN || 0) + own.length + qs.length;
+    if (typeof ev == "function" && document.querySelector("#sg input[type=radio]:checked")) ev("sa");
     setMsg("");
     dq("sg").remove();
     dq("out").scrollIntoView({ behavior: "smooth" });
     finish();
   };
   dq("sg").scrollIntoView({ behavior: "smooth" });
+  if (typeof ev == "function") ev("sg");
   return true;
 }
 function skNote(x) {

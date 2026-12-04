@@ -1769,6 +1769,7 @@ $("go").onclick = async () => {
     finEtiket();
     snapSave(1);
     ev("qa");
+    if (t) ev("yz");
     setMsg(aiFb ? '<span class="err">Yapay zekâ şu an yanıt vermedi, bu yüzden yazını değerlendiremedik.</span> Sana sorularla devam ediyoruz; sonuç yine çıkacak, yazı olmadan biraz daha çok soru soruyoruz.' : "");
   } catch (e) {
     fail(e);

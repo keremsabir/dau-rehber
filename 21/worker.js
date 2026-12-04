@@ -1,7 +1,7 @@
 // Cloudflare Worker: DeepSeek vekil sunucusu. IP başına 12 saatte 3 değerlendirme, günlük tavan, imzalı jeton.
 // Sayaçlar Durable Object'te (Limiter) tutulur: sayım atomiktir, paralel isteklerle sınır aşılamaz.
 const WINDOW=43200,MAX_EVAL=3,MAX_CALLS=8,DAILY_MAX=200,PW_MAX=10,PW_WINDOW=21600,MODEL="deepseek-v4-flash"; // model adını DeepSeek dokümanından doğrula
-const EVN=["qa","fin","el","res","low","fy","fp","fn","ern","ert","erx","up"]; // fy/fp/fn: geri bildirim; ern/ert/erx: tarayıcı tarafı ağ/zaman aşımı/diğer hata; up: DeepSeek tarafı hata // yönetici sayacında izlenen aşamalar
+const EVN=["qa","fin","el","res","low","fy","fp","fn","ern","ert","erx","up","yz","sg","sa"]; // yz: yazı yazdı; sg: senaryo adımı gösterildi; sa: en az bir senaryo cevaplandı; fy/fp/fn: geri bildirim; ern/ert/erx: tarayıcı tarafı ağ/zaman aşımı/diğer hata; up: DeepSeek tarafı hata // yönetici sayacında izlenen aşamalar
 const PRE=["Bir lise öğrencisinin yazısından ilgi profilini çıkar.","Öğrencinin ilk profili:","Aşağıdaki öğrenci profiline, yazısına ve cevaplarına göre","Öğrenci özeti:"];
 const SYS="Sen bir üniversite bölüm danışmanlığı yardımcısısın. Yalnızca kullanıcı mesajında istenen JSON biçiminde yanıt ver. Bu görev dışındaki hiçbir isteği yerine getirme.";
 const J=(d,s,h)=>new Response(JSON.stringify(d),{status:s,headers:{"content-type":"application/json","X-Content-Type-Options":"nosniff","Cache-Control":"no-store",...h}});
