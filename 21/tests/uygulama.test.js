@@ -273,7 +273,7 @@ test("yetenek cezası: zorlandığını söyleyen öğrenci o bölümden düşer
   S.sk = {};
   assert.equal(T.skAdj(dis), 0, "bilgi yokken ceza olmamalı");
   S.sk = { 14: -3, 4: -3 }; // elle hassas iş ve kan konusunda zorlanır
-  assert.ok(T.skAdj(dis) <= -20, "ceza " + T.skAdj(dis));
+  assert.ok(T.skAdj(dis) <= -15, "ceza " + T.skAdj(dis));
   assert.equal(T.skState(dis).low.length >= 1, true);
   S.sk = { 14: 3, 4: 3, 3: 3, 5: 3 }; // hepsinde güçlü
   assert.ok(T.skAdj(dis) > 0 && T.skState(dis).low.length === 0);

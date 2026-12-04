@@ -940,16 +940,19 @@ function skState(p) {
 }
 function skAdj(p) {
   const q = SKREQ[p.n] || {};
-  let pen = 0,
-    bon = 0;
+  const pens = [];
+  let bon = 0;
   Object.entries(q).forEach(([s, r]) => {
     const x = skVal(+s);
     if (x == null) return;
     const d = x - r;
-    if (d < 0) pen += Math.min(14, -d * 3);
+    if (d < 0) pens.push(Math.min(14, -d * 3));
     else bon += x >= 7 && r >= 7 ? 3.5 : 1.5;
   });
-  return Math.max(-40, Math.min(14, bon) - pen);
+  // Çok beceri isteyen bölümler haksız cezalanmasın: en büyük eksik tam, diğerleri %35 sayılır
+  pens.sort((a, b) => b - a);
+  const pen = (pens[0] || 0) + 0.35 * pens.slice(1).reduce((t, v) => t + v, 0);
+  return Math.max(-30, Math.min(14, bon) - pen);
 }
 // Adaylar arasında en çok ayrım yapan soruları seçer (açgözlü). Çok az fark varsa hiç soru sormaz.
 // Aile sorularının ana boyutu: bu boyuta "Hiç/Az" dediysen soru gizlenir (0 yazılım, 1 mühendislik, 2 sağlık)

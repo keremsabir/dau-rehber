@@ -1477,6 +1477,8 @@ const fam = (p) => {
   return g ? g[1] : p.n;
 };
 // Bant, öğrencinin kendi puan dağılımına göre belirlenir (medyan ve sapma); dağılım düzse "Çok uyumlu" verilmez
+// Ekranda gösterilen yüzde: 85'e kadar aynen, üstü yavaşça sıkışır ve 95'e yaklaşır (yakın bölümler hepsi %95 görünmesin)
+const dispS = (u) => (u <= 85 ? Math.round(u) : Math.min(SMAX, Math.round(85 + (SMAX - 85) * (1 - Math.exp(-(u - 85) / 20)))));
 const SMAX = 95; // ekranda gösterilen en yüksek uyum yüzdesi (%99 aşırı kesin görünüyordu)
 const band = (s, p) => {
     const b = S.bsd >= 8 && s >= S.bm + 1.5 * S.bsd ? "Çok uyumlu" : s >= S.bm + 0.5 * S.bsd ? "Uyumlu" : "Kısmen uyumlu";
@@ -1537,7 +1539,7 @@ const tierCard = (l) => {
   const b = {};
   l.forEach((x) => {
     const t = tierOf(x.p);
-    if (t && (!b[t] || x.s > b[t].s)) b[t] = x;
+    if (t && (!b[t] || x.u > b[t].u)) b[t] = x;
   });
   const o = ["İddialı", "Hedef", "Güvenli"].filter((t) => b[t]);
   return o.length > 1
@@ -1946,7 +1948,7 @@ async function finish() {
       // x.u: kırpılmamış puan (sıralama bununla yapılır, yakın bölümlerin sırası kaybolmasın); x.s: ekranda gösterilen, en çok SMAX
       x.u = x.s;
       if (alanOf(x.p).some((id) => (S.al || []).includes(id))) x.u += ALAN_BONUS;
-      else if ((S.al || []).length && !wants.includes(x.p)) x.u -= 8; // seçtiği alanların dışındaki bölümler biraz geriye düşer
+      else if ((S.al || []).length && !wants.includes(x.p)) x.u -= 3; // seçtiği alanların dışındaki bölümler biraz geriye düşer
       const o = elAns(x.p);
       if (o) {
         const no = o.a.filter((y) => y == "1").length,
@@ -1954,7 +1956,7 @@ async function finish() {
         x.u += -22 * no + 3 * ye;
       }
       x.u = Math.max(1, x.u);
-      x.s = Math.max(1, Math.min(SMAX, Math.round(x.u)));
+      x.s = Math.max(1, dispS(x.u));
     });
     const pool = all
       .filter((x) => lv.includes(x.p.l) && ok(x.p, u) && !bl(x.p, sr, pt) && !elOut(x.p))
@@ -1983,7 +1985,7 @@ async function finish() {
       const i = lf.findIndex((x) => alanOf(x.p).includes(id));
       if (i < 0 || !dv.length) return;
       const [yeni] = lf.splice(i, 1),
-        dusuk = dv.reduce((m, x, j) => (x.s < dv[m].s ? j : m), 0);
+        dusuk = dv.reduce((m, x, j) => (x.u < dv[m].u ? j : m), 0);
       lf.unshift(dv[dusuk]);
       dv[dusuk] = yeni;
     });
@@ -1998,7 +2000,7 @@ async function finish() {
       fdist = (a) => a.v.reduce((t, x, i) => t + Math.abs(x - w0.v[i]), 0),
       fcand = w0
         ? [...wants, ...P.filter((q) => !wants.includes(q)).sort((a, b) => fdist(a) - fdist(b)).slice(0, 5)]
-        : rest.filter((x) => x.s >= rest[0].s - 15).slice(0, 8).map((x) => x.p);
+        : rest.filter((x) => x.u >= rest[0].u - 15).slice(0, 8).map((x) => x.p);
     if (!S.noGate && fineGate(fcand, wants)) {
       setMsg("Son birkaç ince soru var. Cevapla ve Devam'a bas.");
       return;
