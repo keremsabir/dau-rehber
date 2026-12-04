@@ -1,0 +1,85 @@
+﻿Bölüm;Tür (L=lisans O=ön lisans);Puan türü;İndirim kodu (bkz. OKU-BENI.md)
+Bilgi Güvenliği Teknolojisi;L;SAY;a+
+Bilişim Sistemleri ve Teknolojileri;L;SAY;a+
+Bilgisayar Mühendisliği;L;SAY;a+
+Bilişim Sistemleri Mühendisliği;L;SAY;a+
+Yazılım Mühendisliği;L;SAY;a+
+Yapay Zeka Mühendisliği;L;SAY;a+
+Elektrik ve Elektronik Mühendisliği;L;SAY;a+
+Elektronik ve Haberleşme Mühendisliği;L;SAY;a
+Enerji Sistemleri Mühendisliği;L;SAY;a+
+Makine Mühendisliği;L;SAY;a+
+Mekatronik Mühendisliği;L;SAY;a+
+İnşaat Mühendisliği;L;SAY;a+
+Endüstri Mühendisliği;L;SAY;a
+İşletme Mühendisliği;L;SAY;a+
+Biyomedikal Mühendisliği;L;SAY;a+
+Mimarlık;L;SAY;a+
+İç Mimarlık;L;SAY;a
+Hukuk;L;EA;a
+Psikoloji;L;EA;e
+Rehberlik ve Psikolojik Danışmanlık;L;EA;a
+Fizik;L;SAY;a
+Kimya;L;SAY;a
+Matematik ve Bilgisayar Bilimleri;L;SAY;a+
+İstatistik ve Bilgisayar Bilimleri;L;SAY;a+
+Aktüerya Bilimleri;L;SAY;a+
+Moleküler Biyoloji ve Genetik;L;SAY;a+
+Arkeoloji ve Sanat Tarihi;L;SÖZ;a
+İngilizce Mütercim-Tercümanlık;L;DİL;d
+Türk Dili ve Edebiyatı;L;SÖZ;a
+Tıp;L;SAY;b
+Diş Hekimliği;L;SAY;b
+Eczacılık;L;SAY;a
+Hemşirelik;L;SAY;a
+Fizyoterapi ve Rehabilitasyon;L;SAY;a
+Beslenme ve Diyetetik;L;SAY;a+
+Egzersiz ve Spor Bilimleri;L;EA;a+
+Sağlık Yönetimi;L;EA;a+
+İşletme;L;EA;a+
+İktisat;L;EA;a+
+Finans, Bankacılık ve Sigortacılık;L;EA;a
+Muhasebe ve Finans Yönetimi;L;EA;a+
+Pazarlama;L;EA;a+
+İnsan Kaynakları Yönetimi;L;EA;a+
+Uluslararası İlişkiler;L;EA;a+
+Siyaset Bilimi;L;EA;a+
+Kamu Yönetimi;L;EA;a+
+Uluslararası Ticaret ve İşletmecilik;L;EA;a+
+Uluslararası Finans ve Bankacılık;L;EA;a+
+Yönetim Bilişim Sistemleri;L;EA;a+
+Halkla İlişkiler ve Reklamcılık;L;SÖZ;a
+Radyo, Televizyon ve Sinema;L;SÖZ;a
+Görsel İletişim Tasarımı;L;SÖZ;a
+Dijital Oyun Tasarımı;L;SAY;a+
+Yeni Medya ve İletişim;L;SÖZ;a
+Gastronomi ve Mutfak Sanatları;L;SÖZ;a+
+Turizm İşletmeciliği;L;EA;a+
+Rekreasyon;L;Y;c
+Okul Öncesi Öğretmenliği;L;SÖZ;a+
+Sınıf Öğretmenliği;L;EA;a+
+Özel Eğitim Öğretmenliği;L;SÖZ;a
+İngilizce Öğretmenliği;L;DİL;a
+Türkçe Öğretmenliği;L;SÖZ;a+
+İlköğretim Matematik Öğretmenliği;L;SAY;a+
+Müzik Öğretmenliği;L;Y;c
+Bilgisayar ve Öğretim Teknolojileri Öğretmenliği;L;SAY;n
+Arka-Yüz Yazılım Geliştirme;O;TYT;a+
+Bilgisayar Programcılığı;O;TYT;a
+Bulut Bilişim Operatörlüğü;O;TYT;a+
+Dijital Dönüşüm Elektroniği;O;TYT;a+
+Oyun Geliştirme ve Programlama;O;TYT;a+
+İnşaat Teknolojisi;O;TYT;a+
+Ağız ve Diş Sağlığı;O;TYT;a
+Ameliyathane Hizmetleri;O;TYT;a
+Anestezi;O;TYT;a
+Diyaliz;O;TYT;a
+Fizyoterapi;O;TYT;a
+İlk ve Acil Yardım;O;TYT;a
+Ortopedik Protez ve Ortez;O;TYT;a+
+Radyoterapi;O;TYT;a
+Tıbbi Görüntüleme Teknikleri;O;TYT;a
+Aşçılık;O;TYT;a
+Pastacılık ve Ekmekçilik;O;SÖZ;a
+Sivil Havacılık Kabin Hizmetleri;O;TYT;a+
+Turizm ve Otel İşletmeciliği;O;TYT;a

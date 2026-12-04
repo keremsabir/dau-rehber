@@ -1,6 +1,6 @@
 // Ek özellikler: aydınlatma/onay, kaldığı yerden devam, sonucu kaydet/paylaş, iki bölüm karşılaştırma, yönetici yardımcıları.
 // app.js'ten ÖNCE yüklenir; yalnızca fonksiyon tanımlar, app.js'in değişkenlerini (S, TOK, STEP, P, D...) çağrı anında kullanır.
-const DATA_SURUM = { ad: "2026 yerleştirme tablosu (taban puan ve başarı sırası)", tarih: "01.12.2026" };
+// DATA_SURUM site/veri.js'tedir (veri/surum.csv'den üretilir)
 const dq = (id) => document.getElementById(id);
 
 // ---- Yapay zekâ çıktısı denetimi ----

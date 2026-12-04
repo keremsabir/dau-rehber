@@ -8,7 +8,9 @@
     "yayinla-site": "npx wrangler pages deploy site --project-name dau-rehber --branch production",
     "yayinla-sunucu": "npx wrangler deploy",
     "yayinla": "npm test && npm run yayinla-sunucu && npm run yayinla-site",
-    "duman": "node --test tests/duman.test.js"
+    "duman": "node --test tests/duman.test.js",
+    "veri": "node araclar/veri.js",
+    "veri-yaz": "node araclar/veri.js --yaz"
   },
   "devDependencies": {
     "playwright": "^1.47.0"
