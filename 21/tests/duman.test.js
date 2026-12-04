@@ -319,3 +319,23 @@ test("duman: senaryo adımı çıkar, çoktan seçmelidir, seçime ikinci dokunu
     await kapat();
   }
 });
+
+test("duman: hiçbir şey seçmeden geçen öğrenci Hızlı modda kalır, 'Detaylı sorulara geç' düğmesi çıkar; yazılı senaryo kutusu yoktur", opt, async () => {
+  const { pg, hatalar, kapat } = await kur(true);
+  try {
+    await pg.fill("#t", "");
+    await pg.click("#go");
+    await pg.waitForSelector("#qaw", { timeout: 8000 });
+    assert.equal(await pg.$("#sc0"), null, "eski yazılı senaryo kutusu kalkmış olmalı");
+    assert.ok(await pg.$("#oq0"), "tek 'Eklemek istediğin' kutusu kalmalı");
+    await pg.evaluate(() => document.getElementById("fin").click());
+    await pg.waitForSelector("#gdet", { timeout: 8000 });
+    assert.equal(await pg.getAttribute("#qmq", "aria-pressed"), "true", "hızlı modda kalmalı");
+    await pg.evaluate(() => document.getElementById("gdet").click());
+    await pg.waitForTimeout(500);
+    assert.equal(await pg.getAttribute("#qmd", "aria-pressed"), "true", "düğmeyle detaylıya geçmeli");
+    assert.deepEqual(hatalar, [], "sayfa hatası");
+  } finally {
+    await kapat();
+  }
+});
