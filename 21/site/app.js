@@ -1266,7 +1266,7 @@ const EG = [
     (p) => /^(Bilgisayar|Yazılım|Yapay Zeka|Bilişim Sistemleri|Bilgi Güvenliği|Yönetim Bilişim)/.test(p.n),
     "bil",
     [
-      "Bir hatayı bulmak için saatlerce tek başına kod veya sistem içinde uğraşmak sana katlanılır geliyor mu?",
+      "Bir hatayı bulmak için saatlerce tek başına kod veya sistem içinde uğraşmaya sabredebilir misin?",
       "İlk yıllarda analiz, ayrık matematik ve algoritma gibi yoğun matematik derslerinde zorlansan da çalışıp geçmeyi göze alır mısın?",
     ],
   ],
@@ -1275,7 +1275,7 @@ const EG = [
     "elk",
     [
       "Fizik ve ileri matematik (devre analizi, diferansiyel denklemler) derslerine yoğun çalışmayı göze alır mısın?",
-      "Laboratuvarda saatlerce devre kurup ölçüm yapmak sana sıkıcı gelmez mi?",
+      "Laboratuvarda saatlerce devre kurup ölçüm yapmak sana keyifli gelir mi?",
     ],
   ],
   [
@@ -1362,7 +1362,7 @@ const EG = [
     (p) => /^(Finans|Muhasebe ve Finans|İktisat)/.test(p.n),
     "fin",
     [
-      "Günde saatlerce rakamlar, tablolar ve grafiklerle çalışmak seni yormaz mı?",
+      "Günde saatlerce rakamlar, tablolar ve grafiklerle çalışmaya dayanabilir misin?",
       "Küçük bir hatanın büyük sonuç doğurabileceği titiz bir işi kabul eder misin?",
     ],
   ],
@@ -1394,7 +1394,7 @@ const EG = [
     (p) => /^Dijital Oyun/.test(p.n),
     "oyn",
     [
-      "Oyun oynamakla oyun yapmanın farkını biliyorsun: kodlama ve 3D modelleme gibi teknik işlerle de uğraşmak ister misin?",
+      "Oyun oynamak ile oyun yapmak farklı şeylerdir; kodlama ve 3D modelleme gibi teknik işlerle de uğraşmak ister misin?",
       "Aylarca tek bir projede ekiple çalışmayı kabul eder misin?",
     ],
   ],

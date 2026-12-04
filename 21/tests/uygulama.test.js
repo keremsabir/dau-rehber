@@ -511,3 +511,13 @@ test("senaryo seçimi: sevmediği alandaki yeteneği sormaz, bildiğimiz yetene�
   assert.equal(T.pickFine(cands, 6, [], T.SQ, "sqDone", 1.2, {}).length, 0);
   S.sk = {};
 });
+
+test("Evet/Hayır soruları olumlu kurulmuştur: 'gelmez mi', 'yormaz mı' gibi çift olumsuzluk yok", () => {
+  const { T } = appYukle();
+  const sorular = T.EG.flatMap((g) => g[2]);
+  assert.ok(sorular.length >= 40);
+  const olumsuz = /(mez|maz|mıyor|miyor|değil)\s*(mi|mı|mu|mü)\s*\?|(gelmez|yormaz|sıkmaz|bozmaz|rahatsız etmez)/i;
+  const kotu = sorular.filter((q) => olumsuz.test(q));
+  assert.equal(JSON.stringify(kotu), "[]", "olumsuz kurulmuş soru: " + kotu.join(" | "));
+  sorular.forEach((q) => assert.ok(/\?$/.test(q), "soru işaretiyle bitmeli: " + q));
+});
