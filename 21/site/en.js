@@ -947,7 +947,9 @@ const EN_S = {
 "Örn: Matematiği severim ama ezber yapmaktan hoşlanmam. Oyun oynarken nasıl çalıştığını merak ederim. Kalabalık ortamda sunum yapmak beni yorar. İleride yurt dışında çalışmak istiyorum...": "E.g. I like math but I don't like memorizing. When I play games I wonder how they work. Presenting in a crowd tires me. I want to work abroad in the future...",
 "Yönetici": "Admin",
 "Bölüm Rehberi": "Program Guide",
-"MİAK": "MİAK"
+"MİAK": "MİAK",
+"DAÜ Bölüm Rehberi – Sana uygun bölümü bul": "EMU Program Guide – Find the program that suits you",
+"İlgi, yetenek ve çalışma tarzına göre sana uygun üniversite bölümlerini bul. Soruları cevapla, önerileri karşılaştır, tercih listeni oluştur.": "Find the university programs that suit your interests, abilities and working style. Answer the questions, compare the suggestions and build your preference list."
 };
 const EN_P = {
 "Bilgisayar Programcılığı": "Computer Programming",

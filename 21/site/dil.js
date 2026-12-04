@@ -147,7 +147,9 @@ function trNode(n) {
 function dilKur() {
   if (LANG !== "en" || typeof document == "undefined" || !document.body) return;
   document.documentElement.lang = "en";
-  document.title = trEn(document.title) === document.title ? "Program Guide" : trEn(document.title);
+  document.title = trEn(document.title);
+  const md = document.querySelector('meta[name="description"]');
+  if (md) md.setAttribute("content", trEn(md.getAttribute("content")));
   trNode(document.body);
   new MutationObserver((ms) => {
     ms.forEach((m) => {
