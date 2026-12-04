@@ -691,7 +691,7 @@ const ALAN_KURAL = [
   ["tur", /Gastronomi|Turizm|Rekreasyon|Aşçılık|Pastacılık|Sivil Havacılık/],
   ["ilt", /Halkla İlişkiler|Radyo, Televizyon|Görsel İletişim|Yeni Medya|Mütercim|Türk Dili/],
   ["spo", /Egzersiz ve Spor|Rekreasyon|Fizyoterapi/],
-  ["bilm", /^Fizik|^Kimya|Matematik ve Bilgisayar|İstatistik ve Bilgisayar|Moleküler Biyoloji|Aktüerya/],
+  ["bilm", /^Fizik|^Kimya|Matematik ve Bilgisayar|İstatistik ve Bilgisayar|Moleküler Biyoloji|Aktüerya|^Psikoloji$/],
 ];
 const alanOf = (p) => ALAN_KURAL.filter(([, r]) => r.test(p.n)).map(([id]) => id);
 const alanTag = (p) => {
@@ -952,12 +952,13 @@ function skAdj(p) {
     if (x == null) return;
     const d = x - r;
     if (d < 0) pens.push(Math.min(14, -d * 3));
-    else bon += x >= 7 && r >= 7 ? 3.5 : 1.5;
+    else bon += x >= 7 && r >= 7 ? 1.5 : 0.7;
   });
   // Çok beceri isteyen bölümler haksız cezalanmasın: en büyük eksik tam, diğerleri %35 sayılır
   pens.sort((a, b) => b - a);
   const pen = (pens[0] || 0) + 0.35 * pens.slice(1).reduce((t, v) => t + v, 0);
-  return Math.max(-30, Math.min(14, bon) - pen);
+  // Ödül en fazla +2 (bölüm sadece az şey istediği için puan kazanmasın); ceza %40 yumuşatıldı
+  return Math.max(-20, Math.min(2, bon) - pen * 0.6);
 }
 // Adaylar arasında en çok ayrım yapan soruları seçer (açgözlü). Çok az fark varsa hiç soru sormaz.
 // Aile sorularının ana boyutu: bu boyuta "Hiç/Az" dediysen soru gizlenir (0 yazılım, 1 mühendislik, 2 sağlık)
