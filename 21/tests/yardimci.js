@@ -63,7 +63,7 @@ function appYukle() {
   };
   const ctx = vm.createContext(bag);
   // Üç dosya tarayıcıdaki gibi aynı genel alanda çalışır; sonda test için değişkenleri dışarı aç.
-  const kod = ["kartlar.js", "ekler.js", "app.js"].map((f) => fs.readFileSync(path.join(KOK, "site", f), "utf8")).join("\n;\n");
+  const kod = ["en.js", "dil.js", "kartlar.js", "ekler.js", "app.js"].map((f) => fs.readFileSync(path.join(KOK, "site", f), "utf8")).join("\n;\n");
   vm.runInContext(
     kod +
       "\n;globalThis.__T={EG,SQ,scenGate,aiOk,aiTxt,aiList,AIG,CQ,pickCtx,ctxAdj,exclReasons,exclNote,CHG,AV,CH_MAX,AV_MAX,getS:()=>S,SK,SKREQ,FQ,pickFine,skAdj,skState,REQ,CORE_SORU,coreDims,coreState,corePen,CORE_PEN_UNK,ALAN,alanOf,ALAN_BONUS,dreamCard,DQ,CH,QUICK,AB,funnelHtml,whyNot,askCard,score,cc,bl,P,PT,PUAN,INF,BK,GR,D,EG,PRE_:typeof PRE,egOf,elOut,EGMAX,tierOf,closeCard,esc,nm,KV_SURUM,DATA_SURUM,get S(){return S},set S(v){S=v}};",

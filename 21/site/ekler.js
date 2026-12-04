@@ -12,6 +12,10 @@ const AI_YASAK = /https?:\/\/|www\.|[<>{}]|```|[Ѐ-ӿ一-鿿぀-ヿ가-힯؀-ۿ]
 const AI_VAAT = /garanti|kesin(likle)? (iş|işe|bul|kazan|yerleş|başar)|mutlaka (iş|işe|bul|kazan|başar)|yüzde yüz|%\s*100\b|iş bulursun|işsiz kalmazsın|en iyi (okul|üniversite)|dünyanın en|türkiye'nin en/i;
 const AI_VAAT_OLUMSUZ = /(yok|değil|vermez|verilmez|vermiyor|olmaz|sunmaz|sunulmaz|söz(ü)? verilemez|verme)\b/i;
 const AI_IDDIA = /kontenjan|ücret|harç|burs|maaş|\bTL\b|₺|dolar|euro|€|%|yüzde|istihdam|mezun(lar)?ının|ünlü mezun|sıralama|taban|puan/i;
+// İngilizce arayüzde AI cevapları İngilizce gelir; aynı denetimin İngilizce karşılıkları
+const AI_VAAT_EN = /guarantee|(definitely|certainly|surely) (get|find|win|succeed|be placed)|100\s?%|you will (definitely|certainly|surely)|never (be )?unemployed|best (school|university)|world'?s (best|top)|turkey'?s (best|top)/i;
+const AI_VAAT_OLUMSUZ_EN = /\b(no|not|never|cannot|without)\b|n't/i;
+const AI_IDDIA_EN = /quota|tuition|\bfees?\b|scholarship|salary|\bTL\b|₺|dollar|euro|€|%|percent|employment rate|alumni|ranking|cut-?off|\bscores?\b/i;
 const aiSayi = (s) => (String(s).match(/\d+(?:[.,]\d+)?/g) || []).map((x) => x.replace(",", "."));
 // s: denetlenecek metin; izin: bu metinde geçmesine izin verilen kaynak (okul notu, hesaplanan gerçekler, öğrencinin yazdıkları)
 function aiOk(s, izin, max) {
@@ -19,8 +23,9 @@ function aiOk(s, izin, max) {
   const t = s.trim();
   if (!t || t.length > (max || 400)) return false;
   if (AI_YASAK.test(t)) return false;
-  if (AI_VAAT.test(t) && !AI_VAAT_OLUMSUZ.test(t)) return false;
-  if (AI_IDDIA.test(t)) {
+  const en = typeof LANG != "undefined" && LANG === "en";
+  if ((en ? AI_VAAT_EN : AI_VAAT).test(t) && !(en ? AI_VAAT_OLUMSUZ_EN : AI_VAAT_OLUMSUZ).test(t)) return false;
+  if ((en ? AI_IDDIA_EN : AI_IDDIA).test(t)) {
     const var_ = new Set(aiSayi(izin || ""));
     if (aiSayi(t).some((n) => !var_.has(n))) return false;
   }

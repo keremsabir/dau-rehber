@@ -202,8 +202,13 @@ let TOK = null,
   STEP = 0,
   OWN = "";
 try {
-  OWN = localStorage.getItem("dau_owner") || "";
+  localStorage.removeItem("dau_owner"); // eski sürüm parolayı burada saklıyordu: temizle
 } catch {}
+try {
+  OWN = sessionStorage.getItem("dau_ses") || ""; // parola değil, 2 saatlik oturum jetonu; sekme kapanınca silinir
+} catch {}
+// İngilizce arayüzde AI'dan İngilizce cevap istenir (JSON anahtarları ve verilen bölüm adları aynen kalır)
+const LANG_NOT = LANG === "en" ? "\n\nIMPORTANT: The student uses the English interface. Write every text value in your JSON answer in clear, simple English. Keep JSON keys exactly as specified, and copy program names exactly as they are given in this prompt." : "";
 async function callApi(p) {
   STEP++;
   let r;
@@ -211,7 +216,7 @@ async function callApi(p) {
     r = await fetch(API, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ step: STEP, prompt: p, token: TOK, owner: OWN }),
+      body: JSON.stringify({ step: STEP, prompt: p + LANG_NOT, token: TOK, ses: OWN }),
       signal: AbortSignal.timeout(75000),
     });
   } catch (x) {
@@ -242,7 +247,7 @@ async function callApi(p) {
 async function beginApi() {
   let r;
   try {
-    r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ begin: true, owner: OWN }), signal: AbortSignal.timeout(30000) });
+    r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ begin: true, ses: OWN }), signal: AbortSignal.timeout(30000) });
   } catch (x) {
     throw { code: x && x.name == "TimeoutError" ? "timeout" : "net", message: "sunucuya bağlanılamadı." };
   }
@@ -634,7 +639,7 @@ $("ow").onclick = (e) => {
   if (OWN) {
     OWN = "";
     try {
-      localStorage.removeItem("dau_owner");
+      sessionStorage.removeItem("dau_ses");
     } catch {}
     $("lim").textContent = LIM;
     $("adm").style.display = "none";
@@ -651,7 +656,7 @@ $("pws").onclick = async () => {
     const r = await fetch(API, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ check: 1, owner: k }),
+        body: JSON.stringify({ login: k }),
       }),
       d = await r.json().catch(() => ({}));
     if (r.status == 429) {
@@ -662,9 +667,9 @@ $("pws").onclick = async () => {
       return;
     }
     if (d.ok) {
-      OWN = k;
+      OWN = d.ses;
       try {
-        localStorage.setItem("dau_owner", k);
+        sessionStorage.setItem("dau_ses", OWN);
       } catch {}
       $("pw").value = "";
       $("pwm").textContent = "";
@@ -1626,9 +1631,19 @@ async function admLoad() {
     const r = await fetch(API, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ stats: 1, owner: OWN }),
+        body: JSON.stringify({ stats: 1, ses: OWN }),
       }),
       d = await r.json();
+    if (r.status == 403) {
+      // oturum süresi doldu (2 saat) ya da jeton geçersiz: çıkış yap, yeniden giriş iste
+      OWN = "";
+      try {
+        sessionStorage.removeItem("dau_ses");
+      } catch {}
+      $("lim").textContent = LIM;
+      $("admt").textContent = "Oturum süresi doldu. 🔑 ile yeniden giriş yap.";
+      return;
+    }
     if (!r.ok || !d.days) throw 0;
     $("admt").innerHTML = admHtml(d);
     $("admcsv").onclick = admCsv;

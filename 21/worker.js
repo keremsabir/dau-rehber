@@ -24,10 +24,16 @@ let b;try{const tx=await req.text();if(tx.length>80000)return J({error:"big"},41
 if(!b||typeof b!="object")return J({error:"bad"},400,h);
 const now=Math.floor(Date.now()/1000),raw=req.headers.get("CF-Connecting-IP")||"x",ip=raw.includes(":")&&!raw.includes(".")?v6(raw):raw,day=new Date().toISOString().slice(0,10); // IPv6: /64 ağ
 const ipk=(await sign(env,"ip:"+ip)).slice(0,32); // IP düz metin saklanmaz
-// yönetici şifresi: IP başına 6 saatte en fazla 10 yanlış deneme (doğru şifre de kilitliyken reddedilir)
+// yönetici girişi: parola yalnızca "login" isteğinde gönderilir (IP başına 6 saatte en fazla 10 yanlış deneme; doğru parola da kilitliyken reddedilir).
+// Doğruysa 2 saat geçerli, IP'ye bağlı, imzalı bir oturum jetonu (ses) döner; tarayıcı parolayı değil bu jetonu tutar.
+if(typeof b.login=="string"&&b.login){
+ if(!env.OWNER_KEY)return J({ok:false},200,h);
+ const good=eq(b.login,env.OWNER_KEY),x=await lim(env,now,{op:"pw",k:"pw:"+ipk,window:PW_WINDOW,max:PW_MAX,good});
+ if(x.blocked)return J({error:"pw_limit",retry:x.retry},429,h);
+ if(!good)return J({ok:false},200,h);
+ const ex=now+7200;return J({ok:true,ses:ex+"."+await sign(env,"own:"+ip+"."+ex)},200,h)}
 let own=false;
-if(env.OWNER_KEY&&typeof b.owner=="string"&&b.owner){const good=eq(b.owner,env.OWNER_KEY),x=await lim(env,now,{op:"pw",k:"pw:"+ipk,window:PW_WINDOW,max:PW_MAX,good});if(x.blocked){if(b.check)return J({error:"pw_limit",retry:x.retry},429,h)}else own=good}
-if(b.check)return J({ok:own},200,h);
+if(typeof b.ses=="string"&&b.ses){const[ex,sg]=b.ses.split(".");own=!!ex&&+ex>=now&&eq(sg||"",await sign(env,"own:"+ip+"."+ex))}
 if(b.stats){if(!own)return J({error:"forbidden"},403,h);return J({...await lim(env,now,{op:"stats",days:[...Array(7)].map((_,i)=>new Date(Date.now()-i*864e5).toISOString().slice(0,10))}),max:DAILY_MAX},200,h)} // yalnızca yönetici
 const tokOk=async()=>{const[ex,sg]=String(b.token||"").split(".");return !!ex&&+ex>=now&&eq(sg||"",await sign(env,ip+"."+ex))};
 if(Array.isArray(b.rec)){if(await tokOk()){const ns=b.rec.slice(0,6).map(x=>String(x).slice(0,70)).filter(x=>/^[\p{L}\p{N} ,.\-()\/'’]+$/u.test(x));if(ns.length)await lim(env,now,{op:"rec",day,names:ns})}return J({ok:1},200,h)} // önerilen bölüm sayacı: yalnızca bölüm adları, geçerli jeton ister
