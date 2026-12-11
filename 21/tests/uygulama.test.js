@@ -521,3 +521,14 @@ test("Evet/Hayır soruları olumlu kurulmuştur: 'gelmez mi', 'yormaz mı' gibi 
   assert.equal(JSON.stringify(kotu), "[]", "olumsuz kurulmuş soru: " + kotu.join(" | "));
   sorular.forEach((q) => assert.ok(/\?$/.test(q), "soru işaretiyle bitmeli: " + q));
 });
+
+test("bölüm kartında burslu ve %50 indirimli/ücretli taban puan ve sıra ayrı satırlarda görünür", () => {
+  const { T } = appYukle();
+  const duz = (h) => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  const k = Object.keys(T.PT).find((x) => T.PT[x].v.length == 1 && T.PT[x].v[0].u < 1e9);
+  const q = { n: k.slice(0, -1), l: k.slice(-1), id: k };
+  const m = duz(T.infoBox(q));
+  assert.match(m, /Burslu: taban puan \d+,\d\d · başarı sırası [\d.]+/);
+  assert.match(m, /%50 indirimli veya ücretli: taban puan \d+,\d\d · başarı sırası [\d.]+/);
+  assert.ok(!m.includes("2025"));
+});

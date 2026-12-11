@@ -542,24 +542,21 @@ function bindAsk() {
   };
 }
 
-// ===== Okunabilirlik: yazı boyutu ve yüksek kontrast =====
+// ===== Okunabilirlik: yazı boyutu (yakınlaştır / uzaklaştır) =====
 function initA11y() {
   const root = document.documentElement;
-  let st = { f: 0, h: 0 };
+  let st = { f: 0 };
   try {
     st = { ...st, ...JSON.parse(LS.get("dr_a11y") || "{}") };
   } catch {}
   const uy = () => {
-    root.classList.remove("fs1", "fs2", "fs3", "hc");
+    root.classList.remove("fs1", "fs2", "fs3");
     if (st.f) root.classList.add("fs" + st.f);
-    if (st.h) root.classList.add("hc");
     LS.set("dr_a11y", JSON.stringify(st));
-    const c = document.getElementById("a11hc");
-    if (c) c.setAttribute("aria-pressed", st.h ? "true" : "false");
   };
   const bar = document.createElement("div");
   bar.setAttribute("role", "group");
-  bar.setAttribute("aria-label", "Okunabilirlik ayarları");
+  bar.setAttribute("aria-label", "Yakınlaştırma ayarları");
   bar.style.cssText = "display:flex;gap:6px;justify-content:flex-end;max-width:760px;margin:0 auto;padding:6px 16px 0";
   const mk = (id, t, lbl, fn) => {
     const b = document.createElement("button");
@@ -571,9 +568,8 @@ function initA11y() {
     b.onclick = fn;
     bar.appendChild(b);
   };
-  mk("a11m", "A−", "Yazıyı küçült", () => ((st.f = Math.max(0, st.f - 1)), uy()));
-  mk("a11p", "A+", "Yazıyı büyüt", () => ((st.f = Math.min(3, st.f + 1)), uy()));
-  mk("a11hc", "Kontrast", "Yüksek kontrastı aç veya kapat", () => ((st.h = st.h ? 0 : 1), uy()));
+  mk("a11m", "−", "Uzaklaştır (yazıyı küçült)", () => ((st.f = Math.max(0, st.f - 1)), uy()));
+  mk("a11p", "+", "Yakınlaştır (yazıyı büyüt)", () => ((st.f = Math.min(3, st.f + 1)), uy()));
   document.body.insertBefore(bar, document.body.firstChild);
   uy();
   if (/^test\./.test(location.hostname)) {

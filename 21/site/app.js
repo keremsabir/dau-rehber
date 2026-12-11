@@ -392,11 +392,23 @@ const acTags = (q) =>
   acr(q)
     .map((x) => `<span class="tag ok" title="${esc(AC[x])}">${esc(x)}</span>`)
     .join("");
+// Bölüm kartı: okulun yerleştirme tablosundaki taban puan ve başarı sırası. Okul "ücretli" ile "%50 indirimli" kontenjanı tek sütunda verdiği için ikisi birlikte gösterilir.
+const pf = (x) => x.toFixed(2).replace(".", ","),
+  sf = (x) => x.toLocaleString("tr-TR");
+const tabanSatirlari = (e) => {
+  if (!e || !e.v.length) return "";
+  const satir = (et, p, s) => `<div><span>${et}</span> ${isNaN(p) ? "–" : `<span>taban puan</span> ${pf(p)}` + (isNaN(s) ? "" : ` · <span>başarı sırası</span> ${sf(s)}`)}</div>`;
+  const bloklar = e.v.map((v) => {
+    const uc = v.u < 1e9 ? satir("%50 indirimli veya ücretli:", v.u, v.su >= 0 ? v.su : NaN) : "<div><span>%50 indirimli veya ücretli:</span> <span>okul tablosunda değer yok</span></div>";
+    return `${e.v.length > 1 && v.d ? `<div style="margin-top:6px"><b>${esc(v.d)}</b></div>` : ""}${satir("Burslu:", v.b, v.sb)}${uc}`;
+  });
+  return `<div style="margin-top:8px"><b>Taban puan ve başarı sırası</b></div>${bloklar.join("")}<small><span>Okul %50 indirimli ve ücretli kontenjanı tek sütunda yayınlıyor.</span></small>`;
+};
 const infoBox = (q) => {
   const r = INF[q.n + q.l],
     a = acr(q);
   if (!r && !a.length) return "";
-  return `<div class="is" style="margin-top:10px">${r ? `<b>İndirim ve burs</b><div>${DT[r.c[0]]}${r.c[1] ? " %50 indirimli kontenjana ilk 3 tercihle yerleşirsen %25 ek indirimle toplam %75, sonraki tercihlerde %50 olur." : ""}</div><small>${dur(q)} yıllık · ${TY[r.t]} puan türü</small>${KK ? "" : ((t) => (t ? `<div><small>2025 taban puan / başarı sırası: ${isNaN(t.b) ? "burslu –" : "burslu " + t.b + " / " + t.sb.toLocaleString("tr-TR")}${t.u < 1e9 ? " · ücretli " + t.u + " / " + t.su.toLocaleString("tr-TR") : " · ücretli –"} (iki dilde açılan programlarda düşük olan alındı)</small></div>` : ""))(PT[q.n + q.l])}` : ""}${a.length ? `<div style="margin-top:8px"><b>Akreditasyon</b></div><div>${a.map((x) => esc(x) + " (" + esc(AC[x]) + ")").join(" · ")}</div>` : ""}<div class="mu"><small>Bilgiler okulun yayınladığı tablo ve akreditasyon listesinden aktarıldı; akreditasyonlar alana göre eşleştirildi. Kesin bilgi için okula danış.</small></div></div>`;
+  return `<div class="is" style="margin-top:10px">${r ? `<b>İndirim ve burs</b><div>${DT[r.c[0]]}${r.c[1] ? " %50 indirimli kontenjana ilk 3 tercihle yerleşirsen %25 ek indirimle toplam %75, sonraki tercihlerde %50 olur." : ""}</div><small>${dur(q)} yıllık · ${TY[r.t]} puan türü</small>${KK ? "" : tabanSatirlari(PT[q.n + q.l])}` : ""}${a.length ? `<div style="margin-top:8px"><b>Akreditasyon</b></div><div>${a.map((x) => esc(x) + " (" + esc(AC[x]) + ")").join(" · ")}</div>` : ""}<div class="mu"><small>Bilgiler okulun yayınladığı tablo ve akreditasyon listesinden aktarıldı; akreditasyonlar alana göre eşleştirildi. Kesin bilgi için okula danış.</small></div></div>`;
 };
 const ibS = $("ib");
 Object.values(INF)
