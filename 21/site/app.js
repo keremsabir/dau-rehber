@@ -396,7 +396,7 @@ const acTags = (q) =>
 const pf = (x) => x.toFixed(2).replace(".", ","),
   sf = (x) => x.toLocaleString("tr-TR");
 const tabanSatirlari = (e) => {
-  if (!e || !e.v.length) return "";
+  if (!e || !e.v.length) return `<div style="margin-top:8px"><small>Bu program okulun yerleştirme tablosunda yer almıyor, yeni açılmış olabilir. Güncel bilgi için okula danış.</small></div>`;
   const satir = (et, p, s) => `<div><span>${et}</span> ${isNaN(p) ? "–" : `<span>taban puan</span> ${pf(p)}` + (isNaN(s) ? "" : ` · <span>başarı sırası</span> ${sf(s)}`)}</div>`;
   const bloklar = e.v.map((v) => {
     const uc = v.u < 1e9 ? satir("%50 indirimli veya ücretli:", v.u, v.su >= 0 ? v.su : NaN) : "<div><span>%50 indirimli veya ücretli:</span> <span>okul tablosunda değer yok</span></div>";
@@ -951,7 +951,7 @@ const qaHtml = () => {
     q = (t) => `<p style="font-weight:600;margin:0 0 10px">${esc(t)}</p>`,
     tx = (id, h) => `<textarea id="${id}" style="min-height:${h}px"></textarea>`;
   return (
-    `<div class="card"><h2>Seni daha iyi tanıyalım</h2><p class="mu" id="qp" aria-live="polite"></p><p class="mu"><small>Doğru ya da yanlış cevap yok, dokunman yeterli.</small></p><div style="display:flex;gap:8px;margin:6px 0 4px"><button type="button" id="qmq" aria-pressed="true" style="margin:0;padding:9px;font-size:.9rem">Hızlı sonuç</button><button type="button" id="qmd" aria-pressed="false" style="margin:0;padding:9px;font-size:.9rem">Detaylı sonuç</button></div><div id="qaw">` +
+    `<div class="card"><h2>Seni daha iyi tanıyalım</h2><p class="mu" id="qp" aria-live="polite"></p><p class="mu"><small>Doğru ya da yanlış cevap yok, dokunman yeterli.</small></p><p class="uy" role="note"><b>Önemli:</b> Yazdığın yerlere ad-soyad, T.C. kimlik no, telefon, adres, okul adı gibi seni belli eden bilgileri yazma.</p><div style="display:flex;gap:8px;margin:6px 0 4px"><button type="button" id="qmq" aria-pressed="true" style="margin:0;padding:9px;font-size:.9rem">Hızlı sonuç</button><button type="button" id="qmd" aria-pressed="false" style="margin:0;padding:9px;font-size:.9rem">Detaylı sonuç</button></div><div id="qaw">` +
     `<div class="st">${q("Hangi alanlar ilgini çekiyor?")}<p class="mu"><small>Birden fazla seçebilirsin. Emin değilsen boş geç.</small></p><div class="opts" style="grid-template-columns:repeat(2,1fr)">` +
     ALAN.map(([id, t]) => `<label class="rd"><input type="checkbox" name="al" value="${id}">${esc(t)}</label>`).join("") +
     `</div>${wnav("Devam")}</div>` +

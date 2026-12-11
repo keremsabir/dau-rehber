@@ -42,7 +42,7 @@ async function kur(rza) {
     const c = p.startsWith("Bir lise") ? { v: Array(14).fill(4), g: Array(14).fill(0), avoid: [], ozet: "x", s1: "a", s2: "b" } : { v: Array(14).fill(4), avoid: [], ozet: "x" };
     r.fulfill({ status: 200, headers: H, body: JSON.stringify({ content: JSON.stringify(c), token: "t" }) });
   });
-  if (rza) await ctx.addInitScript(() => localStorage.setItem("dr_kvkk", "1"));
+  if (rza) await ctx.addInitScript(() => localStorage.setItem("dr_kvkk", "2"));
   const pg = await ctx.newPage(),
     hatalar = [];
   pg.on("pageerror", (e) => hatalar.push(e.message));

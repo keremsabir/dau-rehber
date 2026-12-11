@@ -67,7 +67,7 @@ const LS = {
 const esc2 = (s) => esc(s); // tek kaçışlama fonksiyonu (app.js)
 
 // ---------- Aydınlatma ve onay ----------
-const KV_SURUM = "1";
+const KV_SURUM = "2"; // aydınlatma metni önemli ölçüde değişince artır: eski onay geçersiz olur, herkes yeniden onaylar
 function consentOk() {
   return LS.get("dr_kvkk") == KV_SURUM;
 }

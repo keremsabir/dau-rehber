@@ -532,3 +532,11 @@ test("bölüm kartında burslu ve %50 indirimli/ücretli taban puan ve sıra ayr
   assert.match(m, /%50 indirimli veya ücretli: taban puan \d+,\d\d · başarı sırası [\d.]+/);
   assert.ok(!m.includes("2025"));
 });
+
+test("okul tablosunda satırı olmayan programda kutu açıklama yazar", () => {
+  const { T } = appYukle();
+  const duz = (h) => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  const q = { n: "Dijital Dönüşüm Elektroniği", l: "O" };
+  assert.ok(!T.PT[q.n + q.l]);
+  assert.match(duz(T.infoBox(q)), /Bu program okulun yerleştirme tablosunda yer almıyor, yeni açılmış olabilir\. Güncel bilgi için okula danış\./);
+});
