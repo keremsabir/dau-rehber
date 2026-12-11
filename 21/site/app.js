@@ -390,13 +390,13 @@ const DT = {
 const dur = (q) => (q.l == "O" ? 2 : q.n == "Tıp" ? 6 : /^(Diş Hekimliği|Eczacılık)$/.test(q.n) ? 5 : 4);
 const acTags = (q) =>
   acr(q)
-    .map((x) => `<span class="tag ok" title="${esc(AC[x])}">🏅 ${esc(x)}</span>`)
+    .map((x) => `<span class="tag ok" title="${esc(AC[x])}">${esc(x)}</span>`)
     .join("");
 const infoBox = (q) => {
   const r = INF[q.n + q.l],
     a = acr(q);
   if (!r && !a.length) return "";
-  return `<div class="is" style="margin-top:10px">${r ? `<b>💸 İndirim ve burs</b><div>${DT[r.c[0]]}${r.c[1] ? " %50 indirimli kontenjana ilk 3 tercihle yerleşirsen %25 ek indirimle toplam %75, sonraki tercihlerde %50 olur." : ""}</div><small>${dur(q)} yıllık · ${TY[r.t]} puan türü</small>${KK ? "" : ((t) => (t ? `<div><small>2025 taban puan / başarı sırası: ${isNaN(t.b) ? "burslu –" : "burslu " + t.b + " / " + t.sb.toLocaleString("tr-TR")}${t.u < 1e9 ? " · ücretli " + t.u + " / " + t.su.toLocaleString("tr-TR") : " · ücretli –"} (iki dilde açılan programlarda düşük olan alındı)</small></div>` : ""))(PT[q.n + q.l])}` : ""}${a.length ? `<div style="margin-top:8px"><b>🏅 Akreditasyon</b></div><div>${a.map((x) => esc(x) + " (" + esc(AC[x]) + ")").join(" · ")}</div>` : ""}<div class="mu"><small>Bilgiler okulun yayınladığı tablo ve akreditasyon listesinden aktarıldı; akreditasyonlar alana göre eşleştirildi. Kesin bilgi için okula danış.</small></div></div>`;
+  return `<div class="is" style="margin-top:10px">${r ? `<b>İndirim ve burs</b><div>${DT[r.c[0]]}${r.c[1] ? " %50 indirimli kontenjana ilk 3 tercihle yerleşirsen %25 ek indirimle toplam %75, sonraki tercihlerde %50 olur." : ""}</div><small>${dur(q)} yıllık · ${TY[r.t]} puan türü</small>${KK ? "" : ((t) => (t ? `<div><small>2025 taban puan / başarı sırası: ${isNaN(t.b) ? "burslu –" : "burslu " + t.b + " / " + t.sb.toLocaleString("tr-TR")}${t.u < 1e9 ? " · ücretli " + t.u + " / " + t.su.toLocaleString("tr-TR") : " · ücretli –"} (iki dilde açılan programlarda düşük olan alındı)</small></div>` : ""))(PT[q.n + q.l])}` : ""}${a.length ? `<div style="margin-top:8px"><b>Akreditasyon</b></div><div>${a.map((x) => esc(x) + " (" + esc(AC[x]) + ")").join(" · ")}</div>` : ""}<div class="mu"><small>Bilgiler okulun yayınladığı tablo ve akreditasyon listesinden aktarıldı; akreditasyonlar alana göre eşleştirildi. Kesin bilgi için okula danış.</small></div></div>`;
 };
 const ibS = $("ib");
 Object.values(INF)
@@ -455,7 +455,7 @@ const kkApply = () => {
 addEventListener("hashchange", kkApply);
 kkApply();
 const LIM = $("lim").textContent,
-  ON = "Yönetici modu açık: değerlendirme sınırı uygulanmıyor. (Kapatmak için 🔑)";
+  ON = "Yönetici modu açık: değerlendirme sınırı uygulanmıyor. (Kapatmak için sayfa altındaki Yönetici bağlantısı)";
 if (OWN) {
   $("lim").textContent = ON;
   admLoad();
@@ -1421,11 +1421,11 @@ const ev = (n) => {
 const bkHtml = (p) => {
   const k = typeof BK != "undefined" && BK[p.n];
   return k
-    ? `<div class="is" style="margin-top:10px"><b>📘 Kısaca bu bölüm</b><div><b>Ne öğrenilir:</b> ${esc(k.o)}</div><div><b>Mezunlar nerede çalışır:</b> ${esc(k.i)}</div><div><b>Sık yapılan yanlış beklenti:</b> ${esc(k.y)}</div><small>Genel bilgidir; okulun güncel programını ayrıca kontrol et.</small></div>`
+    ? `<div class="is" style="margin-top:10px"><b>Kısaca bu bölüm</b><div><b>Ne öğrenilir:</b> ${esc(k.o)}</div><div><b>Mezunlar nerede çalışır:</b> ${esc(k.i)}</div><div><b>Sık yapılan yanlış beklenti:</b> ${esc(k.y)}</div><small>Genel bilgidir; okulun güncel programını ayrıca kontrol et.</small></div>`
     : "";
 };
 const fbCard = () =>
-  '<div class="card" id="fbc"><h2>Bu öneriler sana uydu mu?</h2><p class="mu">Tek dokunuşla cevapla; sadece bu seçim sayılır, yazdıkların veya cevapların gönderilmez.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="fbb" data-f="fy" style="flex:1;min-width:90px;margin-top:8px">👍 Uydu</button><button class="fbb" data-f="fp" style="flex:1;min-width:90px;margin-top:8px">🤔 Kısmen</button><button class="fbb" data-f="fn" style="flex:1;min-width:90px;margin-top:8px">👎 Uymadı</button></div></div>';
+  '<div class="card" id="fbc"><h2>Bu öneriler sana uydu mu?</h2><p class="mu">Tek dokunuşla cevapla; sadece bu seçim sayılır, yazdıkların veya cevapların gönderilmez.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="fbb" data-f="fy" style="flex:1;min-width:90px;margin-top:8px">Uydu</button><button class="fbb" data-f="fp" style="flex:1;min-width:90px;margin-top:8px">Kısmen</button><button class="fbb" data-f="fn" style="flex:1;min-width:90px;margin-top:8px">Uymadı</button></div></div>';
 const bindFb = () => {
   document.querySelectorAll("#fbc .fbb").forEach((b) => {
     b.onclick = () => {
@@ -1467,7 +1467,7 @@ async function admLoad() {
         sessionStorage.removeItem("dau_ses");
       } catch {}
       $("lim").textContent = LIM;
-      $("admt").textContent = "Oturum süresi doldu. 🔑 ile yeniden giriş yap.";
+      $("admt").textContent = "Oturum süresi doldu. Yönetici bağlantısıyla yeniden giriş yap.";
       return;
     }
     if (!r.ok || !d.days) throw 0;

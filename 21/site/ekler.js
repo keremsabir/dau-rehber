@@ -319,7 +319,7 @@ const cmpCard = (list) =>
       cmpOpts(list, 1) +
       '</select></div></div><button id="cmb" style="margin-top:10px">Karşılaştır</button><div id="cmx" aria-live="polite"></div></div>';
 const shareCard = () =>
-  '<div class="card noprint" id="shc"><h2>Sonucu kaydet veya paylaş</h2><p class="mu">Rehber öğretmenine ya da ailene göstermek için. Yazdıkların değil, yalnızca bölüm listesi paylaşılır.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="shb" data-a="print" style="flex:1;min-width:120px;margin-top:8px">🖨️ PDF / Yazdır</button><button class="shb" data-a="copy" style="flex:1;min-width:120px;margin-top:8px">📋 Özeti kopyala</button><button class="shb" data-a="share" id="shs" style="flex:1;min-width:120px;margin-top:8px;display:none">📤 Paylaş</button></div><div id="shm" class="mu" style="margin-top:8px"></div></div>';
+  '<div class="card noprint" id="shc"><h2>Sonucu kaydet veya paylaş</h2><p class="mu">Rehber öğretmenine ya da ailene göstermek için. Yazdıkların değil, yalnızca bölüm listesi paylaşılır.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="shb" data-a="print" style="flex:1;min-width:120px;margin-top:8px">PDF / Yazdır</button><button class="shb" data-a="copy" style="flex:1;min-width:120px;margin-top:8px">Özeti kopyala</button><button class="shb" data-a="share" id="shs" style="flex:1;min-width:120px;margin-top:8px;display:none">Paylaş</button></div><div id="shm" class="mu" style="margin-top:8px"></div></div>';
 function summaryText() {
   if (!LASTRES) return "";
   const l = LASTRES.show.map((x, i) => {
@@ -468,15 +468,15 @@ function admHtml(d) {
     pct = d.max ? t.start / d.max : 0,
     warn =
       pct >= 1
-        ? '<p class="err"><b>⚠️ Günlük sınıra ulaşıldı.</b> Yeni değerlendirme yapılamıyor.</p>'
+        ? '<p class="err"><b>Günlük sınıra ulaşıldı.</b> Yeni değerlendirme yapılamıyor.</p>'
         : pct >= 0.8
-          ? '<p class="err"><b>⚠️ Günlük sınıra yaklaşıldı</b> (%' + Math.round(pct * 100) + ").</p>"
+          ? '<p class="err"><b>Günlük sınıra yaklaşıldı</b> (%' + Math.round(pct * 100) + ").</p>"
           : "",
-    cols = [["Gün", "day"], ["Kişi", "people"], ["Değerlendirme", "start"], ["Sorulara geldi", "qa"], ["Sonucu bastı", "fin"], ["Eleme", "el"], ["Sonuç gördü", "res"], ["Bilgi azdı", "low"], ["👍", "fy"], ["🤔", "fp"], ["👎", "fn"], ["Yazı yazdı", "yz"], ["Senaryo gösterildi", "sg"], ["Senaryo cevapladı", "sa"], ["Ağ hatası", "ern"], ["Zaman aşımı", "ert"], ["Diğer hata", "erx"], ["Sunucu hatası", "up"]],
+    cols = [["Gün", "day"], ["Kişi", "people"], ["Değerlendirme", "start"], ["Sorulara geldi", "qa"], ["Sonucu bastı", "fin"], ["Eleme", "el"], ["Sonuç gördü", "res"], ["Bilgi azdı", "low"], ["Uydu", "fy"], ["Kısmen", "fp"], ["Uymadı", "fn"], ["Yazı yazdı", "yz"], ["Senaryo gösterildi", "sg"], ["Senaryo cevapladı", "sa"], ["Ağ hatası", "ern"], ["Zaman aşımı", "ert"], ["Diğer hata", "erx"], ["Sunucu hatası", "up"]],
     top = d.top || [],
     totF = top.reduce((s, x) => s + x.f, 0),
     t1 = [...top].sort((a, b) => b.f - a.f)[0],
-    infl = t1 && totF >= 20 && t1.f / totF > 0.25 ? '<p class="err"><b>⚠️ ' + esc2(t1.n) + "</b> sonuçların %" + Math.round((100 * t1.f) / totF) + "'inde 1. sırada. Vektörü şişkin olabilir, kontrol et.</p>" : "";
+    infl = t1 && totF >= 20 && t1.f / totF > 0.25 ? '<p class="err"><b>' + esc2(t1.n) + "</b> sonuçların %" + Math.round((100 * t1.f) / totF) + "'inde 1. sırada. Vektörü şişkin olabilir, kontrol et.</p>" : "";
   return (
     warn +
     `<p><b>Bugün:</b> ${t.start} / ${d.max} değerlendirme · ${t.people} farklı kişi</p><p><b>Veri sürümü:</b> ${esc2(DATA_SURUM.ad)}, güncelleme ${DATA_SURUM.tarih}</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.8rem"><tr>${cols.map(([h]) => `<th style="text-align:left;padding:4px">${h}</th>`).join("")}</tr>` +
