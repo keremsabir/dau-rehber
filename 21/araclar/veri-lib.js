@@ -1,4 +1,4 @@
-// Yerleştirme verisi: CSV okuma, doğrulama, site/veri.js üretimi ve fark raporu. Komut satırı: araclar/veri.js
+// Yerleştirme verisi: CSV okuma, doğrulama, src/veri/veri.js üretimi ve fark raporu. Komut satırı: araclar/veri.js
 const BOM = /^﻿/;
 const PUAN_TURU = ["SAY", "EA", "SÖZ", "DİL", "TYT", "Y"];
 const KOD = /^[abcden]\+?$/;
@@ -102,18 +102,18 @@ function coz({ yerlestirme, indirim, surum }, programAdlari) {
   return { puan: puanSatir, inf: infSatir, surum: { ad: sv.ad || "", tarih: sv.tarih || "" }, hata, uyari };
 }
 
-// site/veri.js içeriği (elle düzenlenmez)
+// src/veri/veri.js içeriği (elle düzenlenmez; ES modülü olarak dışa aktarır)
 function uret({ puan, inf, surum }) {
   return `// BU DOSYA ELLE DÜZENLENMEZ. veri/*.csv dosyalarından "npm run veri-yaz" ile üretilir (bkz. veri/OKU-BENI.md).
-const DATA_SURUM = ${JSON.stringify(surum)};
+export const DATA_SURUM = ${JSON.stringify(surum)};
 // Satır: Program adı|L veya O|SAY/EA/SÖZ/DİL/TYT/Y|dil/varyant (tek programsa boş)|burslu puan|ücretli veya %50 indirimli en düşük puan|burslu sıra|ücretli veya %50 indirimli en yüksek sıra (bilinmeyen boş kalır)
-const PUAN = \`${puan.join("\n")}\`;
+export const PUAN = \`${puan.join("\n")}\`;
 // Satır: Ad|L/O|puan türü|ücretli indirim kodu (a=ilk 3 tercihe %75 ve 4-5. tercihe %50; b=ilk 3 tercihe %25; c=%75; d=ilk 3 tercihe %50; e=İngilizce/Türkçe farklı; n=ücretli kontenjan yok; sonundaki + = %50 indirimli kontenjanda ilk 3 tercihe ek %25)
-const INF_RAW = \`${inf.join("\n")}\`;
+export const INF_RAW = \`${inf.join("\n")}\`;
 `;
 }
 
-// Eski veri.js'ten (veya aynı biçimli metinden) satırları geri okur: fark raporu için
+// Eski src/veri/veri.js'ten (veya aynı biçimli metinden) satırları geri okur: fark raporu için
 function eskiOku(js) {
   const g = (ad) => {
     const m = new RegExp("const " + ad + " = `([^`]*)`").exec(js || "");

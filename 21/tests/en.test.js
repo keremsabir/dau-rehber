@@ -5,12 +5,10 @@ const test = require("node:test"),
   fs = require("fs"),
   path = require("path"),
   http = require("http");
-const SITE = path.join(__dirname, "..", "site");
-const { appYukle } = require("./yardimci");
+const { appYukle, siteHazirla, dilPaketi } = require("./yardimci");
 function dilYukle(lang) {
   const ctx = vm.createContext({ localStorage: { getItem: () => lang, setItem() {} }, location: { search: "" }, console });
-  const kod = ["en.js", "dil.js"].map((f) => fs.readFileSync(path.join(SITE, f), "utf8")).join("\n;\n");
-  vm.runInContext(kod + "\n;globalThis.__D={trEn,LANG,EN_S,EN_P,EN_D,EN_SK};", ctx);
+  vm.runInContext(dilPaketi(), ctx);
   return ctx.__D;
 }
 test("TR modunda metin değişmez", () => {
@@ -50,7 +48,7 @@ test("EN: tüm bölüm, boyut ve beceri adlarının çevirisi var; çeviri boş 
   Object.entries(d.EN_S).forEach(([k, v]) => assert.ok(v && v.trim(), "boş çeviri: " + k));
 });
 test("EN: yönerge ve AI denetimi İngilizce kurallarla çalışır", () => {
-  const src = fs.readFileSync(path.join(SITE, "app.js"), "utf8");
+  const src = fs.readFileSync(path.join(__dirname, "..", "src", "ag", "api.js"), "utf8");
   assert.match(src, /LANG_NOT/);
   assert.match(src, /prompt: p \+ LANG_NOT/);
 });
@@ -62,6 +60,7 @@ for (const m of ["playwright", "/opt/npm-tools/node_modules/playwright"]) {
   } catch {}
 }
 test("EN: dil düğmesi sayfayı İngilizceye çevirir, geri TR'ye döner", { skip: !pw }, async () => {
+  const SITE = siteHazirla();
   const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
   const srv = http
     .createServer((q, r) => {
@@ -86,7 +85,7 @@ test("EN: dil düğmesi sayfayı İngilizceye çevirir, geri TR'ye döner", { sk
     assert.equal(await pg.textContent("#lang"), "EN");
     await pg.click("#lang");
     await pg.waitForLoadState();
-    await pg.waitForTimeout(300);
+    await pg.waitForFunction(() => document.querySelector("h1").textContent == "Find the Program That Suits You"); // sözlük tembel yüklenir
     assert.equal(await pg.textContent("h1"), "Find the Program That Suits You");
     assert.equal(await pg.textContent("#lang"), "TR");
     assert.equal(await pg.getAttribute("html", "lang"), "en");
@@ -107,4 +106,18 @@ test("EN: dil düğmesi sayfayı İngilizceye çevirir, geri TR'ye döner", { sk
     await b.close();
     srv.close();
   }
+});
+test("EN: puana girmeyen soruların notu ve İngilizce 'İstemem' notu çevrili", () => {
+  const { T } = appYukle(),
+    d = dilYukle("en");
+  const ing = T.DQ.find((g) => g.e);
+  assert.notEqual(d.trEn(ing.h), ing.h, "soru notu çevrilmemiş");
+  const dugumler = T.ingilizceNotu(2)
+    .split(/<[^>]+>/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+  assert.ok(dugumler.length >= 2);
+  dugumler.forEach((x) => assert.notEqual(d.trEn(x), x, "çevrilmemiş: " + x.slice(0, 50)));
+  const flat = 'Bu yüzden birçok bölüm sana uyuyor ve sıralama ayırt edici değil. Önceliğini belirlemek için "Hangi alanlar ilgini çekiyor?" sorusuna dikkatle cevap ver, sonra sonucu yenile.';
+  assert.notEqual(d.trEn(flat), flat);
 });

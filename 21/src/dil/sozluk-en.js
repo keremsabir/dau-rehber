@@ -1,6 +1,6 @@
 // İngilizce çeviri sözlüğü ve kalıpları (dil düğmesi EN iken kullanılır). Türkçe metinler kodda aynen kalır; ekrandaki metin çeviri sözlüğünden değiştirilir.
 // Sözlükte olmayan metin Türkçe kalır. Yeni bir ekran metni eklenince buraya da ekle (bkz. tests/en.test.js).
-const EN_S = {
+export const EN_S = {
 "'e iletilir. Orada geçerli olan kuralları DeepSeek'in kendi gizlilik politikası belirler.": "is sent there. The rules that apply there are set by DeepSeek's own privacy policy.",
 "(ayrıntı için bölüme dokun)": "(tap a program for details)",
 "(istersen boş bırak, sadece sorularla da öneri alırsın)": "(optional: you can leave it empty and still get suggestions from the questions alone)",
@@ -959,7 +959,10 @@ const EN_S = {
 "Kısmen": "Partly",
 ". Yalnızca anonim sayaçlar tutulur: kaç değerlendirme yapıldığı, hangi aşamaya gelindiği, hangi bölümlerin önerildiği ve geri bildirim tuşları. Kötüye kullanımı önlemek için IP adresin geri döndürülemeyen bir koda çevrilip en çok 10 gün saklanır; IP adresin düz yazı olarak tutulmaz.": ". Only anonymous counters are kept: how many evaluations were made, which stage was reached, which programs were recommended and the feedback buttons. To prevent misuse, your IP address is converted into an irreversible code and kept for at most 10 days; your IP address is not stored as plain text.",
 "Bu araç yönlendirme amaçlıdır, kesin karar vermez; bölüm yorumlarını yapay zekâ yazar. Kontenjan, ücret ve müfredat için okulun resmi sayfalarına ve Tanıtım Ofisi’ne bakın. Yazdıkların değerlendirme için yapay zekâ hizmetine gönderilir.": "This tool is for guidance and does not make final decisions; the program comments are written by artificial intelligence. For quotas, fees and curriculum, see the university's official pages and the Promotion Office. What you write is sent to an AI service for evaluation.",
-"Bu yüzden birçok bölüm sana uyuyor ve sıralama ayırt edici değil. Önceliğini belirlemek için \"Hangi alanlar ilgini çekiyor?\" ve \"Mezun olunca en çok neyi önemsiyorsun?\" sorularına dikkatle cevap ver, sonra sonucu yenile.": "Because of this, many programs suit you and the ranking is not distinctive. To set your priorities, answer \"Which fields interest you?\" and \"What do you care about most after graduation?\" carefully, then refresh the result.",
+"Bu cevap puanı değiştirmez; yapay zekâ yorumunda dikkate alınabilir.": "This answer does not change the score; it can be taken into account in the AI commentary.",
+"İngilizce hakkında:": "About English:",
+"Derslerin İngilizce olmasını istemediğini söyledin. Okulda İngilizce yürütülen programlarda geçerli bir yeterlik belgen yoksa önce İngilizce Hazırlık Okulu yeterlik sınavı gerekir (okulun 2026 genel tanıtım broşürü). Bazı bölümlerin hem Türkçe hem İngilizce programı var; başvurmadan önce istediğin bölümün hangi dilde okutulduğunu okuldan doğrula. Bu cevap bölümlerin puanını değiştirmedi.": "You said you do not want your courses to be in English. In programs taught in English, if you do not have a valid proficiency certificate, you first need to pass the English Preparatory School proficiency exam (the university's 2026 general brochure). Some programs are offered in both Turkish and English; before applying, check with the university which language your chosen program is taught in. This answer did not change the program scores.",
+"Bu yüzden birçok bölüm sana uyuyor ve sıralama ayırt edici değil. Önceliğini belirlemek için \"Hangi alanlar ilgini çekiyor?\" sorusuna dikkatle cevap ver, sonra sonucu yenile.": "Because of this, many programs suit you and the ranking is not distinctive. To set your priorities, answer \"Which fields interest you?\" carefully, then refresh the result.",
 "Yakınlaştırma ayarları": "Zoom settings",
 "Yakınlaştır (yazıyı büyüt)": "Zoom in (increase text size)",
 "Uzaklaştır (yazıyı küçült)": "Zoom out (decrease text size)",
@@ -973,7 +976,7 @@ const EN_S = {
 "DAÜ Bölüm Rehberi – Sana uygun bölümü bul": "EMU Program Guide – Find the program that suits you",
 "İlgi, yetenek ve çalışma tarzına göre sana uygun üniversite bölümlerini bul. Soruları cevapla, önerileri karşılaştır, tercih listeni oluştur.": "Find the university programs that suit your interests, abilities and working style. Answer the questions, compare the suggestions and build your preference list."
 };
-const EN_P = {
+export const EN_P = {
 "Bilgisayar Programcılığı": "Computer Programming",
 "Bilişim Güvenliği Teknolojisi": "Cyber Security Technology",
 "Biyomedikal Cihaz Teknolojisi": "Biomedical Device Technology",
@@ -1072,7 +1075,7 @@ const EN_P = {
 "Oyun Geliştirme ve Programlama": "Game Development and Programming",
 "Uluslararası Finans ve Bankacılık": "International Finance and Banking"
 };
-const EN_SK = {
+export const EN_SK = {
 "Üç boyutlu / uzamsal düşünme": "three-dimensional / spatial thinking",
 "Soyut matematik": "abstract math",
 "Mantık ve algoritma": "logic and algorithms",
@@ -1102,7 +1105,7 @@ const EN_SK = {
 "Mutfak ve yemek yapma": "kitchen and cooking",
 "Misafir ağırlama ve hizmet": "hospitality and service"
 };
-const EN_D = {
+export const EN_D = {
 "Sayısal-analitik düşünme": "Quantitative-analytical thinking",
 "Yaratıcılık-tasarım": "Creativity-design",
 "İnsanlarla çalışma-yardım": "Working with people-helping",

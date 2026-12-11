@@ -1,4 +1,5 @@
-// Dil desteği (TR / EN). Türkçe metinler kodda aynen kalır; dil EN iken ekrana basılan metinler en.js sözlüğünden çevrilir.
+// Dil desteği (TR / EN). Türkçe metinler kodda aynen kalır; dil EN iken ekrana basılan metinler sozluk-en.js sözlüğünden çevrilir.
+// Sözlük yalnız dil EN iken ve ayrı bir dosya olarak (tembel) yüklenir; Türkçe kullanıcılar onu hiç indirmez.
 // Çalışma biçimi: sayfa yüklenirken ve sonradan eklenen her metin düğümü (ve placeholder/title/aria-label) sözlükten aranır; bulunmazsa Türkçe kalır.
 // Dil değiştirilince sayfa yenilenir (yazdıkların cihazda kayıtlı olduğu için kaybolmaz).
 const LANG = (() => {
@@ -10,6 +11,7 @@ const LANG = (() => {
     return "tr";
   }
 })();
+
 const ACC_FR = [
   ["Dil Eğitimi Değerlendirme ve Akreditasyon Kurulu", "Language Education Evaluation and Accreditation Board"],
   ["Sağlık Bilimleri Eğitim Programları Değerlendirme ve Akreditasyon Derneği", "Association for the Evaluation and Accreditation of Health Sciences Education Programs"],
@@ -19,40 +21,51 @@ const ACC_FR = [
   [" Eğitimi Akreditasyon Kurulu", " Education Accreditation Board"],
   ["(ön lisans)", "(associate)"],
 ];
+
 const LVL_EN = { yüksek: "high", orta: "medium", düşük: "low" };
+
 const BAND_EN = { "Çok uyumlu": "Strong fit", Uyumlu: "Good fit", "Kısmen uyumlu": "Partial fit" };
+
 const SCORE_EN = { Sayısal: "Quantitative", Sözel: "Verbal", Dil: "Language", "Eşit Ağırlık": "Equally Weighted", TYT: "TYT", "Özel yetenek": "Special aptitude" };
+
+// Tembel yüklenen sözlük (sozluk-en.js modülü); yüklenene kadar metinler Türkçe kalır, yüklenince sayfa bir kez baştan çevrilir.
+let SOZLUK = null;
 const esc_re = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 let _nameRe = null,
   _nameMap = null;
+
 function _build() {
   const m = {};
   const lowTr = (s) => s.toLocaleLowerCase("tr");
-  Object.entries(EN_D).forEach(([k, v]) => {
+  Object.entries(SOZLUK.EN_D).forEach(([k, v]) => {
     m[k] = v;
     m[lowTr(k)] = v.toLowerCase();
   });
-  Object.entries(EN_SK).forEach(([k, v]) => {
+  Object.entries(SOZLUK.EN_SK).forEach(([k, v]) => {
     m[lowTr(k)] = v;
   });
-  Object.entries(EN_P).forEach(([k, v]) => (m[k] = v));
+  Object.entries(SOZLUK.EN_P).forEach(([k, v]) => (m[k] = v));
   _nameMap = m;
   const keys = Object.keys(m).sort((a, b) => b.length - a.length);
   _nameRe = new RegExp("(?<![\\p{L}\\d])(" + keys.map(esc_re).join("|") + ")(?![\\p{L}\\d])", "gu");
 }
+
 // Bölüm, boyut ve beceri adlarını metnin içinde çevirir (kalan Türkçe aynen kalır)
 function nameSub(s) {
   if (!_nameRe) _build();
   ACC_FR.forEach(([a, b]) => (s = s.split(a).join(b)));
   return s.replace(_nameRe, (x) => _nameMap[x] || x);
 }
+
 const dimList = (s) =>
   s
     .split(/, | ve /)
     .map((x) => nameSub(x))
     .join(", ")
     .replace(/, ([^,]+)$/, " and $1");
-const PAT = [
+
+const CEVIRI_KALIPLARI = [
   [/^(Çok uyumlu|Uyumlu|Kısmen uyumlu) · %(\d+)$/, (m) => `${BAND_EN[m[1]]} · ${m[2]}%`],
   [/^Soru (\d+) \/ (\d+)$/, (m) => `Question ${m[1]} / ${m[2]}`],
   [/^bölüm: (\d+)$/, (m) => `programs: ${m[1]}`],
@@ -80,6 +93,7 @@ const PAT = [
   [/^Yanıtların (.+) alanlarında bölümün istediği düzeye yakın olduğunu gösteriyor\.$/, (m) => `Your answers show you are close to the level the program requires in ${dimList(m[1])}.`],
   [/^"(.+)" cevabın ve diğer yanıtların (.+) alanlarında bölümün istediği düzeye yakın olduğunu gösteriyor\.$/, (m) => `Your answer "${trCore(m[1])}" and your other answers show you are close to the level the program requires in ${dimList(m[2])}.`],
 ];
+
 // "… yeteneğinde zorlanacağını söyledin; … konusunda zorlandığını belirttin; kaçındığın şeylerle çatışıyor (…)." cümleleri
 function zorSentence(s) {
   if (!/(zorlanacağını söyledin|zorlandığını belirttin|kaçındığın şeylerle çatışıyor)/.test(s) || !/\.$/.test(s)) return null;
@@ -95,12 +109,14 @@ function zorSentence(s) {
   const r = out.join("; ");
   return r.charAt(0).toUpperCase() + r.slice(1) + ".";
 }
+
 function trCore(core) {
-  if (typeof EN_S == "undefined") return core;
+  if (!SOZLUK) return core;
+  const { EN_S, EN_P, EN_D } = SOZLUK;
   if (Object.prototype.hasOwnProperty.call(EN_S, core)) return EN_S[core];
   if (Object.prototype.hasOwnProperty.call(EN_P, core)) return EN_P[core];
   if (Object.prototype.hasOwnProperty.call(EN_D, core)) return EN_D[core];
-  for (const [re, fn] of PAT) {
+  for (const [re, fn] of CEVIRI_KALIPLARI) {
     const m = re.exec(core);
     if (m) return fn(m);
   }
@@ -110,10 +126,12 @@ function trCore(core) {
   const r = nameSub(core);
   return r;
 }
+
 const _trCache = new Map();
+
 // Dil EN ise metni çevirir (baştaki/sondaki boşluk korunur); TR ise aynen döner.
 function trEn(raw) {
-  if (LANG !== "en" || typeof raw != "string") return raw;
+  if (LANG !== "en" || !SOZLUK || typeof raw != "string") return raw;
   const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(raw),
     core = m[2].replace(/\s+/g, " ");
   if (!core) return raw;
@@ -125,7 +143,9 @@ function trEn(raw) {
   }
   return r === core ? raw : m[1] + r + m[3];
 }
+
 const TR_ATTR = ["placeholder", "title", "aria-label", "alt"];
+
 function trNode(n) {
   if (n.nodeType == 3) {
     const p = n.parentNode;
@@ -144,13 +164,25 @@ function trNode(n) {
     n.childNodes.forEach(trNode);
   }
 }
-function dilKur() {
-  if (LANG !== "en" || typeof document == "undefined" || !document.body) return;
-  document.documentElement.lang = "en";
+
+// Başlık, açıklama ve sayfadaki tüm metni çevirir (sözlük yüklenince bir kez çalışır).
+function sayfayiCevir() {
   document.title = trEn(document.title);
   const md = document.querySelector('meta[name="description"]');
   if (md) md.setAttribute("content", trEn(md.getAttribute("content")));
   trNode(document.body);
+}
+// Sözlük modülü yüklenince çağrılır: önbelleği sıfırlar ve sayfayı baştan çevirir.
+function sozlukKur(modul) {
+  SOZLUK = modul;
+  _trCache.clear();
+  _nameRe = null;
+  _nameMap = null;
+  if (typeof document != "undefined" && document.body) sayfayiCevir();
+}
+function dilKur() {
+  if (LANG !== "en" || typeof document == "undefined" || !document.body) return;
+  document.documentElement.lang = "en";
   new MutationObserver((ms) => {
     ms.forEach((m) => {
       if (m.type == "childList") m.addedNodes.forEach(trNode);
@@ -158,6 +190,7 @@ function dilKur() {
       else if (m.type == "attributes") trNode(m.target);
     });
   }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: TR_ATTR });
+  import("./sozluk-en.js").then(sozlukKur, () => {}); // sözlük inemezse sayfa Türkçe kalır
 }
 function dilDugme() {
   if (typeof document == "undefined") return;
@@ -172,7 +205,10 @@ function dilDugme() {
     location.reload();
   };
 }
+
 if (typeof document != "undefined") {
   dilDugme();
   dilKur();
 }
+
+export { LANG, sozlukKur, trEn };

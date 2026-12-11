@@ -18,11 +18,11 @@ Bu klasördeki üç dosya sitedeki **puan, sıralama ve indirim** bilgilerinin k
 4. Terminalde klasörde şunu çalıştır: `npm run veri`
    - Hataları ve uyarıları gösterir, eski verilerle **farkı** listeler (⚠ işaretli satırlar çok büyük değişimdir; yazım hatası olabilir, bir daha bak).
    - Hiçbir şeyi değiştirmez, güvenle istediğin kadar çalıştırabilirsin.
-5. Temizse: `npm run veri-yaz` (eski veriyi `veri/arsiv/` klasörüne yedekler, `site/veri.js`'i günceller).
+5. Temizse: `npm run veri-yaz` (eski veriyi `veri/arsiv/` klasörüne yedekler, `src/veri/veri.js`'i günceller).
 6. `npm test` → `npm run deneme` ile dene → `npm run yayinla`.
 
 ## Önemli
-- `site/veri.js` dosyasını elle düzenleme; her seferinde CSV'den üretilir.
+- `src/veri/veri.js` dosyasını elle düzenleme; her seferinde CSV'den üretilir.
 - Yeni bir bölüm eklenecekse önce uygulamada tanımlanması gerekir (bu bir kod değişikliğidir). Tabloda olup uygulamada olmayan bölüm uyarı verir ve kullanılmaz.
 - İndirim kodları: `a` = ilk 3 tercihe %75 ve 4-5. tercihe %50 · `b` = ilk 3 tercihe %25 · `c` = %75 · `d` = ilk 3 tercihe %50 · `e` = İngilizce/Türkçe farklı · `n` = ücretli kontenjan yok. Sonundaki `+` = %50 indirimli kontenjanda ilk 3 tercihe ek %25.
 - Puan türü: SAY, EA, SÖZ, DİL, TYT, Y (özel yetenek). Tür: L = lisans, O = ön lisans.

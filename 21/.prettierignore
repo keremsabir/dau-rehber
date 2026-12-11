@@ -1,0 +1,10 @@
+node_modules
+.wrangler
+# Derleme çıktıları
+site/uygulama.js
+site/sozluk-en.js
+site/parca-*.js
+# İngilizce sözlük: tek satırlık çeviri girdileri okunaklı kalsın
+src/dil/sozluk-en.js
+# CSV'den üretilen dosya
+src/veri/veri.js

@@ -1,7 +1,7 @@
 // BU DOSYA ELLE DÜZENLENMEZ. veri/*.csv dosyalarından "npm run veri-yaz" ile üretilir (bkz. veri/OKU-BENI.md).
-const DATA_SURUM = {"ad":"2026 yerleştirme tablosu (taban puan ve başarı sırası)","tarih":"01.12.2026"};
+export const DATA_SURUM = {"ad":"2026 yerleştirme tablosu (taban puan ve başarı sırası)","tarih":"01.12.2026"};
 // Satır: Program adı|L veya O|SAY/EA/SÖZ/DİL/TYT/Y|dil/varyant (tek programsa boş)|burslu puan|ücretli veya %50 indirimli en düşük puan|burslu sıra|ücretli veya %50 indirimli en yüksek sıra (bilinmeyen boş kalır)
-const PUAN = `Bilgisayar Mühendisliği|L|SAY|Türkçe|360.33036||133398|
+export const PUAN = `Bilgisayar Mühendisliği|L|SAY|Türkçe|360.33036||133398|
 Bilgisayar Mühendisliği|L|SAY|İngilizce|394.57777|306.46087|90514|134247
 Yazılım Mühendisliği|L|SAY||348.90503|305.45999|129129|235372
 Yapay Zeka Mühendisliği|L|SAY||354.28268|314.74760|129935|234640
@@ -93,7 +93,7 @@ Radyoterapi|O|TYT||310.83297|198.95624|600029|2105284
 Ortopedik Protez ve Ortez|O|TYT||295.17991|205.86370|626936|1976418
 Tıbbi Görüntüleme Teknikleri|O|TYT||344.53319|228.00825|359280|750312`;
 // Satır: Ad|L/O|puan türü|ücretli indirim kodu (a=ilk 3 tercihe %75 ve 4-5. tercihe %50; b=ilk 3 tercihe %25; c=%75; d=ilk 3 tercihe %50; e=İngilizce/Türkçe farklı; n=ücretli kontenjan yok; sonundaki + = %50 indirimli kontenjanda ilk 3 tercihe ek %25)
-const INF_RAW = `Bilgi Güvenliği Teknolojisi|L|SAY|a+
+export const INF_RAW = `Bilgi Güvenliği Teknolojisi|L|SAY|a+
 Bilişim Sistemleri ve Teknolojileri|L|SAY|a+
 Bilgisayar Mühendisliği|L|SAY|a+
 Bilişim Sistemleri Mühendisliği|L|SAY|a+

@@ -540,3 +540,100 @@ test("okul tablosunda satırı olmayan programda kutu açıklama yazar", () => {
   assert.ok(!T.PT[q.n + q.l]);
   assert.match(duz(T.infoBox(q)), /Bu program okulun yerleştirme tablosunda yer almıyor, yeni açılmış olabilir\. Güncel bilgi için okula danış\./);
 });
+
+// Yazıdaki olumsuz ifadeler: her cümle için beklenen kaçınılan boyutlar (boyut numaraları BOYUTLAR sırasındadır)
+test("yazıdaki olumsuz ifadeler doğru boyuta gider: kalabalık, sosyal medya, kod yazma, bilgisayar oyunu yanlış yakalanmaz", () => {
+  const { T } = appYukle();
+  const kacin = [
+    ["Kalabalık önünde konuşmaktan çekinirim", [11]],
+    ["İnsanlarla konuşmayı severim ama kalabalıktan hoşlanmam", []],
+    ["Kalabalık yerlerden hoşlanmam", []],
+    ["Kod yazmayı sevmem", [5]],
+    ["Program yazmaktan sıkılırım", [5]],
+    ["Uygulama yazmayı istemem", [5]],
+    ["Yazılım yazmayı sevmem", [5]],
+    ["Sosyal medyayı sevmem", []],
+    ["Sosyal medya kullanmaktan hoşlanmam", []],
+    ["Sosyal bilimlerden hoşlanmam", []],
+    ["Sosyal bilgiler dersini sevmem", []],
+    ["Bilgisayar oyunu oynamayı sevmem", []],
+    ["Bilgisayarda oyun oynamaktan sıkılırım", []],
+    ["Bilgisayar başında çalışmayı sevmem", [5]],
+    ["Bilgisayar kullanmaktan hoşlanmam", [5]],
+    ["Kodlamayı sevmiyorum", [5]],
+    ["Yazılımdan nefret ederim", [5]],
+    ["Yazı yazmayı sevmem", [4]],
+    ["Uzun yazılar yazmak istemem", [4]],
+    ["Makale yazmaktan hoşlanmam", [4]],
+    ["Ödev yazmayı sevmiyorum", [4]],
+    ["Kitap okumaktan sıkılırım", [4]],
+    ["Sosyal ortamlardan hoşlanmam", [2]],
+    ["İnsanlarla iletişim kurmaktan hoşlanmam", [2]],
+    ["Sosyal biri değilim, insanlarla çalışmayı sevmem", [2]],
+    ["Matematikten nefret ederim", [0]],
+    ["Hesap yapmayı sevmem", [0]],
+    ["Sunum yapmaktan çekinirim", [11]],
+    ["Sahne korkum var", [11]],
+    ["Grup çalışması yapmaktan hoşlanmam", [9]],
+    ["Gece nöbet tutmayı istemem", [13]],
+    ["Titiz çalışmaktan sıkılırım", [12]],
+    ["Ekran karşısında uzun süre çalışmayı sevmem", [5]],
+    ["Kod yazmayı severim", []],
+    ["Matematiği severim ama kod yazmayı sevmem", [5]],
+    ["Yazmayı severim ama kod yazmaktan hoşlanmam", [5]],
+    ["Bilgisayar oyunu oynarım ama kod yazmayı sevmem", [5]],
+  ];
+  kacin.forEach(([c, beklenen]) => assert.deepEqual([...T.negDims(c)].sort((a, b) => a - b), beklenen, c));
+  // zorlanma cümleleri kaçınma değil, yalnızca zayıflık sayılır
+  assert.deepEqual([...T.weakDims("Matematikte zorlanırım")], [0]);
+  assert.deepEqual([...T.weakDims("Kod yazarken zorlanırım")], [5]);
+  assert.deepEqual([...T.negDims("Matematikte zorlanırım")], []);
+});
+
+test("çalışma koşulu 'istemem' (<=2): bölüm o koşulu çok istiyorsa (>=8) 8 puan düşer, kaçınmadan hafiftir, üç cevapta toplam 12'yi geçmez", () => {
+  const { T } = appYukle();
+  const hukuk = T.P.find((p) => p.n === "Hukuk"),
+    hemsire = T.P.find((p) => p.n === "Hemşirelik"),
+    bilgisayar = T.P.find((p) => p.n === "Bilgisayar Mühendisliği");
+  const kn = Array(14).fill(true);
+  const puan = (p, ayar, avoid = [], bilinen = kn) => {
+    const s = Array(14).fill(6);
+    Object.entries(ayar).forEach(([i, x]) => (s[i] = x));
+    return T.score(p, s, avoid, bilinen);
+  };
+  assert.ok(hukuk.v[11] >= 8 && hukuk.v[8] >= 8 && hemsire.v[13] >= 8 && bilgisayar.v[11] < 8, "veri varsayımı değişti");
+  // konuşma: bölüm >=8 isterken öğrenci "istemem" dedi
+  assert.equal(puan(hukuk, {}) - puan(hukuk, { 11: 2 }), 8);
+  assert.equal(puan(hemsire, {}) - puan(hemsire, { 13: 2 }), 8, "fiziksel");
+  // kaçınma listesine girmişse eski sert kural çalışır, üstüne ikinci ceza binmez
+  assert.ok(puan(hukuk, { 11: 2 }, [11]) < puan(hukuk, { 11: 2 }));
+  // 3 ve üstü cevap ceza vermez; bölüm o koşulu çok istemiyorsa da vermez; bilinmeyen boyut ceza vermez
+  assert.equal(puan(hukuk, { 11: 3 }), puan(hukuk, {}));
+  assert.equal(puan(bilgisayar, { 11: 2 }), puan(bilgisayar, {}));
+  const bilinmeyen = kn.slice();
+  bilinmeyen[11] = false;
+  assert.ok(puan(hukuk, {}, [], bilinmeyen) - puan(hukuk, { 11: 2 }, [], bilinmeyen) < 3, "bilinmeyen boyutta 8 puanlık ceza uygulanmamalı");
+  // iki koşul birden: 16 değil en fazla 12 düşer
+  assert.equal(puan(hukuk, {}) - puan(hukuk, { 8: 2, 11: 2 }), 12);
+  // çalışma koşulu olmayan boyutlarda eski -8 kuralı aynen sürer
+  assert.equal(puan(hukuk, { 4: 2 }) < puan(hukuk, {}), true);
+});
+
+test("puana girmeyen iki soru (mezuniyet önceliği, derslerin İngilizce olması) bunu açıkça söyler; İngilizce 'İstemem' okulun genel notunu gösterir", () => {
+  const fs = require("fs"),
+    path = require("path");
+  const { T } = appYukle();
+  const ing = T.DQ.find((g) => g.e);
+  assert.match(ing.h, /puanı değiştirmez/);
+  const sihirbaz = fs.readFileSync(path.join(__dirname, "..", "src", "sorular", "sihirbaz.js"), "utf8");
+  assert.match(sihirbaz, /Mezun olunca en çok neyi önemsiyorsun\?"\)\}<p class="mu"><small>[^<]*puanı değiştirmez/);
+  // sonuç sayfasındaki yönlendirme, puana girmeyen soruya "cevaplarsan sıralama değişir" demez
+  const cekirdek = fs.readFileSync(path.join(__dirname, "..", "src", "sorular", "cekirdek.js"), "utf8");
+  assert.ok(!/Önceliğini belirlemek için[^']*Mezun olunca/.test(cekirdek));
+  // not yalnızca "İstemem" (2) cevabında çıkar; okul genel notundaki bilgiye dayanır, sayı veya bölüm adı uydurmaz
+  const not = T.ingilizceNotu(2);
+  assert.match(not, /Hazırlık Okulu/);
+  assert.match(not, /puanını değiştirmedi/);
+  [-1, 0, 1, undefined].forEach((c) => assert.equal(T.ingilizceNotu(c), ""));
+  assert.ok(!/\d/.test(not.replace(/2026/g, "")), "nota sayı eklenmemeli");
+});

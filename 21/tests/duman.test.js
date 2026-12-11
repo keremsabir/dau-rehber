@@ -6,6 +6,7 @@ const test = require("node:test"),
   http = require("http"),
   fs = require("fs"),
   path = require("path");
+const { siteHazirla } = require("./yardimci");
 let pw = null;
 for (const m of ["playwright", "/opt/npm-tools/node_modules/playwright"]) {
   try {
@@ -13,12 +14,12 @@ for (const m of ["playwright", "/opt/npm-tools/node_modules/playwright"]) {
     break;
   } catch {}
 }
-const SITE = path.join(__dirname, "..", "site");
 const API = "https://dau-rehber-api.kermes979.workers.dev";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "access-control-allow-methods": "POST,OPTIONS" };
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
 
 async function kur(rza) {
+  const SITE = siteHazirla();
   const srv = http
     .createServer((q, r) => {
       const f = path.join(SITE, q.url == "/" ? "index.html" : q.url.split("?")[0]);

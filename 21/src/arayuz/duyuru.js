@@ -1,7 +1,10 @@
+import { LANG } from "../dil/dil.js";
+
 // Duyuru / bakım mesajı. Sayfanın en üstünde bir uyarı şeridi gösterir.
 // Kullanım: tr (ve istersen en) içine mesajı yaz, siteyi yeniden yayınla. Boş bırakılırsa hiçbir şey görünmez.
 // Örnek: const DUYURU = { tr: "Bugün 14:00-15:00 arası bakım yapılacak, değerlendirme geçici olarak çalışmayabilir.", en: "" };
 const DUYURU = { tr: "", en: "" };
+
 (function () {
   const m = typeof LANG != "undefined" && LANG === "en" && DUYURU.en ? DUYURU.en : DUYURU.tr;
   if (!m) return;

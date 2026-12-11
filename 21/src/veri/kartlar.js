@@ -1,5 +1,6 @@
 // Bölümler için kısa, genel bilgi kartları. Satır: Ad|Ne öğrenilir|Mezunlar nerede çalışır|Sık yapılan yanlış beklenti
-const BK = {};
+const bolumKartlari = {};
+
 `Bilgisayar Mühendisliği|Programlama, algoritmalar, veri yapıları, işletim sistemleri, ağlar ve yazılım geliştirme.|Yazılım şirketleri, bankalar, oyun ve savunma sanayii, kendi girişimi; yazılımın yanında sistem, ağ ve donanıma yakın işler de var.|Sadece oyun veya uygulama yapmak değil; matematik, mantık ve uzun süre hata ayıklama işin büyük kısmıdır.
 Yazılım Mühendisliği|Yazılımın tasarımı, test edilmesi, ekip hâlinde geliştirilmesi ve bakımı.|Yazılım ve teknoloji şirketleri, proje yönetimi, test ve kalite rolleri.|Sürekli kod yazmak değil; gereksinim, tasarım, test ve ekip iletişimi de büyük yer tutar.
 Yapay Zeka Mühendisliği|Programlama, matematik, istatistik, makine öğrenmesi ve veri işleme.|Veri ve yapay zekâ ekipleri, Ar-Ge birimleri, yazılım şirketleri.|Hazır araçları kullanmaktan fazlası; yoğun matematik ve istatistik gerektirir.
@@ -100,5 +101,7 @@ Oyun Geliştirme ve Programlama|Temel programlama, oyun motorları, 2D/3D içeri
   .split("\n")
   .forEach((l) => {
     const [n, o, i, y] = l.split("|");
-    BK[n] = { o, i, y };
+    bolumKartlari[n] = { o, i, y };
   });
+
+export { bolumKartlari };

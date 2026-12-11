@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // Yerleştirme verisi güncelleme aracı.
 //   npm run veri        → veri/*.csv dosyalarını KONTROL eder, eski veriyle farkı gösterir (hiçbir şey yazmaz)
-//   npm run veri-yaz    → kontrol temizse site/veri.js'i üretir; eskisini veri/arsiv/ klasörüne yedekler
+//   npm run veri-yaz    → kontrol temizse src/veri/veri.js'i üretir; eskisini veri/arsiv/ klasörüne yedekler
 // Yayınlamaz: yazdıktan sonra npm run deneme ile dene, sonra yayinla.
 const fs = require("fs"),
   path = require("path");
 const { coz, uret, eskiOku, fark } = require("./veri-lib");
 const KOK = path.join(__dirname, ".."),
   VERI = path.join(KOK, "veri"),
-  HEDEF = path.join(KOK, "site", "veri.js");
+  HEDEF = path.join(KOK, "src", "veri", "veri.js");
 const oku = (f) => fs.readFileSync(path.join(VERI, f), "utf8");
 const yaz = process.argv.includes("--yaz");
 
@@ -39,10 +39,10 @@ console.log(f.length ? f.map((x) => "  " + x).join("\n") : "  (değişiklik yok)
 if (eski.surum && JSON.stringify(eski.surum) === JSON.stringify(r.surum) && f.length) console.log("\n⚠ Veri değişti ama surum.csv'deki tarih/ad aynı kaldı; güncelleme tarihini de değiştirmeyi unutma.");
 const ayni = fs.existsSync(HEDEF) && fs.readFileSync(HEDEF, "utf8") === yeni;
 if (!yaz) {
-  console.log(ayni ? "\n✅ Her şey temiz; site/veri.js zaten güncel." : "\n✅ Kontrol temiz. Yazmak için: npm run veri-yaz");
+  console.log(ayni ? "\n✅ Her şey temiz; src/veri/veri.js zaten güncel." : "\n✅ Kontrol temiz. Yazmak için: npm run veri-yaz");
   process.exit(0);
 }
-if (ayni) (console.log("\n✅ site/veri.js zaten güncel, bir şey yazılmadı."), process.exit(0));
+if (ayni) (console.log("\n✅ src/veri/veri.js zaten güncel, bir şey yazılmadı."), process.exit(0));
 if (fs.existsSync(HEDEF)) {
   const d = new Date(),
     z = (n) => String(n).padStart(2, "0");
@@ -52,4 +52,4 @@ if (fs.existsSync(HEDEF)) {
   console.log("\n📦 Eski veri yedeklendi: veri/arsiv/" + ad);
 }
 fs.writeFileSync(HEDEF, yeni);
-console.log("✅ site/veri.js yazıldı. Sıradaki adımlar: npm test → npm run deneme → (iyiyse) npm run yayinla");
+console.log("✅ src/veri/veri.js yazıldı. Sıradaki adımlar: npm test → npm run deneme → (iyiyse) npm run yayinla");

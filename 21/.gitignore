@@ -1,3 +1,8 @@
 .wrangler/
 node_modules/
 .dev.vars
+
+# Derleme çıktıları (npm run derle üretir; src/ klasöründen yeniden yapılır, elle düzenlenmez)
+site/uygulama.js
+site/sozluk-en.js
+site/parca-*.js

@@ -1,8 +1,34 @@
-// Test yardımcıları: tarayıcı olmadan site/app.js'i çalıştırmak ve Worker'ı sahte Durable Object ile çalıştırmak için.
+// Test yardımcıları: uygulamayı src/ modüllerinden paketleyip tarayıcı olmadan çalıştırmak ve Worker'ı sahte Durable Object ile çalıştırmak için.
 const fs = require("fs"),
   path = require("path"),
   vm = require("vm");
 const KOK = path.join(__dirname, "..");
+
+
+// --- esbuild ile test paketi ve geçici site klasörü ---
+function esbuildAl() {
+  try {
+    return require("esbuild");
+  } catch {
+    throw new Error("esbuild kurulu değil. Bir kez şunu çalıştır:  npm install");
+  }
+}
+const _onbellek = {};
+function paketle(giris) {
+  return (_onbellek[giris] ??= esbuildAl().buildSync({ entryPoints: [path.join(KOK, giris)], bundle: true, format: "iife", write: false, target: "es2020", logLevel: "silent" }).outputFiles[0].text);
+}
+const testPaketi = () => paketle("tests/giris.js");
+const dilPaketi = () => paketle("tests/dil-giris.js");
+// Tarayıcı testleri için: site/ içindeki sabit dosyalar + yeni derlenmiş paket, geçici bir klasörde (site/ klasörüne dokunmaz)
+let _site = null;
+function siteHazirla() {
+  if (_site) return _site;
+  const os = require("os"),
+    dizin = fs.mkdtempSync(path.join(os.tmpdir(), "dau-site-"));
+  for (const f of fs.readdirSync(path.join(KOK, "site"))) if (!/^(uygulama|sozluk-en|parca-.*)\.js$/.test(f) && fs.statSync(path.join(KOK, "site", f)).isFile()) fs.copyFileSync(path.join(KOK, "site", f), path.join(dizin, f));
+  require("../araclar/derle").derle({ outdir: dizin, kucult: false });
+  return (_site = dizin);
+}
 
 // --- Tarayıcı ortamını taklit eden basit bir DOM ---
 function sahteEl() {
@@ -63,13 +89,8 @@ function appYukle() {
   };
   const ctx = vm.createContext(bag);
   // Üç dosya tarayıcıdaki gibi aynı genel alanda çalışır; sonda test için değişkenleri dışarı aç.
-  const kod = ["en.js", "dil.js", "veri.js", "kartlar.js", "ekler.js", "app.js"].map((f) => fs.readFileSync(path.join(KOK, "site", f), "utf8")).join("\n;\n");
-  vm.runInContext(
-    kod +
-      "\n;globalThis.__T={infoBox,PT,INF,EG,SQ,scenGate,aiOk,aiTxt,aiList,AIG,CQ,pickCtx,ctxAdj,exclReasons,exclNote,CHG,AV,CH_MAX,AV_MAX,getS:()=>S,SK,SKREQ,FQ,pickFine,skAdj,skState,REQ,CORE_SORU,coreDims,coreState,corePen,CORE_PEN_UNK,ALAN,alanOf,ALAN_BONUS,dreamCard,DQ,CH,QUICK,AB,funnelHtml,whyNot,askCard,score,cc,bl,P,PT,PUAN,INF,BK,GR,D,EG,PRE_:typeof PRE,egOf,elOut,EGMAX,tierOf,closeCard,esc,nm,KV_SURUM,DATA_SURUM,get S(){return S},set S(v){S=v}};",
-    ctx,
-    { filename: "site/birlesik.js" },
-  );
+  // Uygulama src/ modüllerinden esbuild ile tek pakete çevrilir (tests/giris.js giriş noktasıdır) ve sahte tarayıcıda çalıştırılır.
+  vm.runInContext(testPaketi(), ctx, { filename: "uygulama-test-paketi.js" });
   return { T: ctx.__T, depo, ctx };
 }
 
@@ -132,4 +153,4 @@ async function workerYukle() {
   };
   return { cagir, env, depo, ds: (x) => (deepseek = x), site: (x) => (siteDurum = x), giden, zamanlanmis, geri: () => (globalThis.fetch = gercekFetch), ORG };
 }
-module.exports = { appYukle, workerYukle, KOK };
+module.exports = { appYukle, workerYukle, siteHazirla, dilPaketi, KOK };

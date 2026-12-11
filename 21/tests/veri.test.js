@@ -1,4 +1,4 @@
-// Yerleştirme verisi güncelleme düzeni: CSV -> doğrulama -> site/veri.js
+// Yerleştirme verisi güncelleme düzeni: CSV -> doğrulama -> src/veri/veri.js
 const test = require("node:test"),
   assert = require("node:assert/strict"),
   fs = require("fs"),
@@ -12,10 +12,10 @@ const IBAS = "Bölüm;Tür;Puan türü;Kod\n";
 const SUR = "Ayar;Değer\nad;2027 tablosu\ntarih;01.12.2027\n";
 const kur = (y, i = "", s = SUR) => coz({ yerlestirme: BAS + y, indirim: IBAS + i, surum: s });
 
-test("site/veri.js, veri/*.csv ile senkron (csv'yi değiştirdiysen npm run veri-yaz çalıştır)", () => {
+test("src/veri/veri.js, veri/*.csv ile senkron (csv'yi değiştirdiysen npm run veri-yaz çalıştır)", () => {
   const r = coz(gercek());
   assert.deepEqual(r.hata, []);
-  assert.equal(fs.readFileSync(path.join(KOK, "site", "veri.js"), "utf8"), uret(r));
+  assert.equal(fs.readFileSync(path.join(KOK, "src", "veri", "veri.js"), "utf8"), uret(r));
 });
 test("Excel (Türkçe) biçimi: noktalı virgül, ondalık virgül, binlik nokta, BOM okunur", () => {
   const r = kur("﻿Bilgisayar Mühendisliği;L;SAY;Türkçe;360,33;;133.398;\n".replace("﻿", ""));
