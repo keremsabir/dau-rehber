@@ -3,7 +3,7 @@
 # Bu yüzden bu dosya şu yola konur:  dau-rehber\.github\workflows\kontrol.yml  (21\.github altına DEĞİL).
 # Proje deponun 21 adlı alt klasöründe olduğu için aşağıda working-directory: 21 kullanılır.
 # Kırmızı çarpı çıkarsa GitHub'daki "Actions" sekmesinde hangi adımın başarısız olduğu görünür.
-# NOT: Bu dosya GitHub'da henüz çalıştırılıp denenmedi; ilk çalıştırmada küçük bir ayar gerekebilir.
+
 name: Kontrol
 on:
   push:

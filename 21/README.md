@@ -1,9 +1,11 @@
 # Bölüm Rehberi (dau-rehber)
 
+[![Kontrol](https://github.com/keremsabir/dau-rehber/actions/workflows/kontrol.yml/badge.svg)](https://github.com/keremsabir/dau-rehber/actions/workflows/kontrol.yml)
+
 Lise öğrencilerine ilgi ve yeteneklerine göre üniversite bölümü öneren tek sayfalık araç.
 
 ## Yapı
-- `worker.js`: Cloudflare Worker. DeepSeek vekil sunucusu; IP başına hak sınırı, günlük tavan, imzalı jeton, yönetici istatistikleri. Sayaçlar `Limiter` Durable Object sınıfında.
+- `worker.js`: Cloudflare Worker. DeepSeek vekil sunucusu; IP başına hak sınırı, günlük tavan, imzalı jeton, yönetici istatistikleri. Sayaçlar `Limiter` Durable Object sınıfında. Bir istek `handle()` içinde sırayla küçük aşamalardan geçer (istek okuma → bağlam → yönetici girişi/oturumu → istatistik → öneri/aşama sayacı → yazısız başlangıç → yapay zekâ adımı); her aşama kendi işini yapıp ya yanıt döner ya da `null` ile sırayı bir sonrakine bırakır. `Limiter` içinde her işlem (`baslat`, `cagri`, `iade`, `parola`, `birKez`, `asama`, `oneri`, `istatistik`) ayrı metottur.
 - `wrangler.toml`: Worker ayarı (Durable Object tanımı, izleme, izinli adres).
 - `src/`: sitenin **asıl kaynak kodu**, konulara göre modüllere bölünmüştür (aşağıda "Kaynak kod düzeni"). Düzenlemeyi burada yaparsın.
 - `site/index.html`, `site/404.html`, `site/_headers`: sayfa iskeleti ve stiller, hata sayfası, Cloudflare Pages güvenlik başlıkları (CSP: yalnızca kendi dosyalarına izin verir).
@@ -19,7 +21,7 @@ Lise öğrencilerine ilgi ve yeteneklerine göre üniversite bölümü öneren t
 - `sonuc/`: sonuç listesi, kartlar, "neden yok", paylaşım, hayal kartı. `sonuc.js` içindeki `finish()` küçük adımların sırasıdır (profil → puanlama → aday seçimi → soru kapıları → çizim → açıklamalar); her adım adı ve açıklamasıyla ayrı fonksiyondur.
 - `ai/`: yapay zekâ cevaplarının denetimi. `ag/`: Worker'la konuşma.
 - `bilgi/`: okul bilgisi ve taban puan/başarı sırası.
-- `arayuz/`: aydınlatma/onay, devam et, yükleme ekranı, okunabilirlik (yazı boyutu), KKTC modu, duyuru (bakım mesajı).
+- `arayuz/`: aydınlatma/onay, devam et, yükleme ekranı, okunabilirlik (yazı boyutu), KKTC modu, duyuru (bakım mesajı). "Uyumumu hesapla" düğmesi (`degerlendir.js`) denetimler (onay, form, baraj) → profil alma → yapay zekâ çıktısını temizleme → oturum kurma → soru sihirbazı olarak ayrı fonksiyonlara bölünmüştür.
 - `yonetim/`: yönetici girişi ve paneli.
 - `dil/`: Türkçe/İngilizce desteği. `sozluk-en.js` İngilizce sözlüktür ve yalnızca İngilizce seçilince ayrı dosya olarak yüklenir.
 
@@ -41,7 +43,7 @@ Proje klasöründe (`package.json`'ın olduğu yer) bir kez `npm install` yaz, s
 - `npm run lint`: ESLint ile tanımsız ad, kullanılmayan değişken gibi hataları arar (`worker.js` dâhil).
 - `npm run kontrol`: lint, biçim denetimi ve testleri sırayla çalıştırır; hepsi geçerse proje temizdir. Commit atmadan önce çalıştırmak iyi bir alışkanlıktır.
 - `npm run yayinla` önce `kontrol` çalıştırır (lint + biçim + test); biri başarısız olursa **hiçbir şey yayınlanmaz**. Lint ya da biçim hatası çıkarsa `npm run bicim` ve `npm run lint` çıktısındaki satırları düzelt, sonra yeniden dene. `npm test` tek başına yalnızca testleri çalıştırır.
-- Otomatik kontrol (GitHub Actions): iş akışı `dau-rehber\.github\workflows\kontrol.yml` dosyasındadır. **Deponun kökü proje klasörünün (`21`) bir üstüdür**; GitHub yalnızca deponun kökündeki `.github` klasörüne baktığı için dosya orada durur ve `working-directory: 21` ile projeyi bulur. Her gönderimde lint, biçim denetimi ve testler GitHub'da çalışır, sonuç deponun "Actions" sekmesinde görünür. **GitHub'da denendikten sonra bu satırı güncelle**; ilk çalıştırma başarısız olursa hata günlüğüne bakıp düzeltmek gerekebilir.
+- Otomatik kontrol (GitHub Actions): iş akışı `dau-rehber\.github\workflows\kontrol.yml` dosyasındadır. **Deponun kökü proje klasörünün (`21`) bir üstüdür**; GitHub yalnızca deponun kökündeki `.github` klasörüne baktığı için dosya orada durur ve `working-directory: 21` ile projeyi bulur. Her gönderimde lint, biçim denetimi ve testler GitHub'da çalışır, sonuç deponun "Actions" sekmesinde görünür. İlk çalıştırma GitHub'da başarılı oldu (14.12.2026); başarısız olursa hata günlüğüne "Actions" sekmesinden bakılır. Başlıktaki rozet son çalışmanın durumunu gösterir.
 
 ## Bilinen sınırlar (dürüst liste)
 - Puanlama ağırlıkları ve 92×14 bölüm değerleri uzman tahminidir; gerçek öğrenci verisiyle doğrulanmamıştır. Ağırlıkları ±%25 oynatmanın etkisi ölçülmüştür (çoğu parametrede 1. öneri %94-100 aynı kalır); bu "kararlı" olduğunu gösterir, "doğru" olduğunu değil.
