@@ -55,7 +55,7 @@ const accTxt = (n) => {
 
 const kaynakMetni = (n) => bolumNotu(n) + accTxt(n);
 
-// Yerleştirme tablosu (PUAN) ve indirim kodları (INF_RAW) site/veri.js'tedir; veri/*.csv dosyalarından üretilir (bkz. veri/OKU-BENI.md).
+// Yerleştirme tablosu (PUAN) ve indirim kodları (INF_RAW) src/veri/veri.js'tedir; veri/*.csv dosyalarından üretilir (bkz. veri/OKU-BENI.md).
 // Başarı sırası barajları: [program testi, en büyük başarı sırası, alan adı, gereken puan türü ("" = ilgili puan türü]
 // --- Akreditasyon, indirim ve bölüm bilgisi ---
 const AKREDITASYONLAR = Object.fromEntries(

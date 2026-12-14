@@ -8,13 +8,14 @@
     "deneme": "npm run derle && npx wrangler pages deploy site --project-name dau-rehber --branch deneme",
     "yayinla-site": "npm run derle && npx wrangler pages deploy site --project-name dau-rehber --branch production",
     "yayinla-sunucu": "npx wrangler deploy",
-    "yayinla": "npm test && npm run yayinla-sunucu && npm run yayinla-site",
+    "yayinla": "npm run kontrol && npm run yayinla-sunucu && npm run yayinla-site",
     "duman": "node --test tests/duman.test.js",
     "veri": "node araclar/veri.js",
     "veri-yaz": "node araclar/veri.js --yaz",
-    "bicim": "prettier --write src tests araclar eslint.config.js",
-    "bicim-kontrol": "prettier --check src tests araclar eslint.config.js",
-    "lint": "eslint src tests araclar eslint.config.js"
+    "bicim": "prettier --write src tests araclar eslint.config.js worker.js",
+    "bicim-kontrol": "prettier --check src tests araclar eslint.config.js worker.js",
+    "lint": "eslint src tests araclar eslint.config.js worker.js",
+    "kontrol": "npm run lint && npm run bicim-kontrol && npm test"
   },
   "devDependencies": {
     "@eslint/js": "^9.10.0",

@@ -153,7 +153,9 @@ const olayGonder = (n) => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ ev: n, token: istekJetonu }),
     }).catch(() => {});
-  } catch {}
+  } catch {
+    // sayaç isteği başarısız olursa kullanıcıya yansımaz
+  }
 };
 
 const bkHtml = (p) => {

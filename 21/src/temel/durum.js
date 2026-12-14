@@ -8,8 +8,8 @@ const yapayZekayaSor = async (p, label) => {
   for (let k = 0; ; k++) {
     try {
       return await callApi(p);
-    } catch (e) {
-      if (typeof e != "object" || !e) e = { message: String(e) };
+    } catch (hata) {
+      const e = typeof hata != "object" || !hata ? { message: String(hata) } : hata;
       if (k || label == "profil" || ["limit", "daily", "token"].includes(e.code)) {
         e.label = label;
         throw e;

@@ -24,7 +24,9 @@ function draftRestore() {
   let d;
   try {
     d = JSON.parse(yerelDepo.get("dr_f") || "null");
-  } catch {}
+  } catch {
+    // kayıt bozuk ya da okunamıyorsa yok sayılır
+  }
   if (!d || !d.v || Date.now() - d.ts > 7 * 864e5) return false;
   DR_FIELDS.forEach((k) => {
     if (byId(k) && d.v[k] != null) {
@@ -53,7 +55,9 @@ function snapSave(first) {
   let o = {};
   try {
     o = JSON.parse(yerelDepo.get("dr_s") || "{}");
-  } catch {}
+  } catch {
+    // kayıt bozuk ya da okunamıyorsa yok sayılır
+  }
   if (first || !o.t0) {
     o = {
       t0: Date.now(),
@@ -124,7 +128,9 @@ function initResume() {
   let o = null;
   try {
     o = JSON.parse(yerelDepo.get("dr_s") || "null");
-  } catch {}
+  } catch {
+    // kayıt bozuk ya da okunamıyorsa yok sayılır
+  }
   const fresh = o && o.S && o.tok && Date.now() - o.t0 < 100 * 60 * 1000;
   if (!fresh && o) snapClear();
   if (!fresh && !base) return;

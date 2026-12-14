@@ -23,7 +23,9 @@ async function admLoad() {
       setYoneticiOturumu("");
       try {
         sessionStorage.removeItem("dau_ses");
-      } catch {}
+      } catch {
+        // depo kapalıysa silinecek bir şey yoktur
+      }
       byId("lim").textContent = HAK_METNI;
       byId("admt").textContent = "Oturum süresi doldu. Yönetici bağlantısıyla yeniden giriş yap.";
       return;

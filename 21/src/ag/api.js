@@ -11,11 +11,15 @@ let istekJetonu = null,
 
 try {
   localStorage.removeItem("dau_owner"); // eski sürüm parolayı burada saklıyordu: temizle
-} catch {}
+} catch {
+  // depo kapalıysa (gizli sekme gibi) eski kaydı silmek şart değil
+}
 
 try {
   yoneticiOturumu = sessionStorage.getItem("dau_ses") || ""; // parola değil, 2 saatlik oturum jetonu; sekme kapanınca silinir
-} catch {}
+} catch {
+  // depo kapalıysa oturum yok sayılır; yönetici yeniden giriş yapar
+}
 
 // İngilizce arayüzde AI'dan İngilizce cevap istenir (JSON anahtarları ve verilen bölüm adları aynen kalır)
 const LANG_NOT =

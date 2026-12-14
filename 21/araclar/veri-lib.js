@@ -1,5 +1,5 @@
 // Yerleştirme verisi: CSV okuma, doğrulama, src/veri/veri.js üretimi ve fark raporu. Komut satırı: araclar/veri.js
-const BOM = /^﻿/;
+const BOM = /^\uFEFF/; // CSV başındaki görünmez BOM işareti (Excel ekler)
 const PUAN_TURU = ["SAY", "EA", "SÖZ", "DİL", "TYT", "Y"];
 const KOD = /^[abcden]\+?$/;
 

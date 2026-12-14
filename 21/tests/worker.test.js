@@ -49,9 +49,9 @@ test("izinli olmayan komut (prompt başlangıcı) reddedilir", async () => {
   c.geri();
 });
 
-test("günlük tavan: 200 farklı kişiden sonra 201.si 'daily'", async () => {
+test("günlük tavan: 400 farklı kişiden sonra 401.si 'daily'", async () => {
   const c = await workerYukle();
-  for (let i = 0; i < 200; i++) assert.equal((await bas(c, "10.0." + Math.floor(i / 250) + "." + (i % 250))).s, 200);
+  for (let i = 0; i < 400; i++) assert.equal((await bas(c, "10.0." + Math.floor(i / 250) + "." + (i % 250))).s, 200);
   const r = await bas(c, "11.1.1.1");
   assert.equal(r.s, 429);
   assert.equal(r.j.error, "daily");
@@ -66,6 +66,16 @@ test("DeepSeek hatasında hak iade edilir ve 'up' sayacı artar", async () => {
   assert.equal((await bas(c, "9.9.9.9")).s, 200, "5 hatalı deneme hak yememeli");
   const st = await c.cagir({ stats: 1, ses: await ses(c, "3.3.3.3") }, { ip: "3.3.3.3" });
   assert.equal(st.j.days[0].up, 5);
+  c.geri();
+});
+
+test("gün anahtarı Türkiye saatine (UTC+3) göre; gece yarısı TSİ'de günlük sayaç sıfırlanır", async () => {
+  const c = await workerYukle();
+  await bas(c, "6.6.6.6");
+  const d = (await c.cagir({ stats: 1, ses: await ses(c, "3.3.3.3") }, { ip: "3.3.3.3" })).j.days[0];
+  const beklenen = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+  assert.equal(d.day, beklenen, "istatistikteki bugün, Türkiye saatindeki tarih olmalı");
+  assert.equal(d.start, 1);
   c.geri();
 });
 
@@ -142,22 +152,45 @@ test("yönetici oturumu: doğru parola jeton verir; jeton parolayı içermez, ba
   c.geri();
 });
 
-test("yönetici oturumu limitsiz değerlendirme hakkı verir", async () => {
+test("yönetici oturumu: öğrenci sınırı (3) uygulanmaz ama kendi yüksek sınırı (1000) vardır", async () => {
   const c = await workerYukle();
   const s = await ses(c, "4.4.4.4");
-  for (let i = 0; i < 5; i++) assert.equal((await c.cagir({ step: 1, prompt: P1, ses: s }, { ip: "4.4.4.4" })).s, 200);
+  for (let i = 0; i < 1000; i++) assert.equal((await c.cagir({ step: 1, prompt: P1, ses: s }, { ip: "4.4.4.4" })).s, 200);
+  const r = await c.cagir({ step: 1, prompt: P1, ses: s }, { ip: "4.4.4.4" });
+  assert.equal(r.s, 429, "1001. yönetici değerlendirmesi sınıra takılmalı");
+  assert.equal(r.j.error, "limit");
+  c.geri();
+});
+
+test("yönetici denemeleri öğrencinin hakkını ve günlük istatistiği etkilemez", async () => {
+  const c = await workerYukle();
+  const s = await ses(c, "4.4.4.4");
+  for (let i = 0; i < 10; i++) assert.equal((await c.cagir({ step: 1, prompt: P1, ses: s }, { ip: "4.4.4.4" })).s, 200);
+  for (let i = 0; i < 3; i++) assert.equal((await bas(c, "4.4.4.4")).s, 200, "aynı IP'den öğrenci olarak 3 hak kalmalı");
+  assert.equal((await bas(c, "4.4.4.4")).s, 429);
+  const d = (await c.cagir({ stats: 1, ses: s }, { ip: "4.4.4.4" })).j.days[0];
+  assert.equal(d.start, 3, "istatistikte yalnız öğrenci değerlendirmeleri sayılır");
+  c.geri();
+});
+
+test("günlük toplam sınır dolsa da yönetici test edebilir", async () => {
+  const c = await workerYukle();
+  for (let i = 0; i < 400; i++) await bas(c, "10.0." + Math.floor(i / 250) + "." + (i % 250));
+  assert.equal((await bas(c, "11.1.1.1")).j.error, "daily");
+  const s = await ses(c, "4.4.4.4");
+  assert.equal((await c.cagir({ step: 1, prompt: P1, ses: s }, { ip: "4.4.4.4" })).s, 200);
   c.geri();
 });
 
 test("izleme: sınıra yaklaşınca tek uyarı, dolunca ayrı uyarı; aynı gün tekrar etmez", async () => {
   const c = await workerYukle();
-  for (let i = 0; i < 160; i++) await bas(c, "20.0." + Math.floor(i / 250) + "." + (i % 250));
+  for (let i = 0; i < 320; i++) await bas(c, "20.0." + Math.floor(i / 250) + "." + (i % 250));
   await c.zamanlanmis("0 * * * *");
   assert.equal(c.giden.length, 1);
-  assert.match(c.giden[0].b, /yaklaşıldı: 160\/200/);
+  assert.match(c.giden[0].b, /yaklaşıldı: 320\/400/);
   await c.zamanlanmis("0 * * * *");
   assert.equal(c.giden.length, 1, "aynı uyarı tekrarlanmamalı");
-  for (let i = 160; i < 200; i++) await bas(c, "20.0." + Math.floor(i / 250) + "." + (i % 250));
+  for (let i = 320; i < 400; i++) await bas(c, "20.0." + Math.floor(i / 250) + "." + (i % 250));
   await c.zamanlanmis("0 * * * *");
   assert.equal(c.giden.length, 2);
   assert.match(c.giden[1].b, /ulaşıldı/);

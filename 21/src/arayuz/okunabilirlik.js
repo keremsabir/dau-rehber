@@ -6,7 +6,9 @@ function initA11y() {
   let st = { f: 0 };
   try {
     st = { ...st, ...JSON.parse(yerelDepo.get("dr_a11y") || "{}") };
-  } catch {}
+  } catch {
+    // kayıt bozuk ya da okunamıyorsa varsayılan ayarlar kalır
+  }
   const uy = () => {
     root.classList.remove("fs1", "fs2", "fs3");
     if (st.f) root.classList.add("fs" + st.f);

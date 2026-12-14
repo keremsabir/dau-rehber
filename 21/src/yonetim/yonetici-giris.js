@@ -14,7 +14,9 @@ byId("ow").onclick = (e) => {
     setYoneticiOturumu("");
     try {
       sessionStorage.removeItem("dau_ses");
-    } catch {}
+    } catch {
+      // depo kapalıysa silinecek bir şey yoktur
+    }
     byId("lim").textContent = HAK_METNI;
     byId("adm").style.display = "none";
     return;
@@ -42,7 +44,9 @@ byId("pws").onclick = async () => {
       setYoneticiOturumu(d.ses);
       try {
         sessionStorage.setItem("dau_ses", yoneticiOturumu);
-      } catch {}
+      } catch {
+        // depo kapalıysa oturum yalnızca bu sayfa açıkken geçerli kalır
+      }
       byId("pw").value = "";
       byId("pwm").textContent = "";
       byId("owb").style.display = "none";

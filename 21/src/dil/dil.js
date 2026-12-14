@@ -254,7 +254,9 @@ function dilDugme() {
   b.onclick = () => {
     try {
       localStorage.setItem("dr_lang", LANG === "en" ? "tr" : "en");
-    } catch {}
+    } catch {
+      // tercih kaydedilemese de dil bu oturumda değişir
+    }
     location.reload();
   };
 }

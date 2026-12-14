@@ -1,9 +1,5 @@
 import { LANG } from "../dil/dil.js";
 
-// Ek özellikler: aydınlatma/onay, kaldığı yerden devam, sonucu kaydet/paylaş, iki bölüm karşılaştırma, yönetici yardımcıları.
-// app.js'ten ÖNCE yüklenir; yalnızca fonksiyon tanımlar, app.js'in değişkenlerini (S, TOK, STEP, P, D...) çağrı anında kullanır.
-// DATA_SURUM site/veri.js'tedir (veri/surum.csv'den üretilir)
-
 // ---- Yapay zekâ çıktısı denetimi ----
 // DeepSeek'in yazdığı serbest metin ekrana basılmadan önce süzülür. Süzmeye takılan madde ekranda gösterilmez (sessizce atılır);
 // atılan sayısı AIG.red'de tutulur. Denetlenenler: bağlantı/kod, başka alfabe (Çince, Kiril), İngilizce talimat sızıntısı,

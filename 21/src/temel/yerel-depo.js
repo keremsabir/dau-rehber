@@ -9,12 +9,16 @@ const yerelDepo = {
   set(k, v) {
     try {
       localStorage.setItem(k, v);
-    } catch {}
+    } catch {
+      // depo kapalı ya da dolu: kaydedilemez, uygulama yine çalışır
+    }
   },
   del(k) {
     try {
       localStorage.removeItem(k);
-    } catch {}
+    } catch {
+      // depo kapalı ya da dolu: silinemez, uygulama yine çalışır
+    }
   },
 };
 

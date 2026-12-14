@@ -16,7 +16,7 @@ Lise öğrencilerine ilgi ve yeteneklerine göre üniversite bölümü öneren t
 - `veri/`: yerleştirme/indirim verisi (`veri.js`, CSV'den üretilir) ve bölüm kartları (`kartlar.js`).
 - `analiz/`: puanlama (`score`).
 - `sorular/`: soru sihirbazı, eleme soruları, çekirdek/yetenek/bağlam/senaryo soruları.
-- `sonuc/`: sonuç listesi, kartlar, "neden yok", paylaşım, hayal kartı.
+- `sonuc/`: sonuç listesi, kartlar, "neden yok", paylaşım, hayal kartı. `sonuc.js` içindeki `finish()` küçük adımların sırasıdır (profil → puanlama → aday seçimi → soru kapıları → çizim → açıklamalar); her adım adı ve açıklamasıyla ayrı fonksiyondur.
 - `ai/`: yapay zekâ cevaplarının denetimi. `ag/`: Worker'la konuşma.
 - `bilgi/`: okul bilgisi ve taban puan/başarı sırası.
 - `arayuz/`: aydınlatma/onay, devam et, yükleme ekranı, okunabilirlik (yazı boyutu), KKTC modu, duyuru (bakım mesajı).
@@ -26,14 +26,29 @@ Lise öğrencilerine ilgi ve yeteneklerine göre üniversite bölümü öneren t
 ## Testler
 Proje klasöründe (`package.json`'ın olduğu yer) bir kez `npm install` yaz, sonra `npm test` (Node 18 veya üstü). Testler `src/` modüllerini esbuild ile paketleyip sahte tarayıcıda çalıştırır; bu yüzden `npm install` şarttır.
 - `tests/uygulama.test.js`: bölüm verisi bütünlüğü, `score()`, `girisIhtimali()`, `barajDurumu()`, eleme mantığı. (`tests/giris.js`: testlerin kullandığı iç öğeleri `src/` modüllerinden toplayan giriş dosyası.)
-- `tests/worker.test.js`: hız sınırı, günlük tavan, jeton, hata iadesi, yönetici sayaçları (sahte Durable Object ile).
+- `tests/worker.test.js`: hız sınırı, günlük tavan (400), jeton, hata iadesi, yönetici sınırı (1000) ve sayaçları (sahte Durable Object ile).
 - `tests/uygulama.test.js` içindeki regresyon testleri: her bölümün kendi profili ilk 5'te çıkıyor mu, cevaplara gürültü eklenince (±1, ±2, ±3) doğru bölüm ilk 5'te kalıyor mu, T.C. öğrencisine açık her bölümün puan satırı var mı. Puanlama sayısını değiştirince bu testler neyin bozulduğunu gösterir.
-- `tests/duman.test.js`: gerçek tarayıcıda uçtan uca test (sayfa açılıyor mu, rıza penceresi, sorular, sonuç, "hepsi aynı" uyarısı). **Playwright kurulu değilse bu test ATLANIR ve `npm test` yine yeşil görünür.** Çalıştırmak için bir kez `npm install` ve `npx playwright install chromium`, sonra `npm run duman`.
+- `tests/duman.test.js`: gerçek tarayıcıda uçtan uca test (sayfa açılıyor mu, rıza penceresi, sorular, sonuç, "hepsi aynı" uyarısı). **Playwright kurulu değilse bu test ATLANIR ve `npm test` yine yeşil görünür**; atlandığında ekrana büyük harflerle UYARI yazılır. Atlanamaz hâle getirmek için `DUMAN_ZORUNLU=1` ortam değişkenini ver (kurulu değilse test dosyası hata verir). Çalıştırmak için bir kez `npm install` ve `npx playwright install chromium`, sonra `npm run duman`.
 
-## Biçim ve lint
-- `npm run bicim`: kodu Prettier ile düzenli biçime getirir (`src`, `tests`, `araclar`). `npm run bicim-kontrol` yalnızca denetler, dosyayı değiştirmez.
-- `npm run lint`: ESLint ile tanımsız ad, kullanılmayan değişken gibi hataları arar.
-- İkisi de `npm test` ve `yayinla` komutlarının parçası **değildir**; istediğin zaman ayrı çalıştırılır. `worker.js` bu ikisinin kapsamı dışındadır.
+### Testler neyi kanıtlar, neyi kanıtlamaz
+- **Kanıtlar:** veri tutarlıdır (92 bölüm × 14 boyut, kartlar, puan tablosu), puanlama kuralları kodlandığı gibi çalışır, Worker'ın hız sınırı/jeton/sayaç mantığı doğrudur, arayüz uçtan uca açılıp sonuç verir.
+- **Kanıtlamaz:** önerilerin *doğru* olduğunu. "Her bölümün kendi profili ilk 5'te çıkıyor mu" gibi testler aynı verinin kendi kendiyle tutarlılığını sınar; gerçek öğrencilerde önerinin işe yaradığını göstermez. Ağırlıklar uzman tahminidir ve gerçek öğrenci verisiyle doğrulanmamıştır (bkz. aşağıdaki "Bilinen sınırlar").
+- **Kapsama (coverage):** `src/` klasörü esbuild ile paketlenip sahte tarayıcıda çalıştığı için `node --test --experimental-test-coverage` çıktısı `src/` dosyalarını göstermez; görünen yüzde test dosyalarının kendisini de sayar. **Gerçek `src/` kapsamı ölçülmemiştir**; bu yüzden bir kapsama yüzdesi söyleme.
+
+## Biçim, lint ve kontrol
+- `npm run bicim`: kodu Prettier ile düzenli biçime getirir (`src`, `tests`, `araclar`, `worker.js`). `npm run bicim-kontrol` yalnızca denetler, dosyayı değiştirmez.
+- `npm run lint`: ESLint ile tanımsız ad, kullanılmayan değişken gibi hataları arar (`worker.js` dâhil).
+- `npm run kontrol`: lint, biçim denetimi ve testleri sırayla çalıştırır; hepsi geçerse proje temizdir. Commit atmadan önce çalıştırmak iyi bir alışkanlıktır.
+- `npm run yayinla` önce `kontrol` çalıştırır (lint + biçim + test); biri başarısız olursa **hiçbir şey yayınlanmaz**. Lint ya da biçim hatası çıkarsa `npm run bicim` ve `npm run lint` çıktısındaki satırları düzelt, sonra yeniden dene. `npm test` tek başına yalnızca testleri çalıştırır.
+- Otomatik kontrol (GitHub Actions): hazır tarif `ci/kontrol.yml` dosyasındadır. GitHub bunu yalnızca `.github/workflows/kontrol.yml` yolunda çalıştırır; dosyayı oraya taşıyınca her gönderimde lint, biçim denetimi ve testler GitHub'da çalışır, sonuç deponun "Actions" sekmesinde görünür. **Henüz GitHub'da denenmemiştir**; ilk çalıştırma başarısız olursa hata günlüğüne bakıp düzeltmek gerekebilir.
+
+## Bilinen sınırlar (dürüst liste)
+- Puanlama ağırlıkları ve 92×14 bölüm değerleri uzman tahminidir; gerçek öğrenci verisiyle doğrulanmamıştır. Ağırlıkları ±%25 oynatmanın etkisi ölçülmüştür (çoğu parametrede 1. öneri %94-100 aynı kalır); bu "kararlı" olduğunu gösterir, "doğru" olduğunu değil.
+- Yüzde (%) profilin bölümle örtüşmesini gösterir, kabul olasılığı değildir; 85'in üstü ekranda sıkıştırılarak gösterilir.
+- Bazı bölümler 9 boyutta neredeyse aynı değerlere sahiptir (ör. Elektrik-Elektronik / Elektronik-Haberleşme); sistem bunları ayıramaz. Eğitim dili (Türkçe/İngilizce) bölüm verisinde yoktur, yalnızca uyarı kartı gösterilir.
+- Öğrencinin yazısı ve cevapları yapay zekâ servisine (DeepSeek) gönderilir; ekranda onay ve uyarı vardır. Aydınlatma metninde 18 yaşından küçükler için "ebeveynin ya da velinin bilgisi dahilinde kullan" uyarısı vardır; yaş doğrulaması veya veli onayı akışı yoktur.
+- Uygulama durumu `oturumDurumu` adlı tek bir paylaşılan nesnede tutulur; bu, modülleri birbirine bağlar ve test için sahte tarayıcı gerektirir.
+- Worker'ın günlük sayacı Türkiye saatine (UTC+3) göre sıfırlanır; tüm sayaçlar tek bir Durable Object'ten geçer (bu ölçekte yeterlidir). Günlük toplam sınır 400'dür (`DAILY_MAX`); %80'de ve %100'de bildirim gider. Yönetici oturumu sınırsız değildir: 12 saatte en fazla 1000 değerlendirme (`OWNER_MAX_EVAL`), günlük toplam sınır yöneticiyi durdurmaz ve yönetici denemeleri istatistiğe sayılmaz.
 
 ## Diğer dosyalar
 - `holland_inceleme.csv`: eski Holland (RIASEC) denemesi. Danışman onayı olmadığı için uygulamada kullanılmıyor ve kartlardan kaldırıldı; dosya yalnızca kayıt için duruyor.
@@ -51,7 +66,7 @@ Kanal tanımlı değilse bildirim yalnızca Cloudflare günlüğüne yazılır. 
 ## Yayınlama
 Proje klasöründe terminalde:
 - `npm run deneme`: önce siteyi derler, sonra `https://deneme.dau-rehber.pages.dev` adresine yayınlar (gerçek Worker'ı kullanır; öğrencilere görünmez, denemek içindir).
-- `npm run yayinla`: önce testleri çalıştırır, hepsi geçerse sunucuyu (Worker) ve siteyi sırayla yayınlar.
+- `npm run yayinla`: önce `kontrol` çalıştırır (lint, biçim denetimi, testler), hepsi geçerse sunucuyu (Worker) ve siteyi sırayla yayınlar.
 - `npm run yayinla-site`: siteyi derleyip yalnızca siteyi yayınlar. Dal adı **production** olmalıdır (projenin production dalı budur; `main` yazarsan yayın yalnızca önizleme adresinde görünür).
 - `npm run yayinla-sunucu`: yalnızca Worker'ı yayınlar.
 Not: komutlar `npx wrangler` kullanır; wrangler'a bir kez giriş yapmış olman yeterli (`npx wrangler login`). Yayın komutlarını yalnızca proje klasöründe çalıştır.

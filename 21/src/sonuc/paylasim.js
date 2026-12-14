@@ -115,7 +115,9 @@ function bindExtras(show, oth, v, kn) {
       if (a == "share") {
         try {
           await navigator.share({ title: "Bölüm Rehberi özeti", text: tx });
-        } catch {}
+        } catch {
+          // paylaşım penceresi kapatıldı ya da desteklenmiyor: sessizce geç
+        }
         return;
       }
       try {
@@ -136,7 +138,9 @@ function recEv(show) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ rec: show.map((x) => bolumAdi(x.p)), token: istekJetonu }),
     }).catch(() => {});
-  } catch {}
+  } catch {
+    // sayaç isteği başarısız olursa kullanıcıya yansımaz
+  }
 }
 
 export { bindExtras, cmpCard, cmpList, recEv, shareCard };

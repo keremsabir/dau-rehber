@@ -4,7 +4,7 @@ const js = require("@eslint/js");
 const globals = require("globals");
 
 module.exports = [
-  { ignores: ["node_modules/", ".wrangler/", "site/uygulama.js", "site/sozluk-en.js", "site/parca-*.js", "veri/arsiv/", "worker.js"] }, // worker.js (Cloudflare Worker) bilerek kapsam dışı: izinsiz değiştirilmez,
+  { ignores: ["node_modules/", ".wrangler/", "site/uygulama.js", "site/sozluk-en.js", "site/parca-*.js", "veri/arsiv/"] },
   js.configs.recommended,
   {
     // Tarayıcıda çalışan uygulama kodu: ES modülleri
@@ -21,6 +21,16 @@ module.exports = [
     files: ["araclar/**/*.js", "tests/**/*.js", "eslint.config.js"],
     ignores: ["tests/giris.js", "tests/dil-giris.js"],
     languageOptions: { ecmaVersion: 2022, sourceType: "commonjs", globals: { ...globals.node } },
+  },
+  {
+    // Playwright testlerinde page.evaluate(() => ...) içindeki kod Node'da değil tarayıcıda çalışır; document gibi adlar orada tanımlıdır
+    files: ["tests/duman.test.js", "tests/en.test.js"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
+    // Cloudflare Worker: ES modülü, Worker (service worker benzeri) ortamında çalışır
+    files: ["worker.js"],
+    languageOptions: { ecmaVersion: 2022, sourceType: "module", globals: { ...globals.serviceworker, AbortSignal: "readonly" } },
   },
   {
     // Sert hata olarak yalnızca gerçekten bozuk kodu say; üslup kaynaklı uyarılar "uyarı" kalır

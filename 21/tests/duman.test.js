@@ -8,12 +8,17 @@ const test = require("node:test"),
   path = require("path");
 const { siteHazirla } = require("./yardimci");
 let pw = null;
-for (const m of ["playwright", "/opt/npm-tools/node_modules/playwright"]) {
-  try {
-    pw = require(m);
-    break;
-  } catch {}
+try {
+  pw = require("playwright");
+} catch {
+  // Playwright kurulu değil: aşağıdaki testler atlanır (bkz. UYARI)
 }
+if (!pw && process.env.DUMAN_ZORUNLU)
+  throw new Error("Playwright kurulu değil ama DUMAN_ZORUNLU=1: tarayıcı testleri atlanamaz. Kur: npm install && npx playwright install chromium");
+if (!pw)
+  console.warn(
+    "\nUYARI: Playwright kurulu değil, tarayıcı (duman) testleri ATLANDI; yeşil sonuç bunları kapsamaz. Kurmak için: npm install && npx playwright install chromium\n"
+  );
 const API = "https://dau-rehber-api.kermes979.workers.dev";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "access-control-allow-methods": "POST,OPTIONS" };
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
@@ -239,7 +244,7 @@ test("duman: sonuçtan sonra cevapları düzenle: değişiklik yoksa eski sonuç
           document.getElementById("sgb").click();
         });
       } else {
-        for (const l of await pg.$$("#elw .st:not([style*='none']) label.rd")) if (await l.isVisible()) (await l.click(), (k = k));
+        for (const l of await pg.$$("#elw .st:not([style*='none']) label.rd")) if (await l.isVisible()) await l.click();
       }
     }
     await pg.waitForTimeout(1200);

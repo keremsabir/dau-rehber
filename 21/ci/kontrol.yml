@@ -1,0 +1,24 @@
+# GitHub Actions: her gönderimde ve çekme isteğinde lint, biçim denetimi ve testleri çalıştırır.
+# ETKİNLEŞTİRMEK İÇİN: bu dosyayı proje klasöründe .github\workflows\kontrol.yml olarak taşı (klasörleri oluştur). GitHub yalnızca oradakini çalıştırır.
+# Kırmızı çarpı çıkarsa GitHub'daki "Actions" sekmesinde hangi adımın başarısız olduğu görünür.
+# NOT: Bu dosya ilk kez yazıldı, GitHub'da henüz çalıştırılıp denenmedi; ilk çalıştırmada küçük bir ayar gerekebilir.
+name: Kontrol
+on:
+  push:
+  pull_request:
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run lint
+      - run: npm run bicim-kontrol
+      - run: npm test
+        env:
+          DUMAN_ZORUNLU: "1" # tarayıcı testleri atlanırsa sessizce yeşil olma, hata ver

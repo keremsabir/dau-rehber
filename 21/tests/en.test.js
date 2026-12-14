@@ -53,12 +53,12 @@ test("EN: yönerge ve AI denetimi İngilizce kurallarla çalışır", () => {
   assert.match(src, /prompt: p \+ LANG_NOT/);
 });
 let pw = null;
-for (const m of ["playwright", "/opt/npm-tools/node_modules/playwright"]) {
-  try {
-    pw = require(m);
-    break;
-  } catch {}
+try {
+  pw = require("playwright");
+} catch {
+  // Playwright kurulu değil: tarayıcı testi atlanır (DUMAN_ZORUNLU=1 ise hata verir)
 }
+if (!pw && process.env.DUMAN_ZORUNLU) throw new Error("Playwright kurulu değil ama DUMAN_ZORUNLU=1: tarayıcı testleri atlanamaz.");
 test("EN: dil düğmesi sayfayı İngilizceye çevirir, geri TR'ye döner", { skip: !pw }, async () => {
   const SITE = siteHazirla();
   const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
