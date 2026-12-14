@@ -1,7 +1,9 @@
 # GitHub Actions: her gönderimde ve çekme isteğinde lint, biçim denetimi ve testleri çalıştırır.
-# ETKİNLEŞTİRMEK İÇİN: bu dosyayı proje klasöründe .github\workflows\kontrol.yml olarak taşı (klasörleri oluştur). GitHub yalnızca oradakini çalıştırır.
+# DEPONUN KÖKÜ proje klasörünün (21) BİR ÜSTÜDÜR; GitHub yalnızca deponun kökündeki .github\workflows klasörüne bakar.
+# Bu yüzden bu dosya şu yola konur:  dau-rehber\.github\workflows\kontrol.yml  (21\.github altına DEĞİL).
+# Proje deponun 21 adlı alt klasöründe olduğu için aşağıda working-directory: 21 kullanılır.
 # Kırmızı çarpı çıkarsa GitHub'daki "Actions" sekmesinde hangi adımın başarısız olduğu görünür.
-# NOT: Bu dosya ilk kez yazıldı, GitHub'da henüz çalıştırılıp denenmedi; ilk çalıştırmada küçük bir ayar gerekebilir.
+# NOT: Bu dosya GitHub'da henüz çalıştırılıp denenmedi; ilk çalıştırmada küçük bir ayar gerekebilir.
 name: Kontrol
 on:
   push:
@@ -9,12 +11,16 @@ on:
 jobs:
   kontrol:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 21
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
+          cache-dependency-path: 21/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run lint
