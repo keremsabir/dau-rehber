@@ -1,7 +1,8 @@
 import { LANG } from "../dil/dil.js";
-import { htmlKacis } from "../temel/temel.js";
+import { htmlKacis, SUNUCU_RED_KODLARI } from "../temel/temel.js";
 import { setMsg } from "../temel/durum.js";
 import { olayGonder } from "../sonuc/sonuc-kartlari.js";
+import { robotJetonu } from "./robot.js";
 
 const API = /^test\./.test(location.hostname) ? "https://dau-rehber-api-test.kermes979.workers.dev" : "https://dau-rehber-api.kermes979.workers.dev"; // test.dau-rehber.pages.dev adresi test Worker'ını kullanır
 
@@ -28,13 +29,15 @@ const LANG_NOT =
     : "";
 
 async function callApi(p) {
-  istekAdimi++;
+  const adim = istekAdimi + 1,
+    cf = adim == 1 ? await robotJetonu() : ""; // robot denetimi yalnızca değerlendirmenin ilk isteğinde; denetim kapalıysa ""
+  istekAdimi = adim;
   let r;
   try {
     r = await fetch(API, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ step: istekAdimi, prompt: p + LANG_NOT, token: istekJetonu, ses: yoneticiOturumu }),
+      body: JSON.stringify({ step: istekAdimi, prompt: p + LANG_NOT, token: istekJetonu, ses: yoneticiOturumu, cf }),
       signal: AbortSignal.timeout(75000),
     });
   } catch (x) {
@@ -42,6 +45,7 @@ async function callApi(p) {
   }
   const d = await r.json().catch(() => ({}));
   if (r.status == 403 && d.error == "token") throw { code: "token" };
+  if (r.status == 403 && d.error == "captcha") throw { code: "captcha" };
   if (r.status == 429) throw { code: d.error == "daily" ? "daily" : "limit", retry: d.retry };
   if (!r.ok)
     throw {
@@ -58,18 +62,20 @@ async function callApi(p) {
 
 // Yazı yazılmadıysa profil çağrısı yoktur: DeepSeek'e gitmeden hakkı say ve oturum jetonunu al.
 async function beginApi() {
+  const cf = await robotJetonu();
   let r;
   try {
     r = await fetch(API, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ begin: true, ses: yoneticiOturumu }),
+      body: JSON.stringify({ begin: true, ses: yoneticiOturumu, cf }),
       signal: AbortSignal.timeout(30000),
     });
   } catch (x) {
     throw { code: x && x.name == "TimeoutError" ? "timeout" : "net", message: "sunucuya bağlanılamadı." };
   }
   const d = await r.json().catch(() => ({}));
+  if (r.status == 403 && d.error == "captcha") throw { code: "captcha" };
   if (r.status == 429) throw { code: d.error == "daily" ? "daily" : "limit", retry: d.retry };
   if (!r.ok || !d.token) throw { code: "err", message: "HTTP " + r.status + " · " + (d.error || "") };
   istekJetonu = d.token;
@@ -88,8 +94,10 @@ function fail(e) {
             ? "Sunucu zamanında cevap vermedi. Biraz bekleyip tekrar dene."
             : c == "token"
               ? "Oturumun süresi doldu. Sayfayı yenileyip baştan başlaman gerekiyor."
-              : "Bir sorun oluştu, tekrar dene.";
-  const en = c == "net" ? "ern" : c == "timeout" ? "ert" : ["limit", "daily", "token"].includes(c) ? "" : "erx";
+              : c == "captcha"
+                ? "Robot olmadığın doğrulanamadı. Sayfayı yenileyip tekrar dene; olmazsa başka bir tarayıcıyla dene."
+                : "Bir sorun oluştu, tekrar dene.";
+  const en = c == "net" ? "ern" : c == "timeout" ? "ert" : SUNUCU_RED_KODLARI.includes(c) ? "" : "erx";
   if (en) olayGonder(en);
   setMsg(
     '<span class="err">' +

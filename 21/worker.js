@@ -2,7 +2,7 @@
 // Sayaçlar Durable Object'te (Limiter) tutulur: sayım atomiktir, paralel isteklerle sınır aşılamaz.
 // Kısa adlar (okumayı kolaylaştırmak için): b = istek gövdesi, h = CORS başlıkları, org = isteğin geldiği adres, okO = adres izinli mi,
 // ip/ipk = istemci IP'si / IP'nin imzalı (düz metin olmayan) anahtarı, own = yönetici oturumu mu, st = adım sayısı (1 = ilk istek),
-// day = gün anahtarı (Türkiye saati), lim(...) = Limiter sayacına istek, J(...) = JSON yanıtı, EVN = izlenen aşama adları, PRE = izinli prompt başlangıçları.
+// day = gün anahtarı (Türkiye saati), lim(...) = Limiter sayacına istek, J(...) = JSON yanıtı, EVN = izlenen aşama adları, PRE = izinli prompt başlangıçları, cf = Turnstile (robot denetimi) jetonu.
 const WINDOW = 43200,
   MAX_EVAL = 3,
   MAX_CALLS = 8,
@@ -71,6 +71,25 @@ export default {
     }
   },
 };
+// Robot denetimi (Cloudflare Turnstile): tarayıcıdaki kutudan gelen tek kullanımlık jeton Cloudflare'e sorulur.
+// TURNSTILE_SECRET tanımlı değilse denetim KAPALIDIR (kademeli açılış: önce site, sonra gizli anahtar). Tanımlıysa ve Cloudflare'e ulaşılamazsa
+// güvenli tarafta kalınır (reddedilir). remoteip özellikle gönderilmez: tarayıcı kutuyu IPv6, Worker'ı IPv4 ile görmüş olabilir ve gerçek öğrenci boşuna reddedilirdi.
+async function robotMu(env, cf) {
+  if (!env.TURNSTILE_SECRET) return true;
+  if (typeof cf != "string" || !cf || cf.length > 2048) return false;
+  try {
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: cf }),
+      signal: AbortSignal.timeout(8000),
+    });
+    const d = await r.json();
+    return r.ok && d.success === true;
+  } catch {
+    return false; // ağ hatası, zaman aşımı veya bozuk yanıt: doğrulanamadı say
+  }
+}
+
 async function handle(req, env) {
   const org = req.headers.get("Origin") || "",
     okO = allow(env, org),
@@ -143,6 +162,7 @@ async function handle(req, env) {
   } // aşama sayacı: geçerli jeton ister, hak harcamaz
   if (b.begin === true) {
     // yazısız mod: DeepSeek çağrılmaz; yalnızca değerlendirme hakkı sayılır ve oturum jetonu verilir
+    if (!own && !(await robotMu(env, b.cf))) return J({ error: "captcha" }, 403, h); // robot denetimi hak sayılmadan ÖNCE: reddedilen istek hak yemez
     const x = await lim(env, now, {
       op: "start",
       k: (own ? "own:" : "ip:") + ipk,
@@ -171,6 +191,7 @@ async function handle(req, env) {
   const k = (own ? "own:" : "ip:") + ipk; // yönetici sayacı ayrı tutulur: yöneticinin denemeleri öğrenci hakkını yemez
   let token = null;
   if (st == 1) {
+    if (!own && !(await robotMu(env, b.cf))) return J({ error: "captcha" }, 403, h);
     const x = await lim(env, now, { op: "start", k, window: WINDOW, max: own ? OWNER_MAX_EVAL : MAX_EVAL, day, dailyMax: DAILY_MAX, own });
     if (x.err) return J({ error: x.err, retry: x.retry }, 429, h);
     const exp = now + 7200;

@@ -3,7 +3,7 @@ import { consentOk, setKvBekle, showKvkk } from "./onay.js";
 import { snapSave } from "./devam.js";
 import { YETENEKLER } from "../sorular/yetenek.js";
 import { adaptStep } from "../sorular/soru-akisi.js";
-import { bolumAdi, BOYUTLAR, byId, htmlKacis, PROGRAMLAR, tirnakTemizle } from "../temel/temel.js";
+import { bolumAdi, BOYUTLAR, byId, htmlKacis, PROGRAMLAR, SUNUCU_RED_KODLARI, tirnakTemizle } from "../temel/temel.js";
 import { beginApi, fail, setIstekAdimi, setIstekJetonu } from "../ag/api.js";
 import { barajDurumu } from "../bilgi/taban-puan.js";
 import { boyutVektoru, oturumDurumu, setMsg, setOturumDurumu, setYapayZekaKapali, yapayZekayaSor } from "../temel/durum.js";
@@ -80,7 +80,7 @@ byId("go").onclick = async () => {
           "profil"
         ).catch((e) => {
           // sunucu/yapay zekâ sorunu: sınır ve oturum hatalarını olduğu gibi göster, diğerlerinde yazısız modla devam et
-          if (e && ["limit", "daily", "token"].includes(e.code)) throw e;
+          if (e && SUNUCU_RED_KODLARI.includes(e.code)) throw e;
           aiFb = true;
           setYapayZekaKapali(true);
           t = "";

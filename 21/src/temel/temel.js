@@ -117,6 +117,9 @@ Tıbbi Görüntüleme Teknikleri|O|42663414882478`
 const byId = (i) => document.getElementById(i),
   htmlKacis = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+// Sunucunun bilerek verdiği kesin ret kodları: bunlarda yeniden denemek ya da yapay zekâsız devam etmek anlamsızdır, hata olduğu gibi gösterilir.
+const SUNUCU_RED_KODLARI = ["limit", "daily", "token", "captcha"];
+
 const bolumAdi = (p) => p.n + (p.l == "O" ? " (ön lisans)" : "");
 
 [...PROGRAMLAR]
@@ -134,4 +137,4 @@ const BOYUT_TURLERI = "YIIIYIIITTTTYT"; // Y yetenek (eksik cezalanır, fazlası
 
 const tirnakTemizle = (x) => String(x).replace(/"{3,}/g, '"');
 
-export { bolumAdi, BOYUT_TURLERI, BOYUTLAR, byId, htmlKacis, PROGRAMLAR, tirnakTemizle, uyrukaUygun };
+export { bolumAdi, BOYUT_TURLERI, BOYUTLAR, byId, htmlKacis, PROGRAMLAR, SUNUCU_RED_KODLARI, tirnakTemizle, uyrukaUygun };

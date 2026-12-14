@@ -26,7 +26,8 @@ Lise öğrencilerine ilgi ve yeteneklerine göre üniversite bölümü öneren t
 ## Testler
 Proje klasöründe (`package.json`'ın olduğu yer) bir kez `npm install` yaz, sonra `npm test` (Node 18 veya üstü). Testler `src/` modüllerini esbuild ile paketleyip sahte tarayıcıda çalıştırır; bu yüzden `npm install` şarttır.
 - `tests/uygulama.test.js`: bölüm verisi bütünlüğü, `score()`, `girisIhtimali()`, `barajDurumu()`, eleme mantığı. (`tests/giris.js`: testlerin kullandığı iç öğeleri `src/` modüllerinden toplayan giriş dosyası.)
-- `tests/worker.test.js`: hız sınırı, günlük tavan (400), jeton, hata iadesi, yönetici sınırı (1000) ve sayaçları (sahte Durable Object ile).
+- `tests/worker.test.js`: hız sınırı, günlük tavan (400), jeton, hata iadesi, yönetici sınırı (1000), sayaçlar ve robot denetimi (sahte Durable Object ve sahte Cloudflare cevabıyla).
+- `tests/guvenlik.test.js`: sayfanın iki güvenlik politikası kopyası (`site/_headers` ve `index.html` içindeki meta) birbiriyle aynı mı, yalnızca Turnstile için gereken izinleri mi içeriyor.
 - `tests/uygulama.test.js` içindeki regresyon testleri: her bölümün kendi profili ilk 5'te çıkıyor mu, cevaplara gürültü eklenince (±1, ±2, ±3) doğru bölüm ilk 5'te kalıyor mu, T.C. öğrencisine açık her bölümün puan satırı var mı. Puanlama sayısını değiştirince bu testler neyin bozulduğunu gösterir.
 - `tests/duman.test.js`: gerçek tarayıcıda uçtan uca test (sayfa açılıyor mu, rıza penceresi, sorular, sonuç, "hepsi aynı" uyarısı). **Playwright kurulu değilse bu test ATLANIR ve `npm test` yine yeşil görünür**; atlandığında ekrana büyük harflerle UYARI yazılır. Atlanamaz hâle getirmek için `DUMAN_ZORUNLU=1` ortam değişkenini ver (kurulu değilse test dosyası hata verir). Çalıştırmak için bir kez `npm install` ve `npx playwright install chromium`, sonra `npm run duman`.
 
@@ -48,7 +49,17 @@ Proje klasöründe (`package.json`'ın olduğu yer) bir kez `npm install` yaz, s
 - Bazı bölümler 9 boyutta neredeyse aynı değerlere sahiptir (ör. Elektrik-Elektronik / Elektronik-Haberleşme); sistem bunları ayıramaz. Eğitim dili (Türkçe/İngilizce) bölüm verisinde yoktur, yalnızca uyarı kartı gösterilir.
 - Öğrencinin yazısı ve cevapları yapay zekâ servisine (DeepSeek) gönderilir; ekranda onay ve uyarı vardır. Aydınlatma metninde 18 yaşından küçükler için "ebeveynin ya da velinin bilgisi dahilinde kullan" uyarısı vardır; yaş doğrulaması veya veli onayı akışı yoktur.
 - Uygulama durumu `oturumDurumu` adlı tek bir paylaşılan nesnede tutulur; bu, modülleri birbirine bağlar ve test için sahte tarayıcı gerektirir.
+- Robot denetimi (Turnstile) açıkken bile kararlı bir saldırgan jeton çözme servisleriyle bunu aşabilir; amaç sıradan betikleri ve toplu kötüye kullanımı zorlaştırmaktır, tam koruma değildir. Günlük toplam sınır (400) hâlâ herkes için ortaktır: denetim, o sınırın tek kişi tarafından doldurulmasını zorlaştırır ama imkânsız kılmaz.
 - Worker'ın günlük sayacı Türkiye saatine (UTC+3) göre sıfırlanır; tüm sayaçlar tek bir Durable Object'ten geçer (bu ölçekte yeterlidir). Günlük toplam sınır 400'dür (`DAILY_MAX`); %80'de ve %100'de bildirim gider. Yönetici oturumu sınırsız değildir: 12 saatte en fazla 1000 değerlendirme (`OWNER_MAX_EVAL`), günlük toplam sınır yöneticiyi durdurmaz ve yönetici denemeleri istatistiğe sayılmaz.
+
+## Robot denetimi (Cloudflare Turnstile)
+Amaç: betikle (curl gibi) toplu değerlendirme başlatıp kotayı ve DeepSeek bütçesini tüketmeyi zorlaştırmak. Değerlendirmenin **ilk isteğinde** (yazısız modda `begin`, yazılı modda 1. adım) tarayıcı, Cloudflare'in kutusundan tek kullanımlık bir jeton alır; Worker bu jetonu Cloudflare'e sorar (`siteverify`). Geçerli değilse `403 captcha` döner ve **hak sayılmaz**. Sonraki adımlar zaten imzalı jetonla gider. Yönetici oturumu denetime takılmaz. Kutu çoğu kişide görünmez; şüpheli tarayıcıda `#cf-kutu` içinde tıklanacak bir kutu çıkar.
+- **Varsayılan KAPALI:** `src/ag/robot.js` içindeki `SITE_ANAHTARI` boşsa sayfa hiçbir şey yüklemez; Worker'da `TURNSTILE_SECRET` tanımlı değilse denetim yapılmaz. İkisi de tanımlanınca denetim açılır.
+- **Açma sırası (güvenli):** (1) Cloudflare panelinde Turnstile widget oluştur (mod: Managed; ana bilgisayar adı: `dau-rehber.pages.dev`, alt adresleri de kapsar). (2) Site anahtarını `SITE_ANAHTARI`'na yaz. (3) Siteyi ve Worker'ı yayınla (denetim henüz kapalı, öğrenciler etkilenmez). (4) `npx wrangler secret put TURNSTILE_SECRET` (test Worker'ı için `--env test` ile ayrıca). Gizli anahtar yerleşince denetim hemen açılır.
+- **Geri alma:** `npx wrangler secret delete TURNSTILE_SECRET` (test için `--env test`): denetim kapanır, siteyi yeniden yayınlamak gerekmez.
+- **Güvenli taraf:** gizli anahtar tanımlıyken Cloudflare'e ulaşılamazsa istek reddedilir. Gerçek bir öğrenci geçici olarak "doğrulanamadı" görebilir; sayfayı yenileyip tekrar dener.
+- **Testler anahtardan bağımsızdır:** tarayıcı testleri (`tests/duman.test.js`) Cloudflare'in gerçek kutusunu yüklemez, yerine hemen jeton veren sahte bir kutu koyar. Bu yüzden `SITE_ANAHTARI` dolu olsa da `npm run kontrol` ve `npm run yayinla` çalışır. Gerçek kutuyu yalnızca tarayıcıda (`npm run deneme` ile) denersin.
+- Test anahtarları (yalnızca deneme için; her şeyi geçirir): site `1x00000000000000000000AA`, gizli `1x0000000000000000000000000000000AA`. Gerçek denetim sağlamazlar, canlıda kullanma.
 
 ## Diğer dosyalar
 - `holland_inceleme.csv`: eski Holland (RIASEC) denemesi. Danışman onayı olmadığı için uygulamada kullanılmıyor ve kartlardan kaldırıldı; dosya yalnızca kayıt için duruyor.

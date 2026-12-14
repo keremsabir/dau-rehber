@@ -1,4 +1,4 @@
-import { byId, htmlKacis } from "./temel.js";
+import { byId, htmlKacis, SUNUCU_RED_KODLARI } from "./temel.js";
 import { callApi } from "../ag/api.js";
 
 let yapayZekaKapali = false; // yapay zekâ yanıt vermediyse bu oturumda bir daha çağrılmaz; sonuçlar yalnızca cevaplardan üretilir
@@ -10,7 +10,7 @@ const yapayZekayaSor = async (p, label) => {
       return await callApi(p);
     } catch (hata) {
       const e = typeof hata != "object" || !hata ? { message: String(hata) } : hata;
-      if (k || label == "profil" || ["limit", "daily", "token"].includes(e.code)) {
+      if (k || label == "profil" || SUNUCU_RED_KODLARI.includes(e.code)) {
         e.label = label;
         throw e;
       }

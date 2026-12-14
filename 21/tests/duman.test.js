@@ -35,13 +35,30 @@ async function kur(rza) {
     .listen(0);
   const b = await pw.chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }),
-    cagrilar = [];
+    cagrilar = [],
+    ilkIstekler = []; // her değerlendirmenin ilk isteği (begin veya 1. adım): robot denetimi jetonunu (cf) burada görürüz
+  // Cloudflare'in gerçek Turnstile kutusu testte KULLANILMAZ: ağa bağlıdır, localhost'a izin vermez ve test tarayıcısını robot sayabilir.
+  // src/ag/robot.js içinde site anahtarı dolu olsa bile sahte kutu hemen jeton verir; böylece testler anahtardan bağımsız çalışır.
+  // Sahte kutu gerçeğin bilinen davranışlarını taklit eder: ready() hata verir (gerçeği async/defer'li yüklemede reddeder) ve hazır olduğunu
+  // yalnızca adres "onload=<ad>" ile istenmişse o adlı genel fonksiyonu çağırarak bildirir. Böylece yanlış yükleme yöntemi testte de patlar.
+  await ctx.route("https://challenges.cloudflare.com/**", (r) => {
+    const onload = new URL(r.request().url()).searchParams.get("onload");
+    r.fulfill({
+      status: 200,
+      headers: { "content-type": "text/javascript" },
+      body:
+        'window.turnstile={ready(){throw new Error("[Cloudflare Turnstile] Remove async/defer from the Turnstile api.js script tag before using turnstile.ready().")},' +
+        'render:(e,o)=>{setTimeout(()=>o.callback("gecerli-jeton-test"),5);return "w1"},remove(){}};' +
+        (onload ? "setTimeout(()=>window[" + JSON.stringify(onload) + "]&&window[" + JSON.stringify(onload) + "](),0);" : ""),
+    });
+  });
   await ctx.route(API + "/**", async (r) => {
     const q = r.request(),
       H = { ...CORS, "content-type": "application/json" };
     if (q.method() == "OPTIONS") return r.fulfill({ status: 204, headers: CORS });
     const bd = JSON.parse(q.postData());
     if (bd.ev || bd.rec || bd.check) return r.fulfill({ status: 200, headers: H, body: '{"ok":true}' });
+    if (bd.begin || bd.step == 1) ilkIstekler.push(bd);
     if (bd.begin) return r.fulfill({ status: 200, headers: H, body: '{"token":"t"}' });
     const p = bd.prompt || "";
     cagrilar.push(p.slice(0, 20));
@@ -55,7 +72,7 @@ async function kur(rza) {
     hatalar = [];
   pg.on("pageerror", (e) => hatalar.push(e.message));
   await pg.goto("http://localhost:" + srv.address().port + "/");
-  return { pg, hatalar, cagrilar, kapat: async () => (await b.close(), srv.close()) };
+  return { pg, hatalar, cagrilar, ilkIstekler, kapat: async () => (await b.close(), srv.close()) };
 }
 // sonuç gelene kadar çıkan ek soruları (ince soru, Evet/Hayır) cevapla
 async function bitir(pg) {
@@ -400,3 +417,22 @@ test(
     }
   }
 );
+
+test("duman: robot denetimi: site anahtarı doluysa ilk istek jeton taşır (boşsa taşımaz); kutu işi bitince gizlenir", opt, async () => {
+  const anahtarVar = /SITE_ANAHTARI = "[^"]+"/.test(fs.readFileSync(path.join(__dirname, "../src/ag/robot.js"), "utf8"));
+  const yazi = "Küçüklükten beri bilgisayarlarla uğraşmayı seviyorum, programlama yapıp küçük oyunlar yazıyorum ve robotlar ilgimi çekiyor.";
+  for (const metin of ["", yazi]) {
+    const { pg, hatalar, ilkIstekler, kapat } = await kur(true);
+    try {
+      await pg.fill("#t", metin);
+      await pg.click("#go");
+      await pg.waitForSelector("#qaw", { timeout: 8000 });
+      assert.equal(ilkIstekler.length, 1, "ilk istek tam bir kez gitmeli (" + (metin ? "yazılı" : "yazısız") + " mod)");
+      assert.equal(ilkIstekler[0].cf, anahtarVar ? "gecerli-jeton-test" : "", "jeton yalnızca site anahtarı doluyken gönderilir");
+      assert.equal(await pg.evaluate(() => document.getElementById("cf-kutu").hidden), true, "kutu işi bitince gizli olmalı");
+      assert.deepEqual(hatalar, [], "sayfa hatası");
+    } finally {
+      await kapat();
+    }
+  }
+});

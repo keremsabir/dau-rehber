@@ -264,3 +264,85 @@ test("yazısız başlangıç: hak sayılır, jeton verilir, DeepSeek çağrılma
   globalThis.fetch = f;
   c.geri();
 });
+
+// --- Robot denetimi (Cloudflare Turnstile) ---
+const TS = { TURNSTILE_SECRET: "ts-gizli" };
+const basCf = (c, ip, cf, n = 1) => c.cagir({ step: n, prompt: P1, cf }, { ip });
+
+test("robot denetimi: gizli anahtar tanımlı değilse kapalıdır (jeton istenmez, Cloudflare'e sorulmaz)", async () => {
+  const c = await workerYukle();
+  assert.equal((await c.cagir({ begin: true }, { ip: "40.0.0.1" })).s, 200);
+  assert.equal((await bas(c, "40.0.0.1")).s, 200);
+  assert.equal(c.sv.length, 0);
+  c.geri();
+});
+
+test("robot denetimi açıkken: jetonsuz, sahte ve çok uzun jetonlu başlangıç reddedilir ve hak yemez", async () => {
+  const c = await workerYukle();
+  Object.assign(c.env, TS);
+  const ip = "40.0.0.2";
+  for (const cf of [undefined, "", "sahte", 123, "x".repeat(3000)]) {
+    const a = await c.cagir({ begin: true, cf }, { ip }),
+      b = await basCf(c, ip, cf);
+    assert.equal(a.s, 403);
+    assert.equal(a.j.error, "captcha");
+    assert.equal(b.s, 403);
+    assert.equal(b.j.error, "captcha");
+  }
+  assert.ok(!c.sv.some((x) => x.response.length > 2048), "çok uzun jeton Cloudflare'e hiç gitmemeli");
+  // reddedilenler hak yemedi: 3 hak hâlâ duruyor
+  for (let i = 1; i <= 3; i++) assert.equal((await basCf(c, ip, "gecerli-jeton-a" + i)).s, 200);
+  assert.equal((await basCf(c, ip, "gecerli-jeton-a4")).s, 429);
+  c.geri();
+});
+
+test("robot denetimi: gizli anahtar Cloudflare'e gider, jeton tek kullanımlıktır (tekrar oynatılamaz)", async () => {
+  const c = await workerYukle();
+  Object.assign(c.env, TS);
+  assert.equal((await c.cagir({ begin: true, cf: "gecerli-jeton-b1" }, { ip: "40.0.0.3" })).s, 200);
+  assert.equal(c.sv[0].secret, "ts-gizli");
+  assert.equal(c.sv[0].response, "gecerli-jeton-b1");
+  assert.equal(c.sv[0].remoteip, null, "IP gönderilmez (IPv4/IPv6 farkı gerçek öğrenciyi reddetmesin)");
+  const tekrar = await c.cagir({ begin: true, cf: "gecerli-jeton-b1" }, { ip: "40.0.0.3" });
+  assert.equal(tekrar.s, 403);
+  assert.equal(tekrar.j.error, "captcha");
+  c.geri();
+});
+
+test("robot denetimi yalnızca ilk istekte: ikinci adım ve sayaç istekleri jetonsuz çalışır", async () => {
+  const c = await workerYukle();
+  Object.assign(c.env, TS);
+  const ip = "40.0.0.4",
+    x = await basCf(c, ip, "gecerli-jeton-c1");
+  assert.equal(x.s, 200);
+  const y = await c.cagir({ step: 2, prompt: P2, token: x.j.token }, { ip });
+  assert.equal(y.s, 200);
+  assert.equal((await c.cagir({ ev: "qa", token: x.j.token }, { ip })).s, 200);
+  assert.equal(c.sv.length, 1, "Cloudflare'e yalnızca ilk istekte sorulur");
+  c.geri();
+});
+
+test("robot denetimi: yönetici oturumu denetimsiz geçer", async () => {
+  const c = await workerYukle();
+  Object.assign(c.env, TS);
+  const ip = "40.0.0.5",
+    s = await ses(c, ip);
+  assert.ok(s);
+  assert.equal((await c.cagir({ begin: true, ses: s }, { ip })).s, 200);
+  assert.equal((await c.cagir({ step: 1, prompt: P1, ses: s }, { ip })).s, 200);
+  assert.equal(c.sv.length, 0);
+  assert.equal((await c.cagir({ begin: true, ses: "1.sahte" }, { ip })).s, 403, "sahte oturum yönetici sayılmaz, jeton ister");
+  c.geri();
+});
+
+test("robot denetimi: Cloudflare'e ulaşılamazsa güvenli tarafta kalıp reddeder", async () => {
+  const c = await workerYukle();
+  Object.assign(c.env, TS);
+  c.ts("kapali");
+  const r = await c.cagir({ begin: true, cf: "gecerli-jeton-d1" }, { ip: "40.0.0.6" });
+  assert.equal(r.s, 403);
+  assert.equal(r.j.error, "captcha");
+  c.ts("ok");
+  assert.equal((await c.cagir({ begin: true, cf: "gecerli-jeton-d2" }, { ip: "40.0.0.6" })).s, 200, "ağ düzelince hak yenilenmeden devam eder");
+  c.geri();
+});

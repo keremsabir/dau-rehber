@@ -10,7 +10,7 @@ import { coreGate, coreNote, corePen, coreState, flatNote } from "../sorular/cek
 import { skAdj, SKREQ, skState, skVal, YETENEKLER } from "../sorular/yetenek.js";
 import { ctxAdj, fineGate } from "../sorular/baglam.js";
 import { scenGate, skNote } from "../sorular/senaryo.js";
-import { bolumAdi, BOYUT_TURLERI, BOYUTLAR, byId, htmlKacis, PROGRAMLAR, tirnakTemizle, uyrukaUygun } from "../temel/temel.js";
+import { bolumAdi, BOYUT_TURLERI, BOYUTLAR, byId, htmlKacis, PROGRAMLAR, SUNUCU_RED_KODLARI, tirnakTemizle, uyrukaUygun } from "../temel/temel.js";
 import { negDims, score, setKacinilanBoyutlar, warn, weakDims } from "../analiz/analiz.js";
 import { fail } from "../ag/api.js";
 import { acTags, INDIRIM_BILGISI, infoBox, ingilizceNotu, kaynakMetni, OKUL_GENEL, sureYil } from "../bilgi/okul-bilgisi.js";
@@ -49,7 +49,7 @@ async function profilCevaplari({ t, pr, ans }) {
           "cevaplar"
         ).catch((e) => {
           // yapay zekâ yanıt vermezse yalnızca ilk profil ve cevaplarla devam et (sınır ve oturum hataları hariç)
-          if (e && ["limit", "daily", "token"].includes(e.code)) throw e;
+          if (e && SUNUCU_RED_KODLARI.includes(e.code)) throw e;
           setYapayZekaKapali(true);
           return { v: pr.v, avoid: pr.avoid || [], ozet: pr.ozet };
         }));
@@ -414,7 +414,7 @@ function aciklamalariYaz({ t, ans, wxs, show, facts, dkey, dt }) {
 
 // Hata varsa ileti gösterir, bayrakları sıfırlar.
 function sonucuBitir({ er }) {
-  if (er && !["limit", "daily", "token"].includes(er.code))
+  if (er && !SUNUCU_RED_KODLARI.includes(er.code))
     setMsg(
       '<span class="err">Bölümleri cevaplarına göre sıraladık, ama yapay zekâ açıklamaları şu an hazırlanamadı.</span>' +
         (er.code == "noai"

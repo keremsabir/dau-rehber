@@ -130,8 +130,11 @@ async function workerYukle() {
   };
   const ORG = "https://dau-rehber.pages.dev";
   let deepseek = "ok",
-    siteDurum = "ok";
-  const giden = [];
+    siteDurum = "ok",
+    turnstile = "ok";
+  const giden = [],
+    sv = [], // Cloudflare siteverify'a giden istekler
+    kullanilanJeton = new Set();
   env.TG_TOKEN = "tg-test";
   env.TG_CHAT = "123";
   const gercekFetch = globalThis.fetch;
@@ -139,6 +142,16 @@ async function workerYukle() {
     if (String(u).includes("api.telegram.org") || String(u).includes("ntfy.sh")) {
       giden.push({ u: String(u), b: o && o.body });
       return new Response("{}", { status: 200 });
+    }
+    if (String(u).includes("challenges.cloudflare.com/turnstile/v0/siteverify")) {
+      // sahte Turnstile: "gecerli-jeton-..." ile başlayan jeton, doğru gizli anahtarla, ilk kullanımda geçerlidir (gerçeği gibi tek kullanımlık)
+      const p = new URLSearchParams(String(o.body));
+      sv.push({ secret: p.get("secret"), response: p.get("response"), remoteip: p.get("remoteip") });
+      if (turnstile == "kapali") throw new Error("ağ yok");
+      const j = p.get("response") || "",
+        gecerli = j.startsWith("gecerli-jeton") && p.get("secret") == "ts-gizli" && !kullanilanJeton.has(j);
+      if (gecerli) kullanilanJeton.add(j);
+      return new Response(JSON.stringify({ success: gecerli }), { status: 200 });
     }
     if (String(u).includes("pages.dev")) return siteDurum == "ok" ? new Response("<html>Bölüm Rehberi</html>") : new Response("yok", { status: 500 });
     if (String(u).includes("deepseek")) {
@@ -163,6 +176,18 @@ async function workerYukle() {
     await mod.default.scheduled({ cron }, env, { waitUntil: (p) => bekle.push(p) });
     await Promise.all(bekle);
   };
-  return { cagir, env, depo, ds: (x) => (deepseek = x), site: (x) => (siteDurum = x), giden, zamanlanmis, geri: () => (globalThis.fetch = gercekFetch), ORG };
+  return {
+    cagir,
+    env,
+    depo,
+    ds: (x) => (deepseek = x),
+    site: (x) => (siteDurum = x),
+    ts: (x) => (turnstile = x),
+    sv,
+    giden,
+    zamanlanmis,
+    geri: () => (globalThis.fetch = gercekFetch),
+    ORG,
+  };
 }
 module.exports = { appYukle, workerYukle, siteHazirla, dilPaketi, KOK };
