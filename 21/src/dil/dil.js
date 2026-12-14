@@ -14,7 +14,10 @@ const LANG = (() => {
 
 const ACC_FR = [
   ["Dil Eğitimi Değerlendirme ve Akreditasyon Kurulu", "Language Education Evaluation and Accreditation Board"],
-  ["Sağlık Bilimleri Eğitim Programları Değerlendirme ve Akreditasyon Derneği", "Association for the Evaluation and Accreditation of Health Sciences Education Programs"],
+  [
+    "Sağlık Bilimleri Eğitim Programları Değerlendirme ve Akreditasyon Derneği",
+    "Association for the Evaluation and Accreditation of Health Sciences Education Programs",
+  ],
   ["Öğretmenlik Eğitim Programları Değerlendirme ve Akreditasyon Derneği", "Association for the Evaluation and Accreditation of Teacher Education Programs"],
   ["Türk Psikologlar Derneği", "Turkish Psychological Association"],
   [" Eğitimi Programları Değerlendirme ve Akreditasyon Derneği", " Education Programs Evaluation and Accreditation Association"],
@@ -26,7 +29,14 @@ const LVL_EN = { yüksek: "high", orta: "medium", düşük: "low" };
 
 const BAND_EN = { "Çok uyumlu": "Strong fit", Uyumlu: "Good fit", "Kısmen uyumlu": "Partial fit" };
 
-const SCORE_EN = { Sayısal: "Quantitative", Sözel: "Verbal", Dil: "Language", "Eşit Ağırlık": "Equally Weighted", TYT: "TYT", "Özel yetenek": "Special aptitude" };
+const SCORE_EN = {
+  Sayısal: "Quantitative",
+  Sözel: "Verbal",
+  Dil: "Language",
+  "Eşit Ağırlık": "Equally Weighted",
+  TYT: "TYT",
+  "Özel yetenek": "Special aptitude",
+};
 
 // Tembel yüklenen sözlük (sozluk-en.js modülü); yüklenene kadar metinler Türkçe kalır, yüklenince sayfa bir kez baştan çevrilir.
 let SOZLUK = null;
@@ -73,25 +83,68 @@ const CEVIRI_KALIPLARI = [
   [/^İlgilendiğin alan: (.+)$/, (m) => "Your field of interest: " + trCore(m[1])],
   [/^Örneğin: (.+)$/, (m) => "For example: " + nameSub(m[1])],
   [/^(.+) benzeri$/, (m) => "similar to " + nameSub(m[1])],
-  [/^\((.+?): (yüksek|orta|düşük), (.+): (yüksek|orta|düşük)\)( ve|\. Hangisini daha çok istediğini düşünmek kararı kolaylaştırır\.)$/, (m) => `(${nameSub(m[1])}: ${LVL_EN[m[2]]}, ${nameSub(m[3])}: ${LVL_EN[m[4]]})${m[5] == " ve" ? " and" : ". Thinking about which one you want more makes the decision easier."}`],
+  [
+    /^\((.+?): (yüksek|orta|düşük), (.+): (yüksek|orta|düşük)\)( ve|\. Hangisini daha çok istediğini düşünmek kararı kolaylaştırır\.)$/,
+    (m) =>
+      `(${nameSub(m[1])}: ${LVL_EN[m[2]]}, ${nameSub(m[3])}: ${LVL_EN[m[4]]})${m[5] == " ve" ? " and" : ". Thinking about which one you want more makes the decision easier."}`,
+  ],
   [/^(\d+) yıllık · (.+) puan türü$/, (m) => `${m[1]}-year · ${SCORE_EN[m[2]] || m[2]} score type`],
   [/^Detaylı sonuç \((\d+) soru\)$/, (m) => `Detailed result (${m[1]} questions)`],
   [/^Hızlı sonuç \((\d+) soru\)$/, (m) => `Quick result (${m[1]} questions)`],
   [/^Tercih listem \((\d+)\)$/, (m) => `My preference list (${m[1]})`],
   [/^En fazla (\d+) tane seç\.$/, (m) => `Choose at most ${m[1]}.`],
-  [/^En fazla (\d+) seç, seçmek zorunda değilsin\. Sana uymayan bölümleri elememize yardım eder\.$/, (m) => `Choose at most ${m[1]}; you don't have to. It helps us eliminate programs that don't suit you.`],
-  [/^Bir bölüm seç; önerilerde neden çıkmadığını ya da hangi sırada olduğunu söyleyeyim\. En fazla (\d+) soru sorabilirsin\.$/, (m) => `Pick a program and I'll tell you why it was not recommended or where it ranks. You can ask at most ${m[1]} questions.`],
+  [
+    /^En fazla (\d+) seç, seçmek zorunda değilsin\. Sana uymayan bölümleri elememize yardım eder\.$/,
+    (m) => `Choose at most ${m[1]}; you don't have to. It helps us eliminate programs that don't suit you.`,
+  ],
+  [
+    /^Bir bölüm seç; önerilerde neden çıkmadığını ya da hangi sırada olduğunu söyleyeyim\. En fazla (\d+) soru sorabilirsin\.$/,
+    (m) => `Pick a program and I'll tell you why it was not recommended or where it ranks. You can ask at most ${m[1]} questions.`,
+  ],
   [/^\((\d+)\/(\d+) boyutta yeterli bilgi var\)\.$/, (m) => `(There is enough information in ${m[1]}/${m[2]} dimensions).`],
-  [/^Puan verileri: (\d+) yerleştirme tablosu \(taban puan ve başarı sırası\), güncelleme (.+)\.$/, (m) => `Score data: ${m[1]} placement tables (cutoff scores and ranks), updated ${m[2]}.`],
-  [/^(\d+) taban puan \/ başarı sırası: burslu (.+) · ücretli (.+) \(iki dilde açılan programlarda düşük olan alındı\)$/, (m) => `${m[1]} cutoff score / rank: scholarship ${m[2]} · paid ${m[3]} (the lower one is used for programs offered in two languages)`],
-  [/^senin profilinle neredeyse aynı uyumda \(%(\d+) ve %(\d+)\)\. Bu yüzden sıralamayı kesin sayma\.( İkisini ayıran en belirgin fark:)?$/, (m) => `These two fit your profile almost equally (${m[1]}% and ${m[2]}%). So don't treat the order as definitive.${m[3] ? " The clearest difference between them:" : ""}`],
-  [/^Cevaplarına göre (\d+) seçenek gizlendi, ilgini çeken gruplar öne alındı\.$/, (m) => `Based on your answers, ${m[1]} options were hidden and the groups that interest you were moved up.`],
-  [/^Bu (\d+) senaryoda sana en yakın cevabı seç\. Doğru ya da yanlış yok\. İstediğini boş bırakabilirsin; seçtiğine tekrar dokunursan seçim kalkar\.$/, (m) => `In these ${m[1]} scenarios, choose the answer closest to you. There is no right or wrong. You can leave any empty; tap a choice again to unselect it.`],
-  [/^Sana yakın çıkan bölümleri birbirinden ayırmak için (\d+) kısa soru soruyoruz\. İstediğini boş bırakabilirsin; seçtiğine tekrar dokunursan seçim kalkar\.$/, (m) => `We ask ${m[1]} short questions to tell the programs close to you apart. You can leave any empty; tap a choice again to unselect it.`],
-  [/^Ücretli kontenjan: ilk (\d+) tercihe %(\d+), (\d+)\. ve (\d+)\. tercihe %(\d+) indirim\. %(\d+) indirimli kontenjana ilk (\d+) tercihle yerleşirsen %(\d+) ek indirimle toplam %(\d+), sonraki tercihlerde %(\d+) olur\.$/, (m) => `Paid quota: ${m[2]}% discount on the first ${m[1]} choices, ${m[5]}% on choices ${m[3]} and ${m[4]}. If you are placed in the ${m[6]}%-discount quota with one of your first ${m[7]} choices, you get an extra ${m[8]}% discount for a total of ${m[9]}%, and ${m[10]}% for later choices.`],
-  [/^sevmediğini veya zorlandığını belirttiğin şu alanlar bu bölümde yoğun: (.+)\.$/, (m) => `the areas you said you dislike or struggle with are heavy in this program: ${dimList(m[1])}.`],
-  [/^Yanıtların (.+) alanlarında bölümün istediği düzeye yakın olduğunu gösteriyor\.$/, (m) => `Your answers show you are close to the level the program requires in ${dimList(m[1])}.`],
-  [/^"(.+)" cevabın ve diğer yanıtların (.+) alanlarında bölümün istediği düzeye yakın olduğunu gösteriyor\.$/, (m) => `Your answer "${trCore(m[1])}" and your other answers show you are close to the level the program requires in ${dimList(m[2])}.`],
+  [
+    /^Puan verileri: (\d+) yerleştirme tablosu \(taban puan ve başarı sırası\), güncelleme (.+)\.$/,
+    (m) => `Score data: ${m[1]} placement tables (cutoff scores and ranks), updated ${m[2]}.`,
+  ],
+  [
+    /^(\d+) taban puan \/ başarı sırası: burslu (.+) · ücretli (.+) \(iki dilde açılan programlarda düşük olan alındı\)$/,
+    (m) => `${m[1]} cutoff score / rank: scholarship ${m[2]} · paid ${m[3]} (the lower one is used for programs offered in two languages)`,
+  ],
+  [
+    /^senin profilinle neredeyse aynı uyumda \(%(\d+) ve %(\d+)\)\. Bu yüzden sıralamayı kesin sayma\.( İkisini ayıran en belirgin fark:)?$/,
+    (m) =>
+      `These two fit your profile almost equally (${m[1]}% and ${m[2]}%). So don't treat the order as definitive.${m[3] ? " The clearest difference between them:" : ""}`,
+  ],
+  [
+    /^Cevaplarına göre (\d+) seçenek gizlendi, ilgini çeken gruplar öne alındı\.$/,
+    (m) => `Based on your answers, ${m[1]} options were hidden and the groups that interest you were moved up.`,
+  ],
+  [
+    /^Bu (\d+) senaryoda sana en yakın cevabı seç\. Doğru ya da yanlış yok\. İstediğini boş bırakabilirsin; seçtiğine tekrar dokunursan seçim kalkar\.$/,
+    (m) =>
+      `In these ${m[1]} scenarios, choose the answer closest to you. There is no right or wrong. You can leave any empty; tap a choice again to unselect it.`,
+  ],
+  [
+    /^Sana yakın çıkan bölümleri birbirinden ayırmak için (\d+) kısa soru soruyoruz\. İstediğini boş bırakabilirsin; seçtiğine tekrar dokunursan seçim kalkar\.$/,
+    (m) => `We ask ${m[1]} short questions to tell the programs close to you apart. You can leave any empty; tap a choice again to unselect it.`,
+  ],
+  [
+    /^Ücretli kontenjan: ilk (\d+) tercihe %(\d+), (\d+)\. ve (\d+)\. tercihe %(\d+) indirim\. %(\d+) indirimli kontenjana ilk (\d+) tercihle yerleşirsen %(\d+) ek indirimle toplam %(\d+), sonraki tercihlerde %(\d+) olur\.$/,
+    (m) =>
+      `Paid quota: ${m[2]}% discount on the first ${m[1]} choices, ${m[5]}% on choices ${m[3]} and ${m[4]}. If you are placed in the ${m[6]}%-discount quota with one of your first ${m[7]} choices, you get an extra ${m[8]}% discount for a total of ${m[9]}%, and ${m[10]}% for later choices.`,
+  ],
+  [
+    /^sevmediğini veya zorlandığını belirttiğin şu alanlar bu bölümde yoğun: (.+)\.$/,
+    (m) => `the areas you said you dislike or struggle with are heavy in this program: ${dimList(m[1])}.`,
+  ],
+  [
+    /^Yanıtların (.+) alanlarında bölümün istediği düzeye yakın olduğunu gösteriyor\.$/,
+    (m) => `Your answers show you are close to the level the program requires in ${dimList(m[1])}.`,
+  ],
+  [
+    /^"(.+)" cevabın ve diğer yanıtların (.+) alanlarında bölümün istediği düzeye yakın olduğunu gösteriyor\.$/,
+    (m) => `Your answer "${trCore(m[1])}" and your other answers show you are close to the level the program requires in ${dimList(m[2])}.`,
+  ],
 ];
 
 // "… yeteneğinde zorlanacağını söyledin; … konusunda zorlandığını belirttin; kaçındığın şeylerle çatışıyor (…)." cümleleri

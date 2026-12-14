@@ -40,7 +40,9 @@ async function kur(rza) {
     if (bd.begin) return r.fulfill({ status: 200, headers: H, body: '{"token":"t"}' });
     const p = bd.prompt || "";
     cagrilar.push(p.slice(0, 20));
-    const c = p.startsWith("Bir lise") ? { v: Array(14).fill(4), g: Array(14).fill(0), avoid: [], ozet: "x", s1: "a", s2: "b" } : { v: Array(14).fill(4), avoid: [], ozet: "x" };
+    const c = p.startsWith("Bir lise")
+      ? { v: Array(14).fill(4), g: Array(14).fill(0), avoid: [], ozet: "x", s1: "a", s2: "b" }
+      : { v: Array(14).fill(4), avoid: [], ozet: "x" };
     r.fulfill({ status: 200, headers: H, body: JSON.stringify({ content: JSON.stringify(c), token: "t" }) });
   });
   if (rza) await ctx.addInitScript(() => localStorage.setItem("dr_kvkk", "2"));
@@ -66,12 +68,16 @@ async function bitir(pg) {
       });
     } else if (await pg.$("#fg")) {
       await pg.evaluate(() => {
-        [...new Set([...document.querySelectorAll("#fg input[type=radio]")].map((x) => x.name))].forEach((n) => document.querySelector(`input[name=${n}]`).click());
+        [...new Set([...document.querySelectorAll("#fg input[type=radio]")].map((x) => x.name))].forEach((n) =>
+          document.querySelector(`input[name=${n}]`).click()
+        );
         document.getElementById("fgb").click();
       });
     } else if (await pg.$("#sg")) {
       await pg.evaluate(() => {
-        [...new Set([...document.querySelectorAll("#sg input[type=radio]")].map((x) => x.name))].forEach((n) => document.querySelector(`input[name=${n}]`).click());
+        [...new Set([...document.querySelectorAll("#sg input[type=radio]")].map((x) => x.name))].forEach((n) =>
+          document.querySelector(`input[name=${n}]`).click()
+        );
         document.getElementById("sgb").click();
       });
     } else {
@@ -220,12 +226,16 @@ test("duman: sonuçtan sonra cevapları düzenle: değişiklik yoksa eski sonuç
         });
       } else if (await pg.$("#fg")) {
         await pg.evaluate(() => {
-          [...new Set([...document.querySelectorAll("#fg input[type=radio]")].map((x) => x.name))].forEach((n) => document.querySelector(`input[name=${n}]`).click());
+          [...new Set([...document.querySelectorAll("#fg input[type=radio]")].map((x) => x.name))].forEach((n) =>
+            document.querySelector(`input[name=${n}]`).click()
+          );
           document.getElementById("fgb").click();
         });
       } else if (await pg.$("#sg")) {
         await pg.evaluate(() => {
-          [...new Set([...document.querySelectorAll("#sg input[type=radio]")].map((x) => x.name))].forEach((n) => document.querySelector(`input[name=${n}]`).click());
+          [...new Set([...document.querySelectorAll("#sg input[type=radio]")].map((x) => x.name))].forEach((n) =>
+            document.querySelector(`input[name=${n}]`).click()
+          );
           document.getElementById("sgb").click();
         });
       } else {
@@ -296,7 +306,9 @@ test("duman: senaryo adımı çıkar, çoktan seçmelidir, seçime ikinci dokunu
         });
       } else if (await pg.$("#fg")) {
         await pg.evaluate(() => {
-          [...new Set([...document.querySelectorAll("#fg input[type=radio]")].map((x) => x.name))].forEach((n) => document.querySelector(`input[name=${n}]`).click());
+          [...new Set([...document.querySelectorAll("#fg input[type=radio]")].map((x) => x.name))].forEach((n) =>
+            document.querySelector(`input[name=${n}]`).click()
+          );
           document.getElementById("fgb").click();
         });
       } else {
@@ -341,40 +353,45 @@ test("duman: hiçbir şey seçmeden geçen öğrenci Hızlı modda kalır, 'Deta
   }
 });
 
-test("duman: 'zamanın nasıl geçtiğini anlamadığın işler' adımında gizlenen seçenekler gerçekten görünmez olur; Hepsini göster hepsini geri getirir", opt, async () => {
-  const { pg, hatalar, kapat } = await kur(true);
-  try {
-    await pg.fill("#t", "");
-    await pg.click("#go");
-    await pg.waitForSelector("#qaw", { timeout: 8000 });
-    await pg.click("#qmd");
-    await pg.evaluate(() => {
-      for (const i of [0, 5, 7]) document.querySelector(`input[name=sa${i}][value="0"]`).click(); // sayısal, teknoloji, bilim: "hiç"
-    });
-    for (let k = 0; k < 30; k++) {
-      if (await pg.evaluate(() => !![...document.querySelectorAll("#qaw .st")].find((s) => !s.hidden && s.offsetParent && s.querySelector("input[name=ch]")))) break;
+test(
+  "duman: 'zamanın nasıl geçtiğini anlamadığın işler' adımında gizlenen seçenekler gerçekten görünmez olur; Hepsini göster hepsini geri getirir",
+  opt,
+  async () => {
+    const { pg, hatalar, kapat } = await kur(true);
+    try {
+      await pg.fill("#t", "");
+      await pg.click("#go");
+      await pg.waitForSelector("#qaw", { timeout: 8000 });
+      await pg.click("#qmd");
       await pg.evaluate(() => {
-        const st = [...document.querySelectorAll("#qaw .st")].find((s) => !s.hidden && s.offsetParent),
-          g = st && st.querySelector("[data-go=next]");
-        g && g.click();
+        for (const i of [0, 5, 7]) document.querySelector(`input[name=sa${i}][value="0"]`).click(); // sayısal, teknoloji, bilim: "hiç"
       });
-      await pg.waitForTimeout(200);
+      for (let k = 0; k < 30; k++) {
+        if (await pg.evaluate(() => !![...document.querySelectorAll("#qaw .st")].find((s) => !s.hidden && s.offsetParent && s.querySelector("input[name=ch]"))))
+          break;
+        await pg.evaluate(() => {
+          const st = [...document.querySelectorAll("#qaw .st")].find((s) => !s.hidden && s.offsetParent),
+            g = st && st.querySelector("[data-go=next]");
+          g && g.click();
+        });
+        await pg.waitForTimeout(200);
+      }
+      await pg.waitForTimeout(400);
+      const sayim = () =>
+        pg.evaluate(() => {
+          const l = [...document.querySelectorAll("#qaw input[name=ch]")].map((i) => i.closest("label"));
+          return { hepsi: l.length, gorunen: l.filter((x) => x.offsetParent).length, isaretliGizli: l.filter((x) => x.hidden).length };
+        });
+      const once = await sayim();
+      assert.ok(once.isaretliGizli > 0, "bazı seçenekler gizlenmeli");
+      assert.equal(once.gorunen, once.hepsi - once.isaretliGizli, "gizli işaretli seçenekler ekranda da görünmemeli");
+      await pg.click("#chd .adall");
+      await pg.waitForTimeout(300);
+      const sonra = await sayim();
+      assert.equal(sonra.gorunen, sonra.hepsi, "Hepsini göster hepsini geri getirmeli");
+      assert.deepEqual(hatalar, [], "sayfa hatası");
+    } finally {
+      await kapat();
     }
-    await pg.waitForTimeout(400);
-    const sayim = () =>
-      pg.evaluate(() => {
-        const l = [...document.querySelectorAll("#qaw input[name=ch]")].map((i) => i.closest("label"));
-        return { hepsi: l.length, gorunen: l.filter((x) => x.offsetParent).length, isaretliGizli: l.filter((x) => x.hidden).length };
-      });
-    const once = await sayim();
-    assert.ok(once.isaretliGizli > 0, "bazı seçenekler gizlenmeli");
-    assert.equal(once.gorunen, once.hepsi - once.isaretliGizli, "gizli işaretli seçenekler ekranda da görünmemeli");
-    await pg.click("#chd .adall");
-    await pg.waitForTimeout(300);
-    const sonra = await sayim();
-    assert.equal(sonra.gorunen, sonra.hepsi, "Hepsini göster hepsini geri getirmeli");
-    assert.deepEqual(hatalar, [], "sayfa hatası");
-  } finally {
-    await kapat();
   }
-});
+);

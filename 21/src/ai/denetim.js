@@ -12,14 +12,16 @@ const aiDenetimDurumu = { red: 0, son: [] };
 
 const AI_YASAK = /https?:\/\/|www\.|[<>{}]|```|[Ѐ-ӿ一-鿿぀-ヿ가-힯؀-ۿ]|\b(ignore|previous instructions|system prompt|as an ai|language model|assistant)\b/i;
 
-const AI_VAAT = /garanti|kesin(likle)? (iş|işe|bul|kazan|yerleş|başar)|mutlaka (iş|işe|bul|kazan|başar)|yüzde yüz|%\s*100\b|iş bulursun|işsiz kalmazsın|en iyi (okul|üniversite)|dünyanın en|türkiye'nin en/i;
+const AI_VAAT =
+  /garanti|kesin(likle)? (iş|işe|bul|kazan|yerleş|başar)|mutlaka (iş|işe|bul|kazan|başar)|yüzde yüz|%\s*100\b|iş bulursun|işsiz kalmazsın|en iyi (okul|üniversite)|dünyanın en|türkiye'nin en/i;
 
 const AI_VAAT_OLUMSUZ = /(yok|değil|vermez|verilmez|vermiyor|olmaz|sunmaz|sunulmaz|söz(ü)? verilemez|verme)\b/i;
 
 const AI_IDDIA = /kontenjan|ücret|harç|burs|maaş|\bTL\b|₺|dolar|euro|€|%|yüzde|istihdam|mezun(lar)?ının|ünlü mezun|sıralama|taban|puan/i;
 
 // İngilizce arayüzde AI cevapları İngilizce gelir; aynı denetimin İngilizce karşılıkları
-const AI_VAAT_EN = /guarantee|(definitely|certainly|surely) (get|find|win|succeed|be placed)|100\s?%|you will (definitely|certainly|surely)|never (be )?unemployed|best (school|university)|world'?s (best|top)|turkey'?s (best|top)/i;
+const AI_VAAT_EN =
+  /guarantee|(definitely|certainly|surely) (get|find|win|succeed|be placed)|100\s?%|you will (definitely|certainly|surely)|never (be )?unemployed|best (school|university)|world'?s (best|top)|turkey'?s (best|top)/i;
 
 const AI_VAAT_OLUMSUZ_EN = /\b(no|not|never|cannot|without)\b|n't/i;
 
@@ -55,7 +57,10 @@ function aiTxt(s, izin, max) {
 
 // Liste: yalnızca geçen maddeler kalır.
 function aiList(a, izin, max, n) {
-  return (Array.isArray(a) ? a : []).map((x) => aiTxt(x, izin, max)).filter(Boolean).slice(0, n || 6);
+  return (Array.isArray(a) ? a : [])
+    .map((x) => aiTxt(x, izin, max))
+    .filter(Boolean)
+    .slice(0, n || 6);
 }
 
 export { aiDenetimDurumu, aiList, aiOk, aiTxt };

@@ -10,9 +10,7 @@ const kkApply = () => {
   const on = /(^|[#&])kktc\b/.test(location.hash);
   if (on === kktcModu) return;
   kktcModu = on;
-  [byId("pt").closest(".row"), document.querySelector('label[for="sr"]'), byId("sr")].forEach(
-    (e) => e && (e.style.display = on ? "none" : ""),
-  );
+  [byId("pt").closest(".row"), document.querySelector('label[for="sr"]'), byId("sr")].forEach((e) => e && (e.style.display = on ? "none" : ""));
   [...byId("u").options].forEach((o) => {
     const h = on && (o.value == "TC" || o.value == "D");
     o.hidden = h;

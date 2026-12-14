@@ -4,7 +4,6 @@ const fs = require("fs"),
   vm = require("vm");
 const KOK = path.join(__dirname, "..");
 
-
 // --- esbuild ile test paketi ve geçici site klasörü ---
 function esbuildAl() {
   try {
@@ -15,7 +14,14 @@ function esbuildAl() {
 }
 const _onbellek = {};
 function paketle(giris) {
-  return (_onbellek[giris] ??= esbuildAl().buildSync({ entryPoints: [path.join(KOK, giris)], bundle: true, format: "iife", write: false, target: "es2020", logLevel: "silent" }).outputFiles[0].text);
+  return (_onbellek[giris] ??= esbuildAl().buildSync({
+    entryPoints: [path.join(KOK, giris)],
+    bundle: true,
+    format: "iife",
+    write: false,
+    target: "es2020",
+    logLevel: "silent",
+  }).outputFiles[0].text);
 }
 const testPaketi = () => paketle("tests/giris.js");
 const dilPaketi = () => paketle("tests/dil-giris.js");
@@ -25,7 +31,9 @@ function siteHazirla() {
   if (_site) return _site;
   const os = require("os"),
     dizin = fs.mkdtempSync(path.join(os.tmpdir(), "dau-site-"));
-  for (const f of fs.readdirSync(path.join(KOK, "site"))) if (!/^(uygulama|sozluk-en|parca-.*)\.js$/.test(f) && fs.statSync(path.join(KOK, "site", f)).isFile()) fs.copyFileSync(path.join(KOK, "site", f), path.join(dizin, f));
+  for (const f of fs.readdirSync(path.join(KOK, "site")))
+    if (!/^(uygulama|sozluk-en|parca-.*)\.js$/.test(f) && fs.statSync(path.join(KOK, "site", f)).isFile())
+      fs.copyFileSync(path.join(KOK, "site", f), path.join(dizin, f));
   require("../araclar/derle").derle({ outdir: dizin, kucult: false });
   return (_site = dizin);
 }
@@ -64,7 +72,7 @@ function appYukle() {
         if (p === "body" || p === "documentElement") return sahteEl();
         return () => sahteEl();
       },
-    },
+    }
   );
   const bag = {
     document,
@@ -141,8 +149,12 @@ async function workerYukle() {
   };
   const cagir = async (govde, { ip = "1.2.3.4", org = ORG } = {}) => {
     const r = await mod.default.fetch(
-      new Request("https://w/", { method: "POST", headers: { Origin: org, "CF-Connecting-IP": ip, "content-type": "application/json" }, body: JSON.stringify(govde) }),
-      env,
+      new Request("https://w/", {
+        method: "POST",
+        headers: { Origin: org, "CF-Connecting-IP": ip, "content-type": "application/json" },
+        body: JSON.stringify(govde),
+      }),
+      env
     );
     return { s: r.status, j: await r.json().catch(() => ({})) };
   };

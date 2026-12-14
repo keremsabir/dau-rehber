@@ -27,9 +27,7 @@ const setMsg = (h) => {
 };
 
 const boyutVektoru = (a) => {
-  const v = (a || [])
-    .slice(0, 14)
-    .map((x) => (x == null || x === "" || !isFinite(+x) ? 4 : Math.max(0, Math.min(9, Math.round(+x)))));
+  const v = (a || []).slice(0, 14).map((x) => (x == null || x === "" || !isFinite(+x) ? 4 : Math.max(0, Math.min(9, Math.round(+x)))));
   while (v.length < 14) v.push(4);
   return v;
 };

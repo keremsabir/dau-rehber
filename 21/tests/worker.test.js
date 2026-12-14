@@ -137,7 +137,7 @@ test("yönetici oturumu: doğru parola jeton verir; jeton parolayı içermez, ba
   assert.equal((await c.cagir({ stats: 1, ses: l.j.ses }, { ip: "8.8.8.8" })).s, 403, "jeton IP'ye bağlı");
   assert.equal((await c.cagir({ stats: 1, owner: "sahip-sifre" }, { ip: "7.7.7.7" })).s, 403, "ham parola artık kabul edilmez");
   const [ex, sg] = l.j.ses.split(".");
-  assert.equal((await c.cagir({ stats: 1, ses: (+ex - 8000) + "." + sg }, { ip: "7.7.7.7" })).s, 403, "süresi/içeriği değişen jeton geçersiz");
+  assert.equal((await c.cagir({ stats: 1, ses: +ex - 8000 + "." + sg }, { ip: "7.7.7.7" })).s, 403, "süresi/içeriği değişen jeton geçersiz");
   assert.equal((await c.cagir({ login: "yanlis" }, { ip: "9.9.9.9" })).j.ok, false);
   c.geri();
 });

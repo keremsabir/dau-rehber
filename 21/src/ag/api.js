@@ -18,7 +18,10 @@ try {
 } catch {}
 
 // İngilizce arayüzde AI'dan İngilizce cevap istenir (JSON anahtarları ve verilen bölüm adları aynen kalır)
-const LANG_NOT = LANG === "en" ? "\n\nIMPORTANT: The student uses the English interface. Write every text value in your JSON answer in clear, simple English. Keep JSON keys exactly as specified, and copy program names exactly as they are given in this prompt." : "";
+const LANG_NOT =
+  LANG === "en"
+    ? "\n\nIMPORTANT: The student uses the English interface. Write every text value in your JSON answer in clear, simple English. Keep JSON keys exactly as specified, and copy program names exactly as they are given in this prompt."
+    : "";
 
 async function callApi(p) {
   istekAdimi++;
@@ -39,19 +42,13 @@ async function callApi(p) {
   if (!r.ok)
     throw {
       code: "err",
-      message:
-        "HTTP " +
-        r.status +
-        " · " +
-        (d.error || "") +
-        (d.status ? " · DeepSeek " + d.status : "") +
-        (d.detail ? " · " + d.detail : ""),
+      message: "HTTP " + r.status + " · " + (d.error || "") + (d.status ? " · DeepSeek " + d.status : "") + (d.detail ? " · " + d.detail : ""),
     };
   if (d.token) istekJetonu = d.token;
   return JSON.parse(
     String(d.content)
       .replace(/```json|```/g, "")
-      .trim(),
+      .trim()
   );
 }
 
@@ -59,7 +56,12 @@ async function callApi(p) {
 async function beginApi() {
   let r;
   try {
-    r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ begin: true, ses: yoneticiOturumu }), signal: AbortSignal.timeout(30000) });
+    r = await fetch(API, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ begin: true, ses: yoneticiOturumu }),
+      signal: AbortSignal.timeout(30000),
+    });
   } catch (x) {
     throw { code: x && x.name == "TimeoutError" ? "timeout" : "net", message: "sunucuya bağlanılamadı." };
   }
@@ -75,16 +77,14 @@ function fail(e) {
   const c = e.code,
     t =
       c == "limit"
-        ? "12 saatlik 3 değerlendirme hakkını kullandın. Yaklaşık " +
-          Math.max(1, Math.ceil((e.retry || 0) / 3600)) +
-          " saat sonra tekrar deneyebilirsin."
+        ? "12 saatlik 3 değerlendirme hakkını kullandın. Yaklaşık " + Math.max(1, Math.ceil((e.retry || 0) / 3600)) + " saat sonra tekrar deneyebilirsin."
         : c == "daily"
           ? "Bugünlük genel kota doldu, yarın tekrar dene."
           : c == "timeout"
             ? "Sunucu zamanında cevap vermedi. Biraz bekleyip tekrar dene."
             : c == "token"
               ? "Oturumun süresi doldu. Sayfayı yenileyip baştan başlaman gerekiyor."
-            : "Bir sorun oluştu, tekrar dene.";
+              : "Bir sorun oluştu, tekrar dene.";
   const en = c == "net" ? "ern" : c == "timeout" ? "ert" : ["limit", "daily", "token"].includes(c) ? "" : "erx";
   if (en) olayGonder(en);
   setMsg(
@@ -92,7 +92,7 @@ function fail(e) {
       htmlKacis(t) +
       "</span><br><small>Teknik ayrıntı: " +
       htmlKacis((e.label || "?") + " / " + (c || "hata") + (e.message ? " · " + e.message : "")) +
-      "</small>",
+      "</small>"
   );
 }
 

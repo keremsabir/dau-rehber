@@ -17,21 +17,31 @@ test("her bölümün ve bilgi listesindeki her programın kısa kartı (BK) var"
 });
 
 test("puan tablosundaki her ad bölüm listesinde var; puanlar makul aralıkta", () => {
-  Object.keys(T.PT).forEach((id) => assert.ok(T.P.find((p) => p.id == id), "listede yok: " + id));
+  Object.keys(T.PT).forEach((id) =>
+    assert.ok(
+      T.P.find((p) => p.id == id),
+      "listede yok: " + id
+    )
+  );
   Object.values(T.PT).forEach((e) =>
     e.v.forEach((r) => {
       [r.b, r.u < 1e9 ? r.u : NaN].forEach((x) => {
         if (!isNaN(x)) assert.ok(x > 100 && x < 560, "puan aralık dışı: " + x);
       });
       if (!isNaN(r.sb)) assert.ok(r.sb >= 1 && r.sb <= 3000000);
-    }),
+    })
   );
 });
 
 test("score(): benzer profil yüksek, uzak profil düşük puan alır", () => {
   const p = prog("Bilgisayar Mühendisliği");
   const benzer = T.score(p, p.v, [], null),
-    zit = T.score(p, p.v.map((x) => 9 - x), [], null);
+    zit = T.score(
+      p,
+      p.v.map((x) => 9 - x),
+      [],
+      null
+    );
   assert.ok(benzer > 85, "benzer: " + benzer);
   assert.ok(zit < benzer - 20, "zıt: " + zit);
   assert.ok(benzer <= 99 && zit >= 1);
@@ -83,8 +93,25 @@ test("closeCard(): yakın puanda uyarı, uzakta boş", () => {
   const a = prog("Bilgisayar Mühendisliği"),
     b = prog("Yazılım Mühendisliği");
   const kn = Array(14).fill(true);
-  assert.ok(T.closeCard([{ p: a, s: 80 }, { p: b, s: 79 }], kn).includes("birbirine çok yakın"));
-  assert.equal(T.closeCard([{ p: a, s: 80 }, { p: b, s: 70 }], kn), "");
+  assert.ok(
+    T.closeCard(
+      [
+        { p: a, s: 80 },
+        { p: b, s: 79 },
+      ],
+      kn
+    ).includes("birbirine çok yakın")
+  );
+  assert.equal(
+    T.closeCard(
+      [
+        { p: a, s: 80 },
+        { p: b, s: 70 },
+      ],
+      kn
+    ),
+    ""
+  );
 });
 
 test("esc(): HTML kaçışı", () => {
@@ -95,7 +122,10 @@ test("eleme grupları: her grubun tam 2 sorusu var, en az bir bölümü kapsıyo
   assert.equal(T.EG.length, 22);
   T.EG.forEach((g) => {
     assert.equal(g[2].length, 2, "soru sayısı: " + g[1]);
-    assert.ok(T.P.some((p) => g[0](p)), "hiçbir bölümü kapsamıyor: " + g[1]);
+    assert.ok(
+      T.P.some((p) => g[0](p)),
+      "hiçbir bölümü kapsamıyor: " + g[1]
+    );
   });
 });
 
@@ -121,7 +151,10 @@ test("hızlı yol: seçilen 5 ikili soru 14 boyutun hepsini kapsar", () => {
 test("yönetici aşama grafiği: düşüşü yüzde olarak gösterir, veri yoksa boş döner", () => {
   const { T } = appYukle();
   assert.equal(T.funnelHtml([{ start: 0 }]), "");
-  const h = T.funnelHtml([{ start: 10, qa: 8, fin: 5, res: 4 }, { start: 10, qa: 2, fin: 5, res: 0 }]);
+  const h = T.funnelHtml([
+    { start: 10, qa: 8, fin: 5, res: 4 },
+    { start: 10, qa: 2, fin: 5, res: 0 },
+  ]);
   assert.match(h, /Hangi aşamada bırakıyorlar/);
   assert.match(h, /önceki aşamadan %50 düştü/);
 });
@@ -139,10 +172,19 @@ test("'Zamanın nasıl geçtiğini anlamadığın işler' listesi 14 boyutun hep
   const { T } = appYukle();
   const say = Array(14).fill(0);
   T.CH.forEach(([, a]) => a.forEach((d) => say[d]++));
-  assert.ok(say.every((x) => x >= 1), "ölçülmeyen boyut: " + say.map((x, i) => (x ? "" : T.D[i])).filter(Boolean));
-  assert.ok(say.every((x) => x <= 6), "tek boyuta fazla ağırlık: " + say);
+  assert.ok(
+    say.every((x) => x >= 1),
+    "ölçülmeyen boyut: " + say.map((x, i) => (x ? "" : T.D[i])).filter(Boolean)
+  );
+  assert.ok(
+    say.every((x) => x <= 6),
+    "tek boyuta fazla ağırlık: " + say
+  );
   assert.ok(T.CH.length <= 28 && T.CHG.length === 7 && T.CHG.every(([, o]) => o.length === 4));
-  assert.ok(T.CH.every(([t, a, k]) => t.length <= 52 && a.length <= 2 && Object.keys(k).every((x) => T.SK[+x])), "seçenek kısa, en çok 2 boyuta bağlı, yetenekleri geçerli olmalı");
+  assert.ok(
+    T.CH.every(([t, a, k]) => t.length <= 52 && a.length <= 2 && Object.keys(k).every((x) => T.SK[+x])),
+    "seçenek kısa, en çok 2 boyuta bağlı, yetenekleri geçerli olmalı"
+  );
   assert.equal(new Set(T.CH.map((c) => c[0])).size, T.CH.length, "yinelenen seçenek");
 });
 
@@ -186,7 +228,9 @@ test("hayal kartı: güçlü yan, zorlayacak yan ve öneri üretir; kaçış kar
   const { T } = appYukle();
   const p = T.P.find((q) => q.n.startsWith("Diş Hekimliği"));
   T.S = { v: Array(14).fill(4), kn: Array(14).fill(true), al: ["sag"], pn: 0, pt: "", sr: 0, show: [], all: [], pool: [], lv: "LO", u: "TC" };
-  T.S.v[2] = 9; T.S.v[8] = 2; T.S.v[12] = 3;
+  T.S.v[2] = 9;
+  T.S.v[8] = 2;
+  T.S.v[12] = 3;
   const h = T.dreamCard({ p, s: 60 });
   assert.match(h, /Hayalin: Diş Hekimliği/);
   assert.match(h, /%60/);
@@ -201,7 +245,8 @@ test("çekirdek yetenek kapısı: İç Mimarlık için yaratıcılık çekirdekt
   const { T } = appYukle();
   const p = T.P.find((q) => q.n.startsWith("İç Mimarlık"));
   assert.ok(T.coreDims(p).includes(1), "yaratıcılık çekirdek olmalı");
-  const v = Array(14).fill(7), kn = Array(14).fill(true);
+  const v = Array(14).fill(7),
+    kn = Array(14).fill(true);
   v[1] = 2;
   let cs = T.coreState(p, v, kn);
   assert.equal(JSON.stringify(cs.low), "[1]");
@@ -211,14 +256,17 @@ test("çekirdek yetenek kapısı: İç Mimarlık için yaratıcılık çekirdekt
   assert.equal(JSON.stringify(cs.low), "[]");
   assert.equal(JSON.stringify(cs.unk), "[1]");
   assert.equal(T.corePen(cs), T.CORE_PEN_UNK);
-  v.fill(7); v[1] = 9; kn.fill(true);
+  v.fill(7);
+  v[1] = 9;
+  kn.fill(true);
   assert.equal(T.corePen(T.coreState(p, v, kn)), 0);
 });
 
 test("çekirdek kapısı: çalışma koşulu (T) boyutları çekirdek sayılmaz; ceza üst sınırı 45+8", () => {
   const { T } = appYukle();
   T.P.forEach((p) => T.coreDims(p).forEach((i) => assert.notEqual(T.GR[i], "T", p.n)));
-  const v = Array(14).fill(1), kn = Array(14).fill(true);
+  const v = Array(14).fill(1),
+    kn = Array(14).fill(true);
   T.P.forEach((p) => assert.ok(T.corePen(T.coreState(p, v, kn)) <= 45, p.n));
 });
 
@@ -227,7 +275,10 @@ test("olmazsa olmaz listesi: 92 bölümün hepsi tanımlı, boyutlar geçerli ve
   T.P.forEach((p) => {
     const r = T.REQ[p.n];
     assert.ok(r && r.length >= 1 && r.length <= 4, "eksik: " + p.n);
-    r.forEach((i) => { assert.ok(i >= 0 && i < 14 && T.GR[i] !== "T", p.n); assert.ok(T.CORE_SORU[i], p.n + " soru yok"); });
+    r.forEach((i) => {
+      assert.ok(i >= 0 && i < 14 && T.GR[i] !== "T", p.n);
+      assert.ok(T.CORE_SORU[i], p.n + " soru yok");
+    });
   });
   assert.equal(Object.keys(T.REQ).length, T.P.length);
 });
@@ -235,23 +286,36 @@ test("olmazsa olmaz listesi: 92 bölümün hepsi tanımlı, boyutlar geçerli ve
 test("sadece tek yönü güçlü öğrenci o mesleğe önerilmez: sayısalı 10 ama bilimi/detayı düşük → Fizik elenir; yaratıcı 9 ama sayısal/detay düşük → Mimarlık elenir", () => {
   const { T } = appYukle();
   const kn = Array(14).fill(true);
-  const fizik = T.P.find((q) => q.n === "Fizik"), mim = T.P.find((q) => q.n === "Mimarlık");
-  let v = Array(14).fill(5); v[0] = 10; v[7] = 2;
+  const fizik = T.P.find((q) => q.n === "Fizik"),
+    mim = T.P.find((q) => q.n === "Mimarlık");
+  let v = Array(14).fill(5);
+  v[0] = 10;
+  v[7] = 2;
   assert.ok(T.coreState(fizik, v, kn).low.length > 0);
-  v = Array(14).fill(5); v[1] = 9; v[0] = 2;
+  v = Array(14).fill(5);
+  v[1] = 9;
+  v[0] = 2;
   assert.ok(T.coreState(mim, v, kn).low.length > 0);
-  v = Array(14).fill(5); v[1] = 9;
+  v = Array(14).fill(5);
+  v[1] = 9;
   assert.equal(T.coreState(mim, v, kn).low.length, 0);
 });
 
 test("yetenek verisi: 92 bölümün hepsinin yetenek listesi var; indeksler geçerli; her istenen yetenek en az bir soruyla ölçülür", () => {
   const { T } = appYukle();
   const olculen = new Set();
-  T.FQ.forEach(([q, o]) => { assert.ok(q && o.length >= 2); o.forEach(([, w]) => Object.keys(w).forEach((s) => olculen.add(+s))); });
+  T.FQ.forEach(([q, o]) => {
+    assert.ok(q && o.length >= 2);
+    o.forEach(([, w]) => Object.keys(w).forEach((s) => olculen.add(+s)));
+  });
   T.P.forEach((p) => {
     const r = T.SKREQ[p.n];
     assert.ok(r && Object.keys(r).length >= 2, "yetenek yok: " + p.n);
-    Object.entries(r).forEach(([s, lv]) => { assert.ok(T.SK[+s], p.n); assert.ok(lv >= 4 && lv <= 9, p.n); assert.ok(olculen.has(+s), p.n + " için ölçen soru yok: " + T.SK[+s]); });
+    Object.entries(r).forEach(([s, lv]) => {
+      assert.ok(T.SK[+s], p.n);
+      assert.ok(lv >= 4 && lv <= 9, p.n);
+      assert.ok(olculen.has(+s), p.n + " için ölçen soru yok: " + T.SK[+s]);
+    });
   });
 });
 
@@ -286,7 +350,10 @@ test("kaçındıkların: geçerli boyut ve yetenekler, negatif ağırlık; sın�
     assert.ok(t.length <= 60);
     d.forEach((i) => assert.ok(i >= 0 && i < 14));
     assert.ok(Object.keys(k).length >= 1);
-    Object.entries(k).forEach(([s, w]) => { assert.ok(T.SK[+s]); assert.ok(w < 0); });
+    Object.entries(k).forEach(([s, w]) => {
+      assert.ok(T.SK[+s]);
+      assert.ok(w < 0);
+    });
   });
 });
 
@@ -298,7 +365,10 @@ test("kaçınma elemesi: kalabalık önünde konuşmaktan kaçınan öğrenciye 
   assert.ok(T.skState(hukuk).low.includes(6), "tartışma/savunma düşük sayılmalı");
   S.avc = [11];
   const r = T.exclReasons({ p: hukuk, cs: { low: [] }, sk: T.skState(hukuk) });
-  assert.ok(r.some((x) => /savunma/.test(x)), r.join(" | "));
+  assert.ok(
+    r.some((x) => /savunma/.test(x)),
+    r.join(" | ")
+  );
 });
 
 test("ortam soruları: bölüm adları geçerli, her seçenek ailenin içinden", () => {
@@ -394,7 +464,11 @@ test("regresyon: her bölümün kendi profili, kendi ilk 5'inde çıkar (T.C. ve
 
 test("regresyon: sabit örnek profiller beklenen aileden bölüm getirir", () => {
   const L = T.P.filter((p) => okU(p, "KKTC")),
-    ilk5 = (v) => L.map((q) => [q.n, T.score(q, v, [], null)]).sort((a, b) => b[1] - a[1]).slice(0, 5).map((x) => x[0]);
+    ilk5 = (v) =>
+      L.map((q) => [q.n, T.score(q, v, [], null)])
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map((x) => x[0]);
   const bil = ilk5(prog("Bilgisayar Mühendisliği").v);
   assert.ok(bil.includes("Bilgisayar Mühendisliği"));
   const sag = ilk5(prog("Hemşirelik").v);
@@ -416,7 +490,10 @@ test("regresyon: cevaplara gürültü eklenince doğru bölüm ilk 5'te kalır",
       L.forEach((p) => {
         for (let k = 0; k < 5; k++) {
           const v = p.v.map((x) => Math.max(0, Math.min(9, Math.round(x + (rnd() * 2 - 1) * +g))));
-          const r = L.map((q) => [q.n, T.score(q, v, [], null)]).sort((a, b) => b[1] - a[1]).slice(0, 5).map((x) => x[0]);
+          const r = L.map((q) => [q.n, T.score(q, v, [], null)])
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5)
+            .map((x) => x[0]);
           n++;
           if (r.includes(p.n)) isabet++;
         }
@@ -583,7 +660,13 @@ test("yazıdaki olumsuz ifadeler doğru boyuta gider: kalabalık, sosyal medya, 
     ["Yazmayı severim ama kod yazmaktan hoşlanmam", [5]],
     ["Bilgisayar oyunu oynarım ama kod yazmayı sevmem", [5]],
   ];
-  kacin.forEach(([c, beklenen]) => assert.deepEqual([...T.negDims(c)].sort((a, b) => a - b), beklenen, c));
+  kacin.forEach(([c, beklenen]) =>
+    assert.deepEqual(
+      [...T.negDims(c)].sort((a, b) => a - b),
+      beklenen,
+      c
+    )
+  );
   // zorlanma cümleleri kaçınma değil, yalnızca zayıflık sayılır
   assert.deepEqual([...T.weakDims("Matematikte zorlanırım")], [0]);
   assert.deepEqual([...T.weakDims("Kod yazarken zorlanırım")], [5]);

@@ -15,7 +15,7 @@ function csvOku(metin) {
   for (let i = 0; i < t.length; i++) {
     const c = t[i];
     if (tirnak) {
-      if (c === '"' && t[i + 1] === '"') (alan += '"', i++);
+      if (c === '"' && t[i + 1] === '"') ((alan += '"'), i++);
       else if (c === '"') tirnak = false;
       else alan += c;
     } else if (c === '"') tirnak = true;
@@ -24,7 +24,10 @@ function csvOku(metin) {
     else alan += c;
   }
   if (alan !== "" || satir.length) (satir.push(alan), sat.push(satir));
-  return sat.slice(1).map((s, i) => ({ no: i + 2, h: s.map((x) => x.trim()) })).filter((r) => r.h.some((x) => x));
+  return sat
+    .slice(1)
+    .map((s, i) => ({ no: i + 2, h: s.map((x) => x.trim()) }))
+    .filter((r) => r.h.some((x) => x));
 }
 // "360,33" -> "360.33"; "133.398" (binlik nokta) -> "133398"; boş kalabilir
 function sayi(x, sira) {
@@ -60,14 +63,25 @@ function coz({ yerlestirme, indirim, surum }, programAdlari) {
       u = sayi(up),
       sb = sayi(bs, 1),
       su = sayi(us, 1);
-    [["burslu puan", b, bp], ["ücretli puan", u, up], ["burslu sıra", sb, bs], ["ücretli sıra", su, us]].forEach(([n, v, ham]) => {
+    [
+      ["burslu puan", b, bp],
+      ["ücretli puan", u, up],
+      ["burslu sıra", sb, bs],
+      ["ücretli sıra", su, us],
+    ].forEach(([n, v, ham]) => {
       if (v === null) hata.push(`${yer}: ${ad}: ${n} sayı olmalı ("${ham}")`);
     });
     if (b === "" && u === "") hata.push(`${yer}: ${ad}: burslu ve ücretli puan ikisi de boş`);
-    [["burslu puan", b], ["ücretli puan", u]].forEach(([n, v]) => {
+    [
+      ["burslu puan", b],
+      ["ücretli puan", u],
+    ].forEach(([n, v]) => {
       if (v && (+v < 100 || +v > 560)) hata.push(`${yer}: ${ad}: ${n} ${v} makul aralıkta değil (100–560)`);
     });
-    [["burslu sıra", sb], ["ücretli sıra", su]].forEach(([n, v]) => {
+    [
+      ["burslu sıra", sb],
+      ["ücretli sıra", su],
+    ].forEach(([n, v]) => {
       if (v && (+v < 1 || +v > 3000000)) hata.push(`${yer}: ${ad}: ${n} ${v} makul aralıkta değil`);
     });
     if (b && u && +u > +b) uyari.push(`${yer}: ${ad}: ücretli puan (${u}) burslu puandan (${b}) yüksek; ters yazılmış olabilir`);
@@ -144,8 +158,17 @@ function fark(eski, yeni) {
     });
     em.forEach((_, k) => !ym.has(k) && out.push(`- ${basl}: ${k} silindi`));
   };
-  dene("yerleştirme", eski.puan, yeni.puan, (a) => `${a[0]} (${a[1]}${a[3] ? ", " + a[3] : ""})`, [[2, "puan türü", 0], [4, "burslu puan", 1], [5, "ücretli puan", 1], [6, "burslu sıra", 1], [7, "ücretli sıra", 1]]);
-  dene("indirim", eski.inf, yeni.inf, (a) => `${a[0]} (${a[1]})`, [[2, "puan türü", 0], [3, "indirim kodu", 0]]);
+  dene("yerleştirme", eski.puan, yeni.puan, (a) => `${a[0]} (${a[1]}${a[3] ? ", " + a[3] : ""})`, [
+    [2, "puan türü", 0],
+    [4, "burslu puan", 1],
+    [5, "ücretli puan", 1],
+    [6, "burslu sıra", 1],
+    [7, "ücretli sıra", 1],
+  ]);
+  dene("indirim", eski.inf, yeni.inf, (a) => `${a[0]} (${a[1]})`, [
+    [2, "puan türü", 0],
+    [3, "indirim kodu", 0],
+  ]);
   return out;
 }
 module.exports = { csvOku, sayi, coz, uret, eskiOku, fark };

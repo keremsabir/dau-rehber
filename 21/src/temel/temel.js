@@ -115,8 +115,7 @@ Tıbbi Görüntüleme Teknikleri|O|42663414882478`
   });
 
 const byId = (i) => document.getElementById(i),
-  htmlKacis = (s) =>
-    String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  htmlKacis = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 const bolumAdi = (p) => p.n + (p.l == "O" ? " (ön lisans)" : "");
 

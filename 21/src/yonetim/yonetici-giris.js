@@ -35,10 +35,7 @@ byId("pws").onclick = async () => {
       }),
       d = await r.json().catch(() => ({}));
     if (r.status == 429) {
-      byId("pwm").textContent =
-        "Çok fazla yanlış deneme. Yaklaşık " +
-        Math.max(1, Math.ceil((d.retry || 0) / 3600)) +
-        " saat sonra tekrar dene.";
+      byId("pwm").textContent = "Çok fazla yanlış deneme. Yaklaşık " + Math.max(1, Math.ceil((d.retry || 0) / 3600)) + " saat sonra tekrar dene.";
       return;
     }
     if (d.ok) {

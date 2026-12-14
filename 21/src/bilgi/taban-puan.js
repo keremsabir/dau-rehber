@@ -72,8 +72,6 @@ const chance = (p, pn, pt, sr) => {
 };
 
 const barajEtiketi = (p, sr, pt) =>
-  sr && BARAJ.some(([f, m, , t]) => f(p) && sr <= m && !(t && pt && pt !== t))
-    ? '<span class="tag ok">✓ Barajı geçtin</span>'
-    : "";
+  sr && BARAJ.some(([f, m, , t]) => f(p) && sr <= m && !(t && pt && pt !== t)) ? '<span class="tag ok">✓ Barajı geçtin</span>' : "";
 
 export { BARAJ, barajDurumu, barajEtiketi, chance, girisIhtimali, TABAN_PUANLARI };

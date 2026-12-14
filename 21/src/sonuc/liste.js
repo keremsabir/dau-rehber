@@ -3,9 +3,11 @@ import { oturumDurumu } from "../temel/durum.js";
 import { tierOf, uyumBandi } from "./sonuc-kartlari.js";
 
 // ===== Tercih sepeti: "Listeme ekle", sıralama, yazdırma. Liste yalnızca bu sayfa açıkken bellekte tutulur (cihaza kaydedilmez). =====
-const kucukDugmeStili = "margin:0 2px;width:auto;min-width:36px;min-height:36px;padding:4px 9px;font-size:.9rem;background:var(--sf);color:var(--tx);border:1px solid var(--bd);box-shadow:none";
+const kucukDugmeStili =
+  "margin:0 2px;width:auto;min-width:36px;min-height:36px;padding:4px 9px;font-size:.9rem;background:var(--sf);color:var(--tx);border:1px solid var(--bd);box-shadow:none";
 
-const pickBtn = (p) => `<button type="button" class="pkb noprint" data-pid="${htmlKacis(p.id)}" aria-pressed="false" style="${kucukDugmeStili};margin-top:10px;padding:8px 14px;font-size:.9rem">☆ Listeme ekle</button>`;
+const pickBtn = (p) =>
+  `<button type="button" class="pkb noprint" data-pid="${htmlKacis(p.id)}" aria-pressed="false" style="${kucukDugmeStili};margin-top:10px;padding:8px 14px;font-size:.9rem">☆ Listeme ekle</button>`;
 
 function listCard() {
   return `<div class="card pk lst" id="lstc"><h2>Tercih listem</h2><p class="mu noprint" id="lste">Henüz bölüm eklemedin. Kartlardaki "☆ Listeme ekle" düğmesine basarak beğendiklerini buraya biriktir, sırasını değiştir ve yazdır.</p><ol id="lstl" style="padding-left:1.3em"></ol><p class="mu" id="lstn" style="display:none"><small>Bu liste yönlendirme amaçlıdır; kontenjan, ücret ve başvuru şartlarını okuldan doğrula.</small></p><div class="noprint" id="lsta" style="display:none;gap:8px;margin-top:8px"><button type="button" data-a="print" style="margin:0">Listemi yazdır</button><button type="button" data-a="copy" style="margin:0;background:var(--sf);color:var(--tx);border:1px solid var(--bd);box-shadow:none">Kopyala</button></div><div id="lstm" class="mu noprint" role="status" aria-live="polite"></div></div>`;
@@ -18,7 +20,13 @@ function pickText() {
       t = tierOf(p);
     return i + 1 + ". " + bolumAdi(p) + " — " + uyumBandi(x.s, x.p) + " (%" + x.s + ")" + (t ? " · " + t : "");
   });
-  return "Tercih listem (" + new Date().toLocaleDateString("tr-TR") + ")\n" + l.join("\n") + "\n\nBu liste ilgi ve yetenek uyumunu gösterir; kabul ihtimali değildir. Kontenjan ve şartları okuldan doğrula.";
+  return (
+    "Tercih listem (" +
+    new Date().toLocaleDateString("tr-TR") +
+    ")\n" +
+    l.join("\n") +
+    "\n\nBu liste ilgi ve yetenek uyumunu gösterir; kabul ihtimali değildir. Kontenjan ve şartları okuldan doğrula."
+  );
 }
 
 function renderPick() {
@@ -44,7 +52,8 @@ function renderPick() {
     bar = document.createElement("button");
     bar.type = "button";
     bar.id = "lstbar";
-    bar.style.cssText = "position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto;margin:0;padding:10px 16px;border-radius:999px;z-index:20;display:none";
+    bar.style.cssText =
+      "position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto;margin:0;padding:10px 16px;border-radius:999px;z-index:20;display:none";
     bar.onclick = () => byId("lstc") && byId("lstc").scrollIntoView({ behavior: "smooth", block: "center" });
     document.body.appendChild(bar);
   }

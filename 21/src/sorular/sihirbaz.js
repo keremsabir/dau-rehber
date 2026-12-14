@@ -1,7 +1,17 @@
 import { ALAN } from "./alan.js";
 import { byId, htmlKacis } from "../temel/temel.js";
 import { oturumDurumu } from "../temel/durum.js";
-import { AV_MAX, CH_MAX, HAYALET_DUGME_STILI, IKILI_SORULAR, KACINILANLAR, KENDINI_DEGERLENDIRME, MEZUNIYET_ONCELIKLERI, SECIM_GRUPLARI, SECIMLER } from "./sorular.js";
+import {
+  AV_MAX,
+  CH_MAX,
+  HAYALET_DUGME_STILI,
+  IKILI_SORULAR,
+  KACINILANLAR,
+  KENDINI_DEGERLENDIRME,
+  MEZUNIYET_ONCELIKLERI,
+  SECIM_GRUPLARI,
+  SECIMLER,
+} from "./sorular.js";
 
 const wnav = (skip) =>
   `<div style="display:flex;gap:8px;margin-top:14px"><button type="button" data-go="back" style="${HAYALET_DUGME_STILI}">Geri</button>${skip ? `<button type="button" data-go="next" style="${HAYALET_DUGME_STILI}">${skip}</button>` : ""}</div>`;
@@ -18,9 +28,7 @@ function sihirbazKur(root, o) {
     i = Math.max(0, Math.min(st.length - 1, k));
     [...root.querySelectorAll(".st")].forEach((e) => (e.style.display = e == st[i] ? "" : "none"));
     root.querySelectorAll("[data-go=back]").forEach((b) => (b.style.visibility = i ? "visible" : "hidden"));
-    if (o.prog)
-      o.prog.textContent =
-        o.fin && i == st.length - 1 ? "Son adım" : "Soru " + (i + 1) + " / " + (o.fin ? st.length - 1 : st.length);
+    if (o.prog) o.prog.textContent = o.fin && i == st.length - 1 ? "Son adım" : "Soru " + (i + 1) + " / " + (o.fin ? st.length - 1 : st.length);
     const dir = i < last ? -1 : 1,
       last0 = last;
     last = i;
@@ -59,11 +67,121 @@ function sihirbazKur(root, o) {
 // Detaylı yolda eklenen sorular. Hepsi dokunarak cevaplanır; her seçenek [boyut, ağırlık] çiftlerine bağlıdır.
 // m: çoklu seçim; L/W: satır başına 3 seçenek ve her birinin ağırlığı; r: [satır metni, boyut]; e: yalnızca bilgi (puana girmez).
 const DETAY_SORULARI = [
-  { m: 1, q: "Okulda hangi dersleri seviyorsun?", h: "Birden fazla seçebilirsin.", o: [["Matematik", [[0, 2]]], ["Fizik", [[0, 2], [7, 1]]], ["Kimya veya Biyoloji", [[7, 2]]], ["Edebiyat veya Türkçe", [[4, 2]]], ["Tarih, coğrafya veya felsefe", [[4, 2]]], ["Yabancı dil", [[4, 1], [11, 1]]], ["Bilişim", [[5, 2]]], ["Resim veya müzik", [[1, 2]]], ["Beden eğitimi", [[13, 2]]]] },
-  { q: "Şu konularda ne kadar iyisin?", h: "Her satırda sana en yakın olanı seç.", L: ["İyiyim", "Orta", "Zorlanırım"], W: [3, 0, -2], r: [["Matematik ve problem çözme", 0], ["Yazı yazma ve anlatma", 4], ["Çizim, tasarım, hayal gücü", 1], ["Elle ve teknik işler", 3]] },
-  { q: "Şunları yapmak sana nasıl gelir?", h: "Her satırda birini seç.", L: ["Sorun değil", "Olur", "İstemem"], W: [3, 0, -2], r: [["Kalabalık önünde konuşmak", 11], ["Yoğun ders ve sınav temposu", 8], ["Gün boyu ayakta veya fiziksel iş", 13], ["Hasta, çocuk gibi insanlarla birebir ilgilenmek", 2], ["Çok titiz çalışıp hata bırakmamak", 12]] },
-  { m: 1, q: "Mezun olunca nerede çalıştığını hayal edersin?", h: "Birden fazla seçebilirsin.", o: [["Ofiste, ekran başında", [[12, 1], [5, 1]]], ["Hastane veya klinikte", [[2, 2], [12, 1]]], ["Okulda, sınıfta", [[2, 2], [11, 1]]], ["Laboratuvar veya atölyede", [[7, 2], [3, 1]]], ["Sahada, şantiyede, dışarıda", [[10, 2], [13, 1]]], ["Otel, restoran, havalimanında", [[2, 2], [9, 1]]], ["Stüdyo, sahne, medyada", [[1, 2], [11, 1]]]] },
-  { e: 1, q: "Derslerin İngilizce olması senin için…", h: "Bu cevap puanı değiştirmez; yapay zekâ yorumunda dikkate alınabilir.", L: ["Rahatım", "Zorlanırım ama olur", "İstemem"] },
+  {
+    m: 1,
+    q: "Okulda hangi dersleri seviyorsun?",
+    h: "Birden fazla seçebilirsin.",
+    o: [
+      ["Matematik", [[0, 2]]],
+      [
+        "Fizik",
+        [
+          [0, 2],
+          [7, 1],
+        ],
+      ],
+      ["Kimya veya Biyoloji", [[7, 2]]],
+      ["Edebiyat veya Türkçe", [[4, 2]]],
+      ["Tarih, coğrafya veya felsefe", [[4, 2]]],
+      [
+        "Yabancı dil",
+        [
+          [4, 1],
+          [11, 1],
+        ],
+      ],
+      ["Bilişim", [[5, 2]]],
+      ["Resim veya müzik", [[1, 2]]],
+      ["Beden eğitimi", [[13, 2]]],
+    ],
+  },
+  {
+    q: "Şu konularda ne kadar iyisin?",
+    h: "Her satırda sana en yakın olanı seç.",
+    L: ["İyiyim", "Orta", "Zorlanırım"],
+    W: [3, 0, -2],
+    r: [
+      ["Matematik ve problem çözme", 0],
+      ["Yazı yazma ve anlatma", 4],
+      ["Çizim, tasarım, hayal gücü", 1],
+      ["Elle ve teknik işler", 3],
+    ],
+  },
+  {
+    q: "Şunları yapmak sana nasıl gelir?",
+    h: "Her satırda birini seç.",
+    L: ["Sorun değil", "Olur", "İstemem"],
+    W: [3, 0, -2],
+    r: [
+      ["Kalabalık önünde konuşmak", 11],
+      ["Yoğun ders ve sınav temposu", 8],
+      ["Gün boyu ayakta veya fiziksel iş", 13],
+      ["Hasta, çocuk gibi insanlarla birebir ilgilenmek", 2],
+      ["Çok titiz çalışıp hata bırakmamak", 12],
+    ],
+  },
+  {
+    m: 1,
+    q: "Mezun olunca nerede çalıştığını hayal edersin?",
+    h: "Birden fazla seçebilirsin.",
+    o: [
+      [
+        "Ofiste, ekran başında",
+        [
+          [12, 1],
+          [5, 1],
+        ],
+      ],
+      [
+        "Hastane veya klinikte",
+        [
+          [2, 2],
+          [12, 1],
+        ],
+      ],
+      [
+        "Okulda, sınıfta",
+        [
+          [2, 2],
+          [11, 1],
+        ],
+      ],
+      [
+        "Laboratuvar veya atölyede",
+        [
+          [7, 2],
+          [3, 1],
+        ],
+      ],
+      [
+        "Sahada, şantiyede, dışarıda",
+        [
+          [10, 2],
+          [13, 1],
+        ],
+      ],
+      [
+        "Otel, restoran, havalimanında",
+        [
+          [2, 2],
+          [9, 1],
+        ],
+      ],
+      [
+        "Stüdyo, sahne, medyada",
+        [
+          [1, 2],
+          [11, 1],
+        ],
+      ],
+    ],
+  },
+  {
+    e: 1,
+    q: "Derslerin İngilizce olması senin için…",
+    h: "Bu cevap puanı değiştirmez; yapay zekâ yorumunda dikkate alınabilir.",
+    L: ["Rahatım", "Zorlanırım ama olur", "İstemem"],
+  },
 ];
 
 const dqHtml = (rd, q) =>
@@ -109,8 +227,7 @@ const initQaMode = (q) => {
 };
 
 const qaHtml = () => {
-  const rd = (n, v, t) =>
-      `<label class="rd" style="min-height:56px"><input type="radio" name="${n}" value="${v}">${htmlKacis(t)}</label>`,
+  const rd = (n, v, t) => `<label class="rd" style="min-height:56px"><input type="radio" name="${n}" value="${v}">${htmlKacis(t)}</label>`,
     q = (t) => `<p style="font-weight:600;margin:0 0 10px">${htmlKacis(t)}</p>`,
     tx = (id, h) => `<textarea id="${id}" style="min-height:${h}px"></textarea>`;
   return (
@@ -123,15 +240,20 @@ const qaHtml = () => {
       : `<div class="st">${q("Bunlarda ne kadar iyisin?")}<p class="mu"><small>Yazı yazmadığın için bu adım sonucu en çok belirleyen kısım. Her satırda sana en yakın olanı seç; emin olmadıklarını boş bırakabilirsin.</small></p>` +
         KENDINI_DEGERLENDIRME.map(
           (t, i) =>
-            `<div class="qb" style="margin-bottom:8px"><div style="font-weight:600;margin-bottom:6px">${htmlKacis(t)}</div><div class="opts" style="grid-template-columns:repeat(5,1fr)">${rd("sa" + i, 0, "Hiç")}${rd("sa" + i, 1, "Az")}${rd("sa" + i, 2, "Orta")}${rd("sa" + i, 3, "İyi")}${rd("sa" + i, 4, "Çok")}</div></div>`,
+            `<div class="qb" style="margin-bottom:8px"><div style="font-weight:600;margin-bottom:6px">${htmlKacis(t)}</div><div class="opts" style="grid-template-columns:repeat(5,1fr)">${rd("sa" + i, 0, "Hiç")}${rd("sa" + i, 1, "Az")}${rd("sa" + i, 2, "Orta")}${rd("sa" + i, 3, "İyi")}${rd("sa" + i, 4, "Çok")}</div></div>`
         ).join("") +
         `${wnav("Devam")}</div>`) +
     IKILI_SORULAR.map(
       ([t, a, b], i) =>
-        `<div class="st" data-auto="1"${QUICK.includes(i) ? "" : ' data-d="1"'}>${q(t)}<div class="opts" style="grid-template-columns:1fr">${rd("ab" + i, 0, a[0])}${rd("ab" + i, 1, b[0])}</div>${wnav("Atla")}</div>`,
+        `<div class="st" data-auto="1"${QUICK.includes(i) ? "" : ' data-d="1"'}>${q(t)}<div class="opts" style="grid-template-columns:1fr">${rd("ab" + i, 0, a[0])}${rd("ab" + i, 1, b[0])}</div>${wnav("Atla")}</div>`
     ).join("") +
     `<div class="st">${q("Zamanın nasıl geçtiğini anlamadığın işler hangileri?")}<p class="mu"><small>En fazla ${CH_MAX} tane seç. <b id="chn">0/${CH_MAX}</b></small></p>` +
-    SECIM_GRUPLARI.map(([g, o]) => `<h3 class="chg">${htmlKacis(g)}</h3><div class="opts" style="grid-template-columns:repeat(2,1fr)">` + o.map(([t]) => `<label class="rd"><input type="checkbox" name="ch" value="${SECIMLER.findIndex((c) => c[0] == t)}">${htmlKacis(t)}</label>`).join("") + "</div>").join("") +
+    SECIM_GRUPLARI.map(
+      ([g, o]) =>
+        `<h3 class="chg">${htmlKacis(g)}</h3><div class="opts" style="grid-template-columns:repeat(2,1fr)">` +
+        o.map(([t]) => `<label class="rd"><input type="checkbox" name="ch" value="${SECIMLER.findIndex((c) => c[0] == t)}">${htmlKacis(t)}</label>`).join("") +
+        "</div>"
+    ).join("") +
     `${wnav("Devam")}</div>` +
     `<div class="st">${q("Bunlardan hangilerinden kaçınırsın?")}<p class="mu"><small>En fazla ${AV_MAX} seç, seçmek zorunda değilsin. Sana uymayan bölümleri elememize yardım eder. <b id="avn">0/${AV_MAX}</b></small></p><div class="opts" style="grid-template-columns:1fr">` +
     KACINILANLAR.map(([t], i) => `<label class="rd"><input type="checkbox" name="av" value="${i}">${htmlKacis(t)}</label>`).join("") +

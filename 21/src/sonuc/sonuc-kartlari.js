@@ -22,7 +22,12 @@ const dispS = (u) => (u <= 85 ? Math.round(u) : Math.min(SMAX, Math.round(85 + (
 const SMAX = 95; // ekranda gösterilen en yüksek uyum yüzdesi (%99 aşırı kesin görünüyordu)
 
 const uyumBandi = (s, p) => {
-    const b = oturumDurumu.bsd >= 8 && s >= oturumDurumu.bm + 1.5 * oturumDurumu.bsd ? "Çok uyumlu" : s >= oturumDurumu.bm + 0.5 * oturumDurumu.bsd ? "Uyumlu" : "Kısmen uyumlu";
+    const b =
+      oturumDurumu.bsd >= 8 && s >= oturumDurumu.bm + 1.5 * oturumDurumu.bsd
+        ? "Çok uyumlu"
+        : s >= oturumDurumu.bm + 0.5 * oturumDurumu.bsd
+          ? "Uyumlu"
+          : "Kısmen uyumlu";
     // sevmediğini belirttiğin alan bölümde yoğunsa ("Dikkat" uyarısı varsa) en üst etiket verilmez
     return b == "Çok uyumlu" && p && kacinilanBoyutlar.some((i) => (p.v[i] ?? 0) >= 6) ? "Uyumlu" : b;
   },
@@ -38,7 +43,8 @@ const tierTag = (p) => {
   return t ? `<span class="tag${t == "Güvenli" ? " ok" : ""}">${t}</span>` : "";
 };
 
-const simTag = (p) => (oturumDurumu.fm && oturumDurumu.fm.has(bolumAilesi(p)) ? `<span class="tag">${htmlKacis(bolumAdi(oturumDurumu.fm.get(bolumAilesi(p))))} benzeri</span>` : "");
+const simTag = (p) =>
+  oturumDurumu.fm && oturumDurumu.fm.has(bolumAilesi(p)) ? `<span class="tag">${htmlKacis(bolumAdi(oturumDurumu.fm.get(bolumAilesi(p))))} benzeri</span>` : "";
 
 function ortusmeCelisme(p) {
   const v = oturumDurumu.v,
@@ -63,10 +69,17 @@ function ortusmeCelisme(p) {
 }
 
 const whyHtml = (p) => {
-  const d = oturumDurumu.v.map((x, i) => [i, x, p.v[i] ?? 4]).filter(([i, x, pv]) => BOYUT_TURLERI[i] != "T" && oturumDurumu.kn[i] && x >= 6 && pv >= 6).sort((a, b) => Math.min(b[1], b[2]) - Math.min(a[1], a[2]) || b[1] - a[1]),
+  const d = oturumDurumu.v
+      .map((x, i) => [i, x, p.v[i] ?? 4])
+      .filter(([i, x, pv]) => BOYUT_TURLERI[i] != "T" && oturumDurumu.kn[i] && x >= 6 && pv >= 6)
+      .sort((a, b) => Math.min(b[1], b[2]) - Math.min(a[1], a[2]) || b[1] - a[1]),
     ev = d.find(([i]) => oturumDurumu.evd && oturumDurumu.evd[i]);
-  if (!d.length) return `<div class="is" style="margin-top:8px"><b>Neden bu bölüm?</b> Cevaplarında bu bölümle belirgin örtüşen bir yön çıkmadı; sıralama genel uyuma dayanıyor.</div>`;
-  const ad = d.slice(0, 2).map(([i]) => BOYUTLAR[i].toLocaleLowerCase("tr")).join(" ve ");
+  if (!d.length)
+    return `<div class="is" style="margin-top:8px"><b>Neden bu bölüm?</b> Cevaplarında bu bölümle belirgin örtüşen bir yön çıkmadı; sıralama genel uyuma dayanıyor.</div>`;
+  const ad = d
+    .slice(0, 2)
+    .map(([i]) => BOYUTLAR[i].toLocaleLowerCase("tr"))
+    .join(" ve ");
   return `<div class="is" style="margin-top:8px"><b>Neden bu bölüm?</b> ${ev ? `"${htmlKacis(String(oturumDurumu.evd[ev[0]]).slice(0, 80))}" cevabın ve ` : ""}${ev ? "diğer yanıtların" : "Yanıtların"} ${htmlKacis(ad)} alanlarında bölümün istediği düzeye yakın olduğunu gösteriyor.</div>`;
 };
 
@@ -76,7 +89,11 @@ const ovHtml = (p) => {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3)
       .map((a) => BOYUTLAR[a[0]]);
-  return whyHtml(p) + `<details class="mu" style="margin-top:8px"><summary><small>Ayrıntı: örtüşen yönler</small></summary>` + `<div class="mu" style="margin-top:8px"><div><b style="color:var(--ok)">En çok örtüşen:</b> ${o.ov.length ? htmlKacis(o.ov.join(", ")) : "belirgin yok"}</div><div><b style="color:var(--no)">En çok çatışan:</b> ${o.cf.length ? htmlKacis(o.cf.join(", ")) : "belirgin yok"}</div><div>Bölümde öne çıkanlar: ${htmlKacis(top.join(", "))}</div></div></details>`;
+  return (
+    whyHtml(p) +
+    `<details class="mu" style="margin-top:8px"><summary><small>Ayrıntı: örtüşen yönler</small></summary>` +
+    `<div class="mu" style="margin-top:8px"><div><b style="color:var(--ok)">En çok örtüşen:</b> ${o.ov.length ? htmlKacis(o.ov.join(", ")) : "belirgin yok"}</div><div><b style="color:var(--no)">En çok çatışan:</b> ${o.cf.length ? htmlKacis(o.cf.join(", ")) : "belirgin yok"}</div><div>Bölümde öne çıkanlar: ${htmlKacis(top.join(", "))}</div></div></details>`
+  );
 };
 
 const ocard = (p) =>
@@ -99,7 +116,7 @@ const profHtml = (v, kn, cur) =>
   `<div style="margin-top:12px"><b>İlgi, yetenek ve çalışma koşulu profilin</b> <small class="mu">Yanlış gördüğün çubuğu kaydır, sonra Yeniden hesapla'ya bas. Soluk satırlar için bilgi yetersizdi.</small><div style="margin:8px 0"><label for="cpS">Bölümle karşılaştır</label><select id="cpS">${oturumDurumu.show.map((x) => `<option value="${x.p.id}">${htmlKacis(bolumAdi(x.p))}</option>`).join("")}</select></div>` +
   BOYUTLAR.map(
     (n, i) =>
-      `<div style="display:grid;grid-template-columns:1.3fr 1.6fr 70px;gap:8px;align-items:center;margin:4px 0;opacity:${kn[i] ? 1 : 0.55}"><label for="pv${i}" style="margin:0;font-size:.85rem">${htmlKacis(n)}</label><input type="range" id="pv${i}" min="0" max="9" value="${v[i]}" style="padding:0;border:0;background:none"><small id="pp${i}">bölüm: ${cur.v[i] ?? 4}</small></div>`,
+      `<div style="display:grid;grid-template-columns:1.3fr 1.6fr 70px;gap:8px;align-items:center;margin:4px 0;opacity:${kn[i] ? 1 : 0.55}"><label for="pv${i}" style="margin:0;font-size:.85rem">${htmlKacis(n)}</label><input type="range" id="pv${i}" min="0" max="9" value="${v[i]}" style="padding:0;border:0;background:none"><small id="pp${i}">bölüm: ${cur.v[i] ?? 4}</small></div>`
   ).join("") +
   `<button id="recalc" style="margin-top:8px">Yeniden hesapla</button></div>`;
 
@@ -115,7 +132,7 @@ function bindProf() {
       (byId("pv" + i).oninput = (e) => {
         e.target.dataset.t = 1;
         e.target.parentNode.style.opacity = 1;
-      }),
+      })
   );
   byId("recalc").onclick = () => {
     oturumDurumu.ve = oturumDurumu.ve || [];
@@ -154,7 +171,7 @@ const bindFb = () => {
     b.onclick = () => {
       olayGonder(b.dataset.f);
       const c = byId("fbc");
-      if (c) c.innerHTML = "<h2>Teşekkürler</h2><p class=\"mu\">Geri bildirimin kaydedildi. Bu bilgi önerileri iyileştirmek için sayılıyor.</p>";
+      if (c) c.innerHTML = '<h2>Teşekkürler</h2><p class="mu">Geri bildirimin kaydedildi. Bu bilgi önerileri iyileştirmek için sayılıyor.</p>';
     };
   });
 };
@@ -171,4 +188,24 @@ const closeCard = (show, kn) => {
   return `<div class="card"><h2>İlk iki öneri birbirine çok yakın</h2><p><b>${htmlKacis(bolumAdi(a.p))}</b> ve <b>${htmlKacis(bolumAdi(b.p))}</b> senin profilinle neredeyse aynı uyumda (%${a.s} ve %${b.s}). Bu yüzden sıralamayı kesin sayma.${df.length ? " İkisini ayıran en belirgin fark: " + df.map((x) => "<b>" + htmlKacis(x.n) + "</b> (" + htmlKacis(bolumAdi(a.p)) + ": " + duzeyEtiketi(a.p.v[x.i] ?? 4) + ", " + htmlKacis(bolumAdi(b.p)) + ": " + duzeyEtiketi(b.p.v[x.i] ?? 4) + ")").join(" ve ") + ". Hangisini daha çok istediğini düşünmek kararı kolaylaştırır." : ""}</p></div>`;
 };
 
-export { bandTag, bindFb, bindProf, bkHtml, bolumAilesi, closeCard, dispS, duzeyEtiketi, fbCard, ocard, olayGonder, ortusmeCelisme, ovHtml, profHtml, simTag, tierCard, tierOf, tierTag, uyumBandi };
+export {
+  bandTag,
+  bindFb,
+  bindProf,
+  bkHtml,
+  bolumAilesi,
+  closeCard,
+  dispS,
+  duzeyEtiketi,
+  fbCard,
+  ocard,
+  olayGonder,
+  ortusmeCelisme,
+  ovHtml,
+  profHtml,
+  simTag,
+  tierCard,
+  tierOf,
+  tierTag,
+  uyumBandi,
+};

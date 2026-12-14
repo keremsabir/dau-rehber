@@ -35,17 +35,18 @@ function collect() {
   cs.forEach((c) => Object.entries(c[2] || {}).forEach(([k, w]) => (oturumDurumu.sk[k] = (oturumDurumu.sk[k] || 0) + w)));
   Object.entries((oturumDurumu.pr && oturumDurumu.pr.skx) || {}).forEach(([k, w]) => (oturumDurumu.sk[k] = (oturumDurumu.sk[k] || 0) + w));
   Object.entries(oturumDurumu.skF || {}).forEach(([k, w]) => (oturumDurumu.sk[k] = (oturumDurumu.sk[k] || 0) + w)); // ince soru cevapları (yeniden hesapta korunur)
-  [...document.querySelectorAll("input[name=av]:checked")].map((x) => KACINILANLAR[+x.value]).forEach((a) => {
-    a[1].forEach((d) => oturumDurumu.avc.push(d));
-    Object.entries(a[2]).forEach(([k, w]) => (oturumDurumu.sk[k] = (oturumDurumu.sk[k] || 0) + w));
-    ans.push({ soru: "Kaçındığı iş", cevap: a[0] });
-  });
-  if (cs.length)
-    ans.push({ soru: "Yaparken zamanın nasıl geçtiğini anlamadığın işler", cevap: cs.map((c) => c[0]).join(", ") });
+  [...document.querySelectorAll("input[name=av]:checked")]
+    .map((x) => KACINILANLAR[+x.value])
+    .forEach((a) => {
+      a[1].forEach((d) => oturumDurumu.avc.push(d));
+      Object.entries(a[2]).forEach(([k, w]) => (oturumDurumu.sk[k] = (oturumDurumu.sk[k] || 0) + w));
+      ans.push({ soru: "Kaçındığı iş", cevap: a[0] });
+    });
+  if (cs.length) ans.push({ soru: "Yaparken zamanın nasıl geçtiğini anlamadığın işler", cevap: cs.map((c) => c[0]).join(", ") });
   if (!oturumDurumu.t)
     oturumDurumu.ve = BOYUTLAR.map((_, i) => {
       const c = document.querySelector(`input[name=sa${i}]:checked`);
-      return c ? [1, 3, 5, 7, 9][+c.value] : (oturumDurumu.veCg || {})[i] ?? null;
+      return c ? [1, 3, 5, 7, 9][+c.value] : ((oturumDurumu.veCg || {})[i] ?? null);
     });
   oturumDurumu.en = -1;
   DETAY_SORULARI.forEach((g, gi) => {
@@ -78,7 +79,7 @@ function collect() {
     const w = tirnakTemizle(
       byId("sc" + i)
         .value.trim()
-        .slice(0, 700),
+        .slice(0, 700)
     );
     if (w) ans.push({ senaryo: q, yazili: w });
   });

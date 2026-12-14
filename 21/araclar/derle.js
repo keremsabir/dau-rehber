@@ -42,5 +42,7 @@ if (require.main === module) {
   const t = Date.now();
   derle({ kucult: !okunur });
   const boyut = (f) => (fs.statSync(path.join(KOK, "site", f)).size / 1024).toFixed(0) + " KB";
-  console.log(`Derlendi (${Date.now() - t} ms): site/uygulama.js ${boyut("uygulama.js")}, site/sozluk-en.js ${boyut("sozluk-en.js")}${okunur ? " [okunur]" : ""}`);
+  console.log(
+    `Derlendi (${Date.now() - t} ms): site/uygulama.js ${boyut("uygulama.js")}, site/sozluk-en.js ${boyut("sozluk-en.js")}${okunur ? " [okunur]" : ""}`
+  );
 }

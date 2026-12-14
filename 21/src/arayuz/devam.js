@@ -40,7 +40,9 @@ function readAns() {
   document.querySelectorAll("#qaw input[type=radio]:checked").forEach((x) => (a.r[x.name] = x.value));
   document.querySelectorAll("#qaw input[name=ch]:checked").forEach((x) => a.c.push(x.value));
   a.m = a.m || [];
-  document.querySelectorAll("#qaw input[name^=dqm]:checked,#qaw input[name=al]:checked,#qaw input[name=av]:checked").forEach((x) => a.m.push([x.name, x.value]));
+  document
+    .querySelectorAll("#qaw input[name^=dqm]:checked,#qaw input[name=al]:checked,#qaw input[name=av]:checked")
+    .forEach((x) => a.m.push([x.name, x.value]));
   document.querySelectorAll("#qaw textarea").forEach((x) => {
     if (x.value) a.t[x.id] = x.value;
   });
@@ -130,7 +132,7 @@ function initResume() {
   byId("qa").innerHTML =
     '<div class="card" id="rsm"><h2>' +
     (fresh ? "Yarım kalan değerlendirmen var" : "Önceki yazdıkların geri yüklendi") +
-    "</h2><p class=\"mu\">" +
+    '</h2><p class="mu">' +
     (fresh
       ? "Yaklaşık " + mins + " dakika önce başladığın değerlendirmeye, sorulara kaldığın yerden devam edebilirsin. Yeni hak harcanmaz."
       : "Sayfayı yenilesen de yazdıkların bu cihazda duruyor. İstersen silebilirsin.") +

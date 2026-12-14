@@ -24,7 +24,12 @@ const cmpOpts = (list, sel) => {
   const o = (x, i) => `<option value="${i}"${i == sel ? " selected" : ""}>${htmlKacis(bolumAdi(x.p))}</option>`,
     ilk = list.slice(0, CMP_ILK),
     son = list.slice(CMP_ILK);
-  return '<optgroup label="Önerilerin">' + ilk.map((x, i) => o(x, i)).join("") + "</optgroup>" + (son.length ? '<optgroup label="Diğer tüm bölümler">' + son.map((x, i) => o(x, i + CMP_ILK)).join("") + "</optgroup>" : "");
+  return (
+    '<optgroup label="Önerilerin">' +
+    ilk.map((x, i) => o(x, i)).join("") +
+    "</optgroup>" +
+    (son.length ? '<optgroup label="Diğer tüm bölümler">' + son.map((x, i) => o(x, i + CMP_ILK)).join("") + "</optgroup>" : "")
+  );
 };
 
 const cmpCard = (list) =>
@@ -71,7 +76,8 @@ function cmpRender() {
     .filter((r) => BOYUT_TURLERI[r.i] != "T" && (!kn || kn[r.i]))
     .sort((x, y) => y.d - x.d)
     .slice(0, 8);
-  const bar = (x) => `<div style="height:6px;border-radius:3px;background:var(--bd)"><div style="height:6px;border-radius:3px;background:var(--btn);width:${Math.max(4, Math.min(100, x * 11))}%"></div></div>`;
+  const bar = (x) =>
+    `<div style="height:6px;border-radius:3px;background:var(--bd)"><div style="height:6px;border-radius:3px;background:var(--btn);width:${Math.max(4, Math.min(100, x * 11))}%"></div></div>`;
   const ch = (x) => {
     const o = girisIhtimali(x.p, oturumDurumu.pn, oturumDurumu.pt, oturumDurumu.sr);
     return o ? htmlKacis(o.x) : "Puan/sıra girilmedi";
@@ -87,7 +93,7 @@ function cmpRender() {
     rows
       .map(
         (r) =>
-          `<tr><td style="padding:4px;border-top:1px solid var(--bd)"><b>${htmlKacis(r.n)}</b>${v ? `<br><small>sen: ${duzeyEtiketi(v[r.i] ?? 4)}</small>` : ""}</td><td style="padding:4px;border-top:1px solid var(--bd)">${bar(r.a)}<small>${duzeyEtiketi(r.a)}</small></td><td style="padding:4px;border-top:1px solid var(--bd)">${bar(r.b)}<small>${duzeyEtiketi(r.b)}</small></td></tr>`,
+          `<tr><td style="padding:4px;border-top:1px solid var(--bd)"><b>${htmlKacis(r.n)}</b>${v ? `<br><small>sen: ${duzeyEtiketi(v[r.i] ?? 4)}</small>` : ""}</td><td style="padding:4px;border-top:1px solid var(--bd)">${bar(r.a)}<small>${duzeyEtiketi(r.a)}</small></td><td style="padding:4px;border-top:1px solid var(--bd)">${bar(r.b)}<small>${duzeyEtiketi(r.b)}</small></td></tr>`
       )
       .join("") +
     '</table></div><p class="mu"><small>En çok ayrışan boyutlar gösterilir. "Yüksek" bölümün o özelliği çok istediği anlamına gelir.</small></p>';
@@ -116,7 +122,7 @@ function bindExtras(show, oth, v, kn) {
         await navigator.clipboard.writeText(tx);
         m.textContent = "Özet kopyalandı. İstediğin yere yapıştırabilirsin.";
       } catch {
-        m.innerHTML = "<small>Kopyalanamadı. Metni elle seçip kopyala:</small><pre style=\"white-space:pre-wrap\">" + htmlKacis(tx) + "</pre>";
+        m.innerHTML = '<small>Kopyalanamadı. Metni elle seçip kopyala:</small><pre style="white-space:pre-wrap">' + htmlKacis(tx) + "</pre>";
       }
     };
   });

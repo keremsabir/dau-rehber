@@ -5,7 +5,11 @@ import { aktifSihirbaz } from "../sorular/sihirbaz.js";
 import { finish } from "./sonuc.js";
 
 // ===== Sonuçtan sonra cevapları düzenleme =====
-const sigMain = () => [...document.querySelectorAll("#qaw input:checked")].map((x) => x.name + "=" + x.value).sort().join("|"),
+const sigMain = () =>
+    [...document.querySelectorAll("#qaw input:checked")]
+      .map((x) => x.name + "=" + x.value)
+      .sort()
+      .join("|"),
   sigText = () => [...document.querySelectorAll("#qaw textarea")].map((x) => x.value.trim()).join("|");
 
 function finEtiket() {
@@ -21,7 +25,9 @@ const edBar = () =>
   '">Cevaplarımı düzenle</button>' +
   (oturumDurumu.stale ? '<button type="button" id="rfbtn" style="width:auto;padding:8px 16px">Açıklamaları yenile</button>' : "") +
   "</div>" +
-  (oturumDurumu.stale ? '<p class="mu" style="margin:8px 0 0"><small>Açıklamalar eski cevaplarına göre. Yenilemek 1-2 yapay zekâ hakkı harcar. Yazılı kutuları değiştirdiysen yazdıkların yalnızca yenilerken hesaba katılır; sıralama biraz değişebilir.</small></p>' : "") +
+  (oturumDurumu.stale
+    ? '<p class="mu" style="margin:8px 0 0"><small>Açıklamalar eski cevaplarına göre. Yenilemek 1-2 yapay zekâ hakkı harcar. Yazılı kutuları değiştirdiysen yazdıkların yalnızca yenilerken hesaba katılır; sıralama biraz değişebilir.</small></p>'
+    : "") +
   "</div>";
 
 function bindEdit() {

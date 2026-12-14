@@ -21,7 +21,9 @@ try {
 }
 let adlar = null;
 try {
-  adlar = require("../tests/yardimci").appYukle().T.P.map((p) => p.n);
+  adlar = require("../tests/yardimci")
+    .appYukle()
+    .T.P.map((p) => p.n);
 } catch {}
 const r = coz(girdi, adlar);
 const eski = fs.existsSync(HEDEF) ? eskiOku(fs.readFileSync(HEDEF, "utf8")) : { puan: [], inf: [], surum: null };
@@ -36,7 +38,8 @@ if (r.hata.length) {
 const f = fark(eski, r);
 console.log("\nESKİ VERİYE GÖRE DEĞİŞİKLİKLER (" + f.length + "):");
 console.log(f.length ? f.map((x) => "  " + x).join("\n") : "  (değişiklik yok)");
-if (eski.surum && JSON.stringify(eski.surum) === JSON.stringify(r.surum) && f.length) console.log("\n⚠ Veri değişti ama surum.csv'deki tarih/ad aynı kaldı; güncelleme tarihini de değiştirmeyi unutma.");
+if (eski.surum && JSON.stringify(eski.surum) === JSON.stringify(r.surum) && f.length)
+  console.log("\n⚠ Veri değişti ama surum.csv'deki tarih/ad aynı kaldı; güncelleme tarihini de değiştirmeyi unutma.");
 const ayni = fs.existsSync(HEDEF) && fs.readFileSync(HEDEF, "utf8") === yeni;
 if (!yaz) {
   console.log(ayni ? "\n✅ Her şey temiz; src/veri/veri.js zaten güncel." : "\n✅ Kontrol temiz. Yazmak için: npm run veri-yaz");

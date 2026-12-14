@@ -39,10 +39,7 @@ const BOLUM_NOTLARI = [
     ["Mimarlık"],
     "Mimarlık Fakültesi broşürü: Mimarlık lisans programı MİAK ve NAAB akreditasyonlu; İç Mimarlık Türkçe ve İngilizce programları AQAS akreditasyonlu.",
   ],
-  [
-    ["Turizm", "Gastronomi"],
-    "2026 genel tanıtım broşürü: Shanghai Ranking’de Ağırlama ve Turizm Yönetimi alanında KKTC ve Türkiye’de 1. sırada.",
-  ],
+  [["Turizm", "Gastronomi"], "2026 genel tanıtım broşürü: Shanghai Ranking’de Ağırlama ve Turizm Yönetimi alanında KKTC ve Türkiye’de 1. sırada."],
 ];
 
 const bolumNotu = (n) =>
@@ -81,7 +78,7 @@ TEPDAD|Tıp Eğitimi Programları Değerlendirme ve Akreditasyon Derneği
 TPD|Türk Psikologlar Derneği
 DEDAK|Dil Eğitimi Değerlendirme ve Akreditasyon Kurulu`
     .split("\n")
-    .map((l) => l.split("|")),
+    .map((l) => l.split("|"))
 );
 
 // Program adı (regex) -> akreditasyonlar. Eşleştirme logoların tam adlarına göre alan bazında yapıldı.
@@ -98,10 +95,7 @@ const AKREDITASYON_KURALLARI = [
   [/^Tıp$/, "TEPDAD"],
   [/^(Hemşirelik|Fizyoterapi ve|Beslenme|Sağlık Yönetimi|Ebelik|Paramedik|Egzersiz)/, "SABAK AHPGS"],
   [/^Psikoloji$/, "TPD"],
-  [
-    /^(İşletme$|İktisat|Finans|Bankacılık|Muhasebe ve Finans|Pazarlama|İnsan Kaynakları|Uluslararası (Finans|Ticaret)|Yönetim Bilişim)/,
-    "FIBAA",
-  ],
+  [/^(İşletme$|İktisat|Finans|Bankacılık|Muhasebe ve Finans|Pazarlama|İnsan Kaynakları|Uluslararası (Finans|Ticaret)|Yönetim Bilişim)/, "FIBAA"],
   [/^(Turizm|Gastronomi|Rekreasyon|Sivil Havacılık|Aşçılık|Pastacılık)/, "TEDQUAL"],
 ];
 
@@ -110,12 +104,10 @@ const bolumAkreditasyonlari = (q) => [...new Set(AKREDITASYON_KURALLARI.filter((
 // Ad|L/O|puan türü (Y=özel yetenek)|ücretli indirim kodu: a=ilk 3 tercihe %75, 4-5. tercihe %50; b=ilk 3 tercihe %25; c=%75; n=ücretli kontenjan yok. "+" = %50 indirimli kontenjanda ilk 3 tercihe ek %25
 const INDIRIM_BILGISI = {};
 
-INF_RAW
-  .split("\n")
-  .forEach((l) => {
-    const [n, lv, t, c] = l.split("|");
-    INDIRIM_BILGISI[n + lv] = { n, l: lv, t, c };
-  });
+INF_RAW.split("\n").forEach((l) => {
+  const [n, lv, t, c] = l.split("|");
+  INDIRIM_BILGISI[n + lv] = { n, l: lv, t, c };
+});
 
 const PUAN_TURU_ADLARI = { SAY: "Sayısal", EA: "Eşit Ağırlık", SÖZ: "Sözel", DİL: "Dil", TYT: "TYT", Y: "Özel yetenek" };
 
@@ -140,10 +132,15 @@ const puanBicim = (x) => x.toFixed(2).replace(".", ","),
   sayiBicim = (x) => x.toLocaleString("tr-TR");
 
 const tabanSatirlari = (e) => {
-  if (!e || !e.v.length) return `<div style="margin-top:8px"><small>Bu program okulun yerleştirme tablosunda yer almıyor, yeni açılmış olabilir. Güncel bilgi için okula danış.</small></div>`;
-  const satir = (et, p, s) => `<div><span>${et}</span> ${isNaN(p) ? "–" : `<span>taban puan</span> ${puanBicim(p)}` + (isNaN(s) ? "" : ` · <span>başarı sırası</span> ${sayiBicim(s)}`)}</div>`;
+  if (!e || !e.v.length)
+    return `<div style="margin-top:8px"><small>Bu program okulun yerleştirme tablosunda yer almıyor, yeni açılmış olabilir. Güncel bilgi için okula danış.</small></div>`;
+  const satir = (et, p, s) =>
+    `<div><span>${et}</span> ${isNaN(p) ? "–" : `<span>taban puan</span> ${puanBicim(p)}` + (isNaN(s) ? "" : ` · <span>başarı sırası</span> ${sayiBicim(s)}`)}</div>`;
   const bloklar = e.v.map((v) => {
-    const uc = v.u < 1e9 ? satir("%50 indirimli veya ücretli:", v.u, v.su >= 0 ? v.su : NaN) : "<div><span>%50 indirimli veya ücretli:</span> <span>okul tablosunda değer yok</span></div>";
+    const uc =
+      v.u < 1e9
+        ? satir("%50 indirimli veya ücretli:", v.u, v.su >= 0 ? v.su : NaN)
+        : "<div><span>%50 indirimli veya ücretli:</span> <span>okul tablosunda değer yok</span></div>";
     return `${e.v.length > 1 && v.d ? `<div style="margin-top:6px"><b>${htmlKacis(v.d)}</b></div>` : ""}${satir("Burslu:", v.b, v.sb)}${uc}`;
   });
   return `<div style="margin-top:8px"><b>Taban puan ve başarı sırası</b></div>${bloklar.join("")}<small><span>Okul %50 indirimli ve ücretli kontenjanı tek sütunda yayınlıyor.</span></small>`;

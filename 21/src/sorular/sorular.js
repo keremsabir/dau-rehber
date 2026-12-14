@@ -169,48 +169,69 @@ const IKILI_SORULAR = [
 
 // Zamanın nasıl geçtiğini anlamadığın işler: 7 grup, her biri 4 somut seçenek. [metin, ilgi boyutları, {yetenek: ağırlık}]
 const SECIM_GRUPLARI = [
-  ["Bilgisayar ve teknik", [
-    ["Telefon uygulaması veya oyun yapmak (kod yazmak)", [5, 0], { 11: 2, 2: 2 }],
-    ["Küçük cihazların içini açıp nasıl çalıştığına bakmak", [5, 3], { 10: 2, 14: 1 }],
-    ["Motor, makine veya robotun nasıl çalıştığını anlamak", [3, 0], { 0: 1, 10: 1, 2: 1 }],
-    ["Rakam ve tablolara bakıp ne anlama geldiğini bulmak", [0, 12], { 12: 2, 1: 1 }],
-  ]],
-  ["Sayı ve bilim", [
-    ["Zor matematik problemleri çözmek", [0], { 1: 2, 2: 1 }],
-    ["Laboratuvarda kimya, biyoloji gibi deneyler yapmak", [7], { 13: 2 }],
-    ["Doğa, canlılar veya uzay hakkında araştırma yapmak", [7], { 13: 1, 3: 1 }],
-    ["Gelir, gider ve faturaları düzenli tutmak", [12, 0], { 20: 2 }],
-  ]],
-  ["Sağlık ve insan", [
-    ["Hasta, yaşlı veya yeni doğum yapmış birine bakmak", [2, 13], { 5: 2, 4: 1 }],
-    ["Acil durumda sakin kalıp ilk yardım yapmak", [2, 13], { 22: 2, 4: 1 }],
-    ["Vücudun ve hastalıkların nasıl işlediğini öğrenmek", [7], { 3: 2, 4: 1 }],
-    ["Sorunu olan birini dinleyip ona yol göstermek", [2], { 5: 2 }],
-  ]],
-  ["Yaratıcılık ve medya", [
-    ["Çizim yapmak, afiş veya görsel tasarlamak", [1], { 15: 2 }],
-    ["Bir bina veya odanın görünüşünü tasarlamak", [1, 3], { 0: 2, 15: 2 }],
-    ["Video çekip bir hikâye anlatmak", [1, 5], { 16: 2, 25: 1 }],
-    ["Müzik yapmak veya sahne almak", [1], { 24: 2, 25: 1 }],
-  ]],
-  ["İş ve hizmet", [
-    ["Bir ürünü satmak veya birini bir fikre ikna etmek", [6], { 19: 2 }],
-    ["Etkinlik planlayıp ekibe iş paylaştırmak", [6, 9], { 18: 2 }],
-    ["Gelen kişiyi karşılayıp memnun etmek", [2], { 27: 2 }],
-    ["Yemek veya tatlı yapmak", [3, 1], { 26: 2, 14: 1 }],
-  ]],
-  ["Dil, hukuk ve toplum", [
-    ["Bir konuda haklı olduğumu kanıtlarla savunmak", [11, 4], { 6: 2 }],
-    ["Uzun yazılar okuyup kendi yazımı yazmak", [4], { 7: 2, 8: 2 }],
-    ["Yabancı dilde konuşup başka kültürleri tanımak", [4, 2], { 9: 2 }],
-    ["Çocuklarla ilgilenip onlara bir şey öğretmek", [2, 11], { 21: 2, 5: 1 }],
-  ]],
-  ["Çalışma tarzı", [
-    ["Spor yapmak veya açık havada çalışmak", [13, 10], { 23: 2, 17: 1 }],
-    ["Elimle dikkatli, küçük işler yapmak (tamir, maket)", [3], { 14: 3, 10: 1 }],
-    ["Küçük hataları bulup düzeltmek", [12], {}],
-    ["Zor bir konuyla uzun süre tek başıma uğraşmak", [8, 7], {}],
-  ]],
+  [
+    "Bilgisayar ve teknik",
+    [
+      ["Telefon uygulaması veya oyun yapmak (kod yazmak)", [5, 0], { 11: 2, 2: 2 }],
+      ["Küçük cihazların içini açıp nasıl çalıştığına bakmak", [5, 3], { 10: 2, 14: 1 }],
+      ["Motor, makine veya robotun nasıl çalıştığını anlamak", [3, 0], { 0: 1, 10: 1, 2: 1 }],
+      ["Rakam ve tablolara bakıp ne anlama geldiğini bulmak", [0, 12], { 12: 2, 1: 1 }],
+    ],
+  ],
+  [
+    "Sayı ve bilim",
+    [
+      ["Zor matematik problemleri çözmek", [0], { 1: 2, 2: 1 }],
+      ["Laboratuvarda kimya, biyoloji gibi deneyler yapmak", [7], { 13: 2 }],
+      ["Doğa, canlılar veya uzay hakkında araştırma yapmak", [7], { 13: 1, 3: 1 }],
+      ["Gelir, gider ve faturaları düzenli tutmak", [12, 0], { 20: 2 }],
+    ],
+  ],
+  [
+    "Sağlık ve insan",
+    [
+      ["Hasta, yaşlı veya yeni doğum yapmış birine bakmak", [2, 13], { 5: 2, 4: 1 }],
+      ["Acil durumda sakin kalıp ilk yardım yapmak", [2, 13], { 22: 2, 4: 1 }],
+      ["Vücudun ve hastalıkların nasıl işlediğini öğrenmek", [7], { 3: 2, 4: 1 }],
+      ["Sorunu olan birini dinleyip ona yol göstermek", [2], { 5: 2 }],
+    ],
+  ],
+  [
+    "Yaratıcılık ve medya",
+    [
+      ["Çizim yapmak, afiş veya görsel tasarlamak", [1], { 15: 2 }],
+      ["Bir bina veya odanın görünüşünü tasarlamak", [1, 3], { 0: 2, 15: 2 }],
+      ["Video çekip bir hikâye anlatmak", [1, 5], { 16: 2, 25: 1 }],
+      ["Müzik yapmak veya sahne almak", [1], { 24: 2, 25: 1 }],
+    ],
+  ],
+  [
+    "İş ve hizmet",
+    [
+      ["Bir ürünü satmak veya birini bir fikre ikna etmek", [6], { 19: 2 }],
+      ["Etkinlik planlayıp ekibe iş paylaştırmak", [6, 9], { 18: 2 }],
+      ["Gelen kişiyi karşılayıp memnun etmek", [2], { 27: 2 }],
+      ["Yemek veya tatlı yapmak", [3, 1], { 26: 2, 14: 1 }],
+    ],
+  ],
+  [
+    "Dil, hukuk ve toplum",
+    [
+      ["Bir konuda haklı olduğumu kanıtlarla savunmak", [11, 4], { 6: 2 }],
+      ["Uzun yazılar okuyup kendi yazımı yazmak", [4], { 7: 2, 8: 2 }],
+      ["Yabancı dilde konuşup başka kültürleri tanımak", [4, 2], { 9: 2 }],
+      ["Çocuklarla ilgilenip onlara bir şey öğretmek", [2, 11], { 21: 2, 5: 1 }],
+    ],
+  ],
+  [
+    "Çalışma tarzı",
+    [
+      ["Spor yapmak veya açık havada çalışmak", [13, 10], { 23: 2, 17: 1 }],
+      ["Elimle dikkatli, küçük işler yapmak (tamir, maket)", [3], { 14: 3, 10: 1 }],
+      ["Küçük hataları bulup düzeltmek", [12], {}],
+      ["Zor bir konuyla uzun süre tek başıma uğraşmak", [8, 7], {}],
+    ],
+  ],
 ];
 
 const SECIMLER = SECIM_GRUPLARI.flatMap(([, o]) => o);
@@ -237,7 +258,6 @@ const AV_MAX = 5;
 const MEZUNIYET_ONCELIKLERI = ["İyi maaş", "Akademik kariyer", "Kendi işimi kurmak", "Güvenli bir iş", "Yurt dışında çalışmak"];
 
 // Tek tek soru gösterimi (sihirbaz): .st adımlarını sırayla gösterir, data-auto olan adımda seçim yapılınca ilerler
-const HAYALET_DUGME_STILI =
-  "width:auto;padding:8px 16px;background:transparent;color:inherit;border:1px solid var(--bd);box-shadow:none;font-weight:400";
+const HAYALET_DUGME_STILI = "width:auto;padding:8px 16px;background:transparent;color:inherit;border:1px solid var(--bd);box-shadow:none;font-weight:400";
 
 export { AV_MAX, CH_MAX, HAYALET_DUGME_STILI, IKILI_SORULAR, KACINILANLAR, KENDINI_DEGERLENDIRME, MEZUNIYET_ONCELIKLERI, NOTEXT, SECIM_GRUPLARI, SECIMLER };

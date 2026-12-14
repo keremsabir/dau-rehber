@@ -22,7 +22,8 @@ function initA11y() {
     b.id = id;
     b.textContent = t;
     b.setAttribute("aria-label", lbl);
-    b.style.cssText = "margin:0;width:auto;min-width:44px;min-height:44px;padding:6px 10px;font-size:1rem;background:var(--sf);color:var(--tx);border:1px solid var(--bd);box-shadow:none";
+    b.style.cssText =
+      "margin:0;width:auto;min-width:44px;min-height:44px;padding:6px 10px;font-size:1rem;background:var(--sf);color:var(--tx);border:1px solid var(--bd);box-shadow:none";
     b.onclick = fn;
     bar.appendChild(b);
   };

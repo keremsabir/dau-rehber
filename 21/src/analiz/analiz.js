@@ -56,8 +56,7 @@ const BOYUT_KELIMELERI = [
 const CUMLE_BOLME = /[.!?;\n]+|(?<!\p{L})(?:ama|fakat|ancak|lakin)(?!\p{L})/u;
 
 // İSTEK (sevmiyorum, istemiyorum) kaçınma sayılır; YETENEK (yapamıyorum, zayıfım) yalnızca düşük puan verir, kaçınma değildir
-const OLUMSUZ_KALIP =
-    /sevm|sevem|hoşlanm|nefret|sıkıl|sıkıcı|sıkıy|sıkar|çekin|korku|(?<!\p{L})istem|tercih etm|ilgimi çekm|ilgilenm|berbat|bıktım/u,
+const OLUMSUZ_KALIP = /sevm|sevem|hoşlanm|nefret|sıkıl|sıkıcı|sıkıy|sıkar|çekin|korku|(?<!\p{L})istem|tercih etm|ilgimi çekm|ilgilenm|berbat|bıktım/u,
   ZAYIFLIK_KALIBI = /yapam|anlam(ıy|ay)|anlayam|iyi değil|kötüyüm|zayıf|zorlan|beceremi|başaram|yetersiz/u,
   OLUMLU_KALIP =
     /korkmuyor|korkmam|sıkılmıyor|sıkılmam|zorlanmıyor|zorlanmam|nefret etmiyor|nefret etmem|çekinmiyor|çekinmem|sorun değil|problemim yok|severim|seviyorum|hoşlanırım|bayılırım|merak ederim|ilgimi çeker/;

@@ -33,7 +33,7 @@ test("EN: kalıplar (yüzde, soru sayacı, bölüm listesi, zorlanma cümleleri)
   assert.equal(d.trEn("kod yazma sabrı yeteneğinde zorlanacağını söyledin."), "You said you would struggle with patience for writing code.");
   assert.equal(
     d.trEn("senin profilinle neredeyse aynı uyumda (%93 ve %91). Bu yüzden sıralamayı kesin sayma."),
-    "These two fit your profile almost equally (93% and 91%). So don't treat the order as definitive.",
+    "These two fit your profile almost equally (93% and 91%). So don't treat the order as definitive."
   );
   assert.equal(d.trEn("3 yıllık · Sayısal puan türü"), "3-year · Quantitative score type");
   assert.match(d.trEn("(Tıp: yüksek, Fizik: düşük) ve"), /^\(Medicine: high, Physics: low\) and$/);
@@ -96,7 +96,11 @@ test("EN: dil düğmesi sayfayı İngilizceye çevirir, geri TR'ye döner", { sk
       while ((n = w.nextNode())) if (/[çğıöşüÇĞİÖŞÜ]/.test(n.nodeValue) && !/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) o.push(n.nodeValue.trim());
       return o;
     });
-    assert.deepEqual(JSON.parse(JSON.stringify(kalan)).filter((x) => x && x != "MİAK"), [], "ana sayfada Türkçe metin kalmış");
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(kalan)).filter((x) => x && x != "MİAK"),
+      [],
+      "ana sayfada Türkçe metin kalmış"
+    );
     await pg.click("#lang");
     await pg.waitForLoadState();
     await pg.waitForTimeout(300);
@@ -118,6 +122,7 @@ test("EN: puana girmeyen soruların notu ve İngilizce 'İstemem' notu çevrili"
     .filter(Boolean);
   assert.ok(dugumler.length >= 2);
   dugumler.forEach((x) => assert.notEqual(d.trEn(x), x, "çevrilmemiş: " + x.slice(0, 50)));
-  const flat = 'Bu yüzden birçok bölüm sana uyuyor ve sıralama ayırt edici değil. Önceliğini belirlemek için "Hangi alanlar ilgini çekiyor?" sorusuna dikkatle cevap ver, sonra sonucu yenile.';
+  const flat =
+    'Bu yüzden birçok bölüm sana uyuyor ve sıralama ayırt edici değil. Önceliğini belirlemek için "Hangi alanlar ilgini çekiyor?" sorusuna dikkatle cevap ver, sonra sonucu yenile.';
   assert.notEqual(d.trEn(flat), flat);
 });

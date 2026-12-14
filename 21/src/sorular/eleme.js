@@ -17,8 +17,7 @@ const ELEME_GRUPLARI = [
   [
     (p) =>
       /^(Hemşirelik|Ebelik|Paramedik)/.test(p.n) ||
-      (p.l == "O" &&
-        /Ağız|Ameliyathane|Anestezi|Diyaliz|Fizyoterapi|Radyoterapi|İlk ve Acil|Ortopedik|Tıbbi Görüntüleme/.test(p.n)),
+      (p.l == "O" && /Ağız|Ameliyathane|Anestezi|Diyaliz|Fizyoterapi|Radyoterapi|İlk ve Acil|Ortopedik|Tıbbi Görüntüleme/.test(p.n)),
     "sag",
     [
       "Kan, yara, hasta bedeni ve acil durumlar karşısında rahat kalabileceğinden emin misin?",
@@ -28,18 +27,12 @@ const ELEME_GRUPLARI = [
   [
     (p) => /Aşçılık|Pastacılık|Gastronomi/.test(p.n),
     "mut",
-    [
-      "Sıcak, gürültülü ve dar bir mutfakta günde 8-10 saat ayakta çalışabilir misin?",
-      "Akşam, hafta sonu ve bayramlarda çalışmayı normal karşılar mısın?",
-    ],
+    ["Sıcak, gürültülü ve dar bir mutfakta günde 8-10 saat ayakta çalışabilir misin?", "Akşam, hafta sonu ve bayramlarda çalışmayı normal karşılar mısın?"],
   ],
   [
     (p) => /Turizm|Sivil Havacılık|Rekreasyon/.test(p.n),
     "tur",
-    [
-      "Yorgun ve sinirli olsan bile müşteriye güler yüzle hizmet verebilir misin?",
-      "Hafta sonu, bayram ve tatillerde çalışmayı kabul eder misin?",
-    ],
+    ["Yorgun ve sinirli olsan bile müşteriye güler yüzle hizmet verebilir misin?", "Hafta sonu, bayram ve tatillerde çalışmayı kabul eder misin?"],
   ],
   [
     (p) => p.l == "O",
@@ -84,10 +77,7 @@ const ELEME_GRUPLARI = [
   [
     (p) => /Mimarlık$/.test(p.n),
     "mim",
-    [
-      "Haftalarca süren çizim ve maket projelerine ve jüride eleştirilmeye hazır mısın?",
-      "Teslim öncesi geceleri stüdyoda geçirmeyi kabul eder misin?",
-    ],
+    ["Haftalarca süren çizim ve maket projelerine ve jüride eleştirilmeye hazır mısın?", "Teslim öncesi geceleri stüdyoda geçirmeyi kabul eder misin?"],
   ],
   [
     (p) => /^Hukuk/.test(p.n),
@@ -108,18 +98,12 @@ const ELEME_GRUPLARI = [
   [
     (p) => /^(Fizik|Kimya|Matematik ve|İstatistik ve|Aktüerya|Moleküler)/.test(p.n),
     "bas",
-    [
-      "Soyut ve teorik derslere (ispat, kuram) uzun süre çalışmaya hazır mısın?",
-      "Mezuniyetten sonra yüksek lisans veya akademik yolu da düşünür müsün?",
-    ],
+    ["Soyut ve teorik derslere (ispat, kuram) uzun süre çalışmaya hazır mısın?", "Mezuniyetten sonra yüksek lisans veya akademik yolu da düşünür müsün?"],
   ],
   [
     (p) => /^(Arkeoloji|Türk Dili)/.test(p.n),
     "hum",
-    [
-      "Haftada onlarca sayfa kitap ve makale okuyup yorumlamak sana keyif verir mi?",
-      "Mezuniyet sonrası iş alanlarının dar olabileceğini kabul eder misin?",
-    ],
+    ["Haftada onlarca sayfa kitap ve makale okuyup yorumlamak sana keyif verir mi?", "Mezuniyet sonrası iş alanlarının dar olabileceğini kabul eder misin?"],
   ],
   [
     (p) => /Mütercim/.test(p.n),
@@ -132,10 +116,7 @@ const ELEME_GRUPLARI = [
   [
     (p) => /^(Tıp|Diş Hekimliği|Eczacılık)$/.test(p.n),
     "tip",
-    [
-      "5-6 yıl boyunca yoğun ezber ve sınav temposuna dayanabilir misin?",
-      "Hasta, kan ve acil durumlarla her gün karşılaşmaya hazır mısın?",
-    ],
+    ["5-6 yıl boyunca yoğun ezber ve sınav temposuna dayanabilir misin?", "Hasta, kan ve acil durumlarla her gün karşılaşmaya hazır mısın?"],
   ],
   [
     (p) => /^(Fizyoterapi ve|Beslenme|Egzersiz)/.test(p.n),
@@ -212,9 +193,7 @@ const EGMAX = 3,
 
 const elNote = (p) => {
   const g = elemeGrubu(p);
-  return g && oturumDurumu.el && !(g[1] in oturumDurumu.el)
-    ? '<div class="mu"><small>Bu bölümün ön koşul soruları sorulmadı.</small></div>'
-    : "";
+  return g && oturumDurumu.el && !(g[1] in oturumDurumu.el) ? '<div class="mu"><small>Bu bölümün ön koşul soruları sorulmadı.</small></div>' : "";
 };
 
 // Tek tur: önerilen ilk bölümlerin en fazla 3 grubu, grup başına 2 soru (toplam en fazla 6)
@@ -240,12 +219,12 @@ function elGate(show) {
   const steps = G.flatMap((e, gi) =>
     e.g[2].map(
       (q, qi) =>
-        `<div class="st" data-auto="1"><small>${htmlKacis(e.ps.map(bolumAdi).join(", "))}</small><p style="font-weight:600;margin:8px 0 12px">${htmlKacis(q)}</p><div class="opts" style="grid-template-columns:repeat(2,1fr)">${["Evet", "Hayır"].map((a, ai) => `<label class="rd" style="min-height:56px"><input type="radio" name="el${gi}_${qi}" value="${ai}">${a}</label>`).join("")}</div>${wnav("Atla")}</div>`,
-    ),
+        `<div class="st" data-auto="1"><small>${htmlKacis(e.ps.map(bolumAdi).join(", "))}</small><p style="font-weight:600;margin:8px 0 12px">${htmlKacis(q)}</p><div class="opts" style="grid-template-columns:repeat(2,1fr)">${["Evet", "Hayır"].map((a, ai) => `<label class="rd" style="min-height:56px"><input type="radio" name="el${gi}_${qi}" value="${ai}">${a}</label>`).join("")}</div>${wnav("Atla")}</div>`
+    )
   );
   byId("qa").insertAdjacentHTML(
     "beforeend",
-    `<div class="card" id="el"><h2>Son eleme</h2><p class="mu" id="elp"></p><p class="mu"><small>Önerilen bölümlerin ön koşulları. Her "Hayır" bölümün puanını düşürür, iki "Hayır" bölümü öneri listesinden çıkarır. Atlayabilirsin.</small></p><div id="elw">${steps.join("")}</div><button id="fin2" style="display:none">Sonucu göster</button></div>`,
+    `<div class="card" id="el"><h2>Son eleme</h2><p class="mu" id="elp"></p><p class="mu"><small>Önerilen bölümlerin ön koşulları. Her "Hayır" bölümün puanını düşürür, iki "Hayır" bölümü öneri listesinden çıkarır. Atlayabilirsin.</small></p><div id="elw">${steps.join("")}</div><button id="fin2" style="display:none">Sonucu göster</button></div>`
   );
   byId("fin2").onclick = () => {
     G.forEach((e, gi) => {

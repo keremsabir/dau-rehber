@@ -10,14 +10,36 @@ const BAGLAM_SORULARI = [
   [
     "saglik",
     "Sağlıkta hangi ortamda çalışmak seni daha çok çeker?",
-    ["Tıp", "Diş Hekimliği", "Hemşirelik", "Ebelik", "Diyaliz", "Paramedik", "İlk ve Acil Yardım", "Anestezi", "Ameliyathane Hizmetleri", "Fizyoterapi ve Rehabilitasyon", "Fizyoterapi", "Ortopedik Protez ve Ortez", "Egzersiz ve Spor Bilimleri", "Ağız ve Diş Sağlığı", "Radyoterapi", "Tıbbi Görüntüleme Teknikleri", "Tıbbi Dökümantasyon ve Sekreterlik", "Sağlık Yönetimi"],
+    [
+      "Tıp",
+      "Diş Hekimliği",
+      "Hemşirelik",
+      "Ebelik",
+      "Diyaliz",
+      "Paramedik",
+      "İlk ve Acil Yardım",
+      "Anestezi",
+      "Ameliyathane Hizmetleri",
+      "Fizyoterapi ve Rehabilitasyon",
+      "Fizyoterapi",
+      "Ortopedik Protez ve Ortez",
+      "Egzersiz ve Spor Bilimleri",
+      "Ağız ve Diş Sağlığı",
+      "Radyoterapi",
+      "Tıbbi Görüntüleme Teknikleri",
+      "Tıbbi Dökümantasyon ve Sekreterlik",
+      "Sağlık Yönetimi",
+    ],
     [
       ["Doğum, anne ve yeni doğan bebekle", ["Ebelik"]],
       ["Hastane servisinde hastalara bakım vermek", ["Hemşirelik"]],
       ["Böbrek hastalarının makineyle uzun süreli tedavisinde", ["Diyaliz"]],
       ["Ambulansta, kaza veya acil durum yerinde", ["Paramedik", "İlk ve Acil Yardım"]],
       ["Ameliyat odasında hekime yardım etmek", ["Ameliyathane Hizmetleri", "Anestezi"]],
-      ["Hareket ve egzersizle iyileşmeye destek olmak", ["Fizyoterapi ve Rehabilitasyon", "Fizyoterapi", "Egzersiz ve Spor Bilimleri", "Ortopedik Protez ve Ortez"]],
+      [
+        "Hareket ve egzersizle iyileşmeye destek olmak",
+        ["Fizyoterapi ve Rehabilitasyon", "Fizyoterapi", "Egzersiz ve Spor Bilimleri", "Ortopedik Protez ve Ortez"],
+      ],
       ["Röntgen, tomografi, ışın tedavisi gibi cihazlarla", ["Tıbbi Görüntüleme Teknikleri", "Radyoterapi"]],
       ["Diş ve ağız sağlığıyla ilgilenmek", ["Ağız ve Diş Sağlığı", "Diş Hekimliği"]],
       ["Hekim olup hastalığı bulmak ve tedavi etmek", ["Tıp"]],
@@ -27,10 +49,33 @@ const BAGLAM_SORULARI = [
   [
     "bilisim",
     "Bilgisayarla ilgili hangi iş seni daha çok çeker?",
-    ["Bilgisayar Mühendisliği", "Yazılım Mühendisliği", "Yapay Zeka Mühendisliği", "Bilişim Sistemleri Mühendisliği", "Bilişim Sistemleri ve Teknolojileri", "Bilgi Güvenliği Teknolojisi", "Bilişim Güvenliği Teknolojisi", "Yönetim Bilişim Sistemleri", "Bilgisayar Programcılığı", "Bilgisayar Teknolojileri ve Programlama", "Kurumsal Bilişim Uzmanlığı", "Yapay Zeka Operatörlüğü", "Dijital Oyun Tasarımı", "Bilgisayar ve Öğretim Teknolojileri Öğretmenliği", "Matematik ve Bilgisayar Bilimleri", "İstatistik ve Bilgisayar Bilimleri"],
     [
-      ["Uygulama, site veya oyunun kodunu yazıp sıfırdan yapmak", ["Yazılım Mühendisliği", "Bilgisayar Mühendisliği", "Bilgisayar Programcılığı", "Bilgisayar Teknolojileri ve Programlama"]],
-      ["Verilerden öğrenen, tahmin yapan sistemler kurmak (yapay zekâ)", ["Yapay Zeka Mühendisliği", "İstatistik ve Bilgisayar Bilimleri", "Matematik ve Bilgisayar Bilimleri"]],
+      "Bilgisayar Mühendisliği",
+      "Yazılım Mühendisliği",
+      "Yapay Zeka Mühendisliği",
+      "Bilişim Sistemleri Mühendisliği",
+      "Bilişim Sistemleri ve Teknolojileri",
+      "Bilgi Güvenliği Teknolojisi",
+      "Bilişim Güvenliği Teknolojisi",
+      "Yönetim Bilişim Sistemleri",
+      "Bilgisayar Programcılığı",
+      "Bilgisayar Teknolojileri ve Programlama",
+      "Kurumsal Bilişim Uzmanlığı",
+      "Yapay Zeka Operatörlüğü",
+      "Dijital Oyun Tasarımı",
+      "Bilgisayar ve Öğretim Teknolojileri Öğretmenliği",
+      "Matematik ve Bilgisayar Bilimleri",
+      "İstatistik ve Bilgisayar Bilimleri",
+    ],
+    [
+      [
+        "Uygulama, site veya oyunun kodunu yazıp sıfırdan yapmak",
+        ["Yazılım Mühendisliği", "Bilgisayar Mühendisliği", "Bilgisayar Programcılığı", "Bilgisayar Teknolojileri ve Programlama"],
+      ],
+      [
+        "Verilerden öğrenen, tahmin yapan sistemler kurmak (yapay zekâ)",
+        ["Yapay Zeka Mühendisliği", "İstatistik ve Bilgisayar Bilimleri", "Matematik ve Bilgisayar Bilimleri"],
+      ],
       ["Hazır yapay zekâ araçlarını kullanıp işe yarar sonuç aldırmak", ["Yapay Zeka Operatörlüğü"]],
       ["Sistemleri ve ağları saldırılara karşı korumak", ["Bilgi Güvenliği Teknolojisi", "Bilişim Güvenliği Teknolojisi"]],
       ["Bir kurumun bilgisayar sistemlerini kurup çalışır tutmak", ["Kurumsal Bilişim Uzmanlığı", "Bilişim Sistemleri ve Teknolojileri"]],
@@ -66,7 +111,19 @@ const BAGLAM_SORULARI = [
   [
     "isletme",
     "İş dünyasında hangi iş seni daha çok çeker?",
-    ["İşletme", "İşletme Mühendisliği", "Pazarlama", "İnsan Kaynakları Yönetimi", "Uluslararası Ticaret ve İşletmecilik", "Finans, Bankacılık ve Sigortacılık", "Muhasebe ve Finans Yönetimi", "Muhasebe ve Vergi Uygulamaları", "İktisat", "Aktüerya Bilimleri", "Endüstri Mühendisliği"],
+    [
+      "İşletme",
+      "İşletme Mühendisliği",
+      "Pazarlama",
+      "İnsan Kaynakları Yönetimi",
+      "Uluslararası Ticaret ve İşletmecilik",
+      "Finans, Bankacılık ve Sigortacılık",
+      "Muhasebe ve Finans Yönetimi",
+      "Muhasebe ve Vergi Uygulamaları",
+      "İktisat",
+      "Aktüerya Bilimleri",
+      "Endüstri Mühendisliği",
+    ],
     [
       ["Bir ürünü veya markayı müşteriye tanıtıp satmak", ["Pazarlama"]],
       ["Çalışanları işe almak, işyeri düzenini kurmak", ["İnsan Kaynakları Yönetimi"]],
@@ -95,7 +152,22 @@ const BAGLAM_SORULARI = [
   [
     "muhendislik",
     "Mühendislikte hangi iş seni daha çok çeker?",
-    ["İnşaat Mühendisliği", "Makine Mühendisliği", "Mekatronik Mühendisliği", "Elektrik ve Elektronik Mühendisliği", "Elektronik ve Haberleşme Mühendisliği", "Elektrik ve Yenilenebilir Enerji Mühendisliği", "Enerji Sistemleri Mühendisliği", "Endüstri Mühendisliği", "İşletme Mühendisliği", "Biyomedikal Mühendisliği", "İnşaat Teknolojisi", "Harita ve Kadastro", "Elektrik ve Elektronik Teknolojisi", "Biyomedikal Cihaz Teknolojisi"],
+    [
+      "İnşaat Mühendisliği",
+      "Makine Mühendisliği",
+      "Mekatronik Mühendisliği",
+      "Elektrik ve Elektronik Mühendisliği",
+      "Elektronik ve Haberleşme Mühendisliği",
+      "Elektrik ve Yenilenebilir Enerji Mühendisliği",
+      "Enerji Sistemleri Mühendisliği",
+      "Endüstri Mühendisliği",
+      "İşletme Mühendisliği",
+      "Biyomedikal Mühendisliği",
+      "İnşaat Teknolojisi",
+      "Harita ve Kadastro",
+      "Elektrik ve Elektronik Teknolojisi",
+      "Biyomedikal Cihaz Teknolojisi",
+    ],
     [
       ["Bina, köprü ve yol gibi yapıların yapımını yönetmek", ["İnşaat Mühendisliği", "İnşaat Teknolojisi"]],
       ["Arazide ölçüm yapıp harita ve plan çıkarmak", ["Harita ve Kadastro"]],
@@ -112,7 +184,17 @@ const BAGLAM_SORULARI = [
   [
     "egitim",
     "Öğretmenlikte hangi iş seni daha çok çeker?",
-    ["Okul Öncesi Öğretmenliği", "Sınıf Öğretmenliği", "Özel Eğitim Öğretmenliği", "Türkçe Öğretmenliği", "İlköğretim Matematik Öğretmenliği", "İngilizce Öğretmenliği", "Müzik Öğretmenliği", "Bilgisayar ve Öğretim Teknolojileri Öğretmenliği", "Sosyal Bilgiler Öğretmenliği"],
+    [
+      "Okul Öncesi Öğretmenliği",
+      "Sınıf Öğretmenliği",
+      "Özel Eğitim Öğretmenliği",
+      "Türkçe Öğretmenliği",
+      "İlköğretim Matematik Öğretmenliği",
+      "İngilizce Öğretmenliği",
+      "Müzik Öğretmenliği",
+      "Bilgisayar ve Öğretim Teknolojileri Öğretmenliği",
+      "Sosyal Bilgiler Öğretmenliği",
+    ],
     [
       ["3-6 yaş çocuklarla oyun ve etkinlik yapmak", ["Okul Öncesi Öğretmenliği"]],
       ["İlkokulda bir sınıfa bütün temel dersleri öğretmek", ["Sınıf Öğretmenliği"]],
@@ -128,7 +210,15 @@ const BAGLAM_SORULARI = [
   [
     "turizm",
     "Yemek ve turizmde hangi iş seni daha çok çeker?",
-    ["Gastronomi ve Mutfak Sanatları", "Aşçılık", "Pastacılık ve Ekmekçilik", "Sivil Havacılık Kabin Hizmetleri", "Turizm ve Otel İşletmeciliği", "Turizm İşletmeciliği", "Rekreasyon"],
+    [
+      "Gastronomi ve Mutfak Sanatları",
+      "Aşçılık",
+      "Pastacılık ve Ekmekçilik",
+      "Sivil Havacılık Kabin Hizmetleri",
+      "Turizm ve Otel İşletmeciliği",
+      "Turizm İşletmeciliği",
+      "Rekreasyon",
+    ],
     [
       ["Mutfakta yoğun tempoda yemek pişirmek", ["Aşçılık"]],
       ["Yeni tarifler ve mutfak kültürü üzerine çalışmak", ["Gastronomi ve Mutfak Sanatları"]],
@@ -171,7 +261,13 @@ const CQCORE = { saglik: 2, bilisim: 5, dil: 4, hukuk: 4, isletme: 6, tasarim: 1
 function pickCtx(cands, lo2 = new Set()) {
   const done = new Set(oturumDurumu.ctxDone || []),
     names = cands.map((p) => p.n);
-  return BAGLAM_SORULARI.map((q, i) => [q, i]).filter(([q, i]) => !done.has(q[0]) && !lo2.has(CQCORE[q[0]]) && names[0] != null && q[2].includes(names[0]) && names.filter((n) => q[2].includes(n)).length >= (q[4] || 3)).map(([, i]) => i).slice(0, 1); // lider tek aileden olduğu için tek ortam sorusu
+  return BAGLAM_SORULARI.map((q, i) => [q, i])
+    .filter(
+      ([q, i]) =>
+        !done.has(q[0]) && !lo2.has(CQCORE[q[0]]) && names[0] != null && q[2].includes(names[0]) && names.filter((n) => q[2].includes(n)).length >= (q[4] || 3)
+    )
+    .map(([, i]) => i)
+    .slice(0, 1); // lider tek aileden olduğu için tek ortam sorusu
 }
 
 // Cevaplanan ortam sorusuna göre: seçilen ortamın bölümleri öne, ailenin diğerleri biraz geri
@@ -195,10 +291,31 @@ function fineGate(cands, focus = []) {
   const rd = (n, i, t) => '<label class="rd"><input type="radio" name="' + n + '" value="' + i + '">' + htmlKacis(t) + "</label>";
   byId("qa").insertAdjacentHTML(
     "beforeend",
-    '<div class="card" id="fg"><h2>Son birkaç ince soru</h2><p class="mu">Sana yakın çıkan bölümleri birbirinden ayırmak için ' + (qs.length + cx.length) + " kısa soru soruyoruz. İstediğini boş bırakabilirsin; seçtiğine tekrar dokunursan seçim kalkar.</p>" +
-      cx.map((ci) => '<div class="qb" style="margin-bottom:12px"><p style="font-weight:600;margin:0 0 8px">' + htmlKacis(BAGLAM_SORULARI[ci][1]) + '</p><div class="opts" style="grid-template-columns:1fr">' + BAGLAM_SORULARI[ci][3].map(([t], o) => rd("cq" + ci, o, t)).join("") + rd("cq" + ci, -1, BAGLAM_SORULARI[ci][0] == "hukuk" ? "Hepsi" : "Emin değilim, hepsi olabilir") + "</div></div>").join("") +
-      qs.map((qi) => '<div class="qb" style="margin-bottom:12px"><p style="font-weight:600;margin:0 0 8px">' + htmlKacis(INCE_AYRIM_SORULARI[qi][0]) + '</p><div class="opts" style="grid-template-columns:1fr">' + INCE_AYRIM_SORULARI[qi][1].map(([t], o) => rd("fq" + qi, o, t)).join("") + "</div></div>").join("") +
-      '<button id="fgb" type="button">Devam</button></div>',
+    '<div class="card" id="fg"><h2>Son birkaç ince soru</h2><p class="mu">Sana yakın çıkan bölümleri birbirinden ayırmak için ' +
+      (qs.length + cx.length) +
+      " kısa soru soruyoruz. İstediğini boş bırakabilirsin; seçtiğine tekrar dokunursan seçim kalkar.</p>" +
+      cx
+        .map(
+          (ci) =>
+            '<div class="qb" style="margin-bottom:12px"><p style="font-weight:600;margin:0 0 8px">' +
+            htmlKacis(BAGLAM_SORULARI[ci][1]) +
+            '</p><div class="opts" style="grid-template-columns:1fr">' +
+            BAGLAM_SORULARI[ci][3].map(([t], o) => rd("cq" + ci, o, t)).join("") +
+            rd("cq" + ci, -1, BAGLAM_SORULARI[ci][0] == "hukuk" ? "Hepsi" : "Emin değilim, hepsi olabilir") +
+            "</div></div>"
+        )
+        .join("") +
+      qs
+        .map(
+          (qi) =>
+            '<div class="qb" style="margin-bottom:12px"><p style="font-weight:600;margin:0 0 8px">' +
+            htmlKacis(INCE_AYRIM_SORULARI[qi][0]) +
+            '</p><div class="opts" style="grid-template-columns:1fr">' +
+            INCE_AYRIM_SORULARI[qi][1].map(([t], o) => rd("fq" + qi, o, t)).join("") +
+            "</div></div>"
+        )
+        .join("") +
+      '<button id="fgb" type="button">Devam</button></div>'
   );
   // Seçili şıkka ikinci kez dokununca seçim kalksın
   byId("fg").addEventListener("click", (ev) => {
@@ -226,7 +343,9 @@ function fineGate(cands, focus = []) {
       const c = document.querySelector("input[name=fq" + qi + "]:checked");
       if (!c) return; // boş bırakılan soru puana girmez
       oturumDurumu.skF = oturumDurumu.skF || {};
-      Object.entries(INCE_AYRIM_SORULARI[qi][1][+c.value][1]).forEach(([s, w]) => ((oturumDurumu.sk[s] = (oturumDurumu.sk[s] || 0) + w), (oturumDurumu.skF[s] = (oturumDurumu.skF[s] || 0) + w)));
+      Object.entries(INCE_AYRIM_SORULARI[qi][1][+c.value][1]).forEach(
+        ([s, w]) => ((oturumDurumu.sk[s] = (oturumDurumu.sk[s] || 0) + w), (oturumDurumu.skF[s] = (oturumDurumu.skF[s] || 0) + w))
+      );
     });
     setMsg("");
     byId("fg").remove();

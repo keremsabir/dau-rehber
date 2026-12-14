@@ -22,16 +22,25 @@ test("Excel (Türkçe) biçimi: noktalı virgül, ondalık virgül, binlik nokta
   assert.deepEqual(r.hata, []);
   assert.equal(r.puan[0], "Bilgisayar Mühendisliği|L|SAY|Türkçe|360.33||133398|");
   assert.equal(csvOku("﻿a;b\nx;y\n")[0].h[0], "x");
-  assert.deepEqual(csvOku("a,b\n\"x,1\",y\n")[0].h, ["x,1", "y"]);
+  assert.deepEqual(csvOku('a,b\n"x,1",y\n')[0].h, ["x,1", "y"]);
 });
 test("hatalı veri yazılmadan yakalanır (tür, puan türü, sayı, aralık, yinelenen satır, eksik tarih, indirim kodu)", () => {
   const r = kur(
     "Tıp;X;SAY;;350;;1000;\nTıp;L;ZZZ;;abc;;10;\nFizik;L;SAY;;9999;;1;\nKimya;L;SAY;;350;;1;\nKimya;L;SAY;;350;;1;\nHukuk;L;EA;;;;;\n",
     "Tıp;L;SAY;q\n",
-    "Ayar;Değer\nad;x\ntarih;2027\n",
+    "Ayar;Değer\nad;x\ntarih;2027\n"
   );
   const t = r.hata.join("\n");
-  ["tür L veya O olmalı", "puan türü", "burslu puan sayı olmalı", "makul aralıkta değil", "iki kez yazılmış", "ikisi de boş", "indirim kodu", "GG.AA.YYYY"].forEach((x) => assert.ok(t.includes(x), "yakalanmadı: " + x + "\n" + t));
+  [
+    "tür L veya O olmalı",
+    "puan türü",
+    "burslu puan sayı olmalı",
+    "makul aralıkta değil",
+    "iki kez yazılmış",
+    "ikisi de boş",
+    "indirim kodu",
+    "GG.AA.YYYY",
+  ].forEach((x) => assert.ok(t.includes(x), "yakalanmadı: " + x + "\n" + t));
 });
 test("ters yazılmış değerler ve tanımsız bölüm adı uyarı verir", () => {
   const r = coz({ yerlestirme: BAS + "Tıp;L;SAY;;300;350;500;100\nTıpp;L;SAY;;350;;1;\n", indirim: IBAS, surum: SUR }, ["Tıp"]);
