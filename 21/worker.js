@@ -370,63 +370,58 @@ async function notify(env, text) {
   return sent;
 }
 const once = (env, now, key, ttl) => lim(env, now, { op: "once", key, ttl }).then((r) => !!r.n);
-async function monitor(env, cron) {
-  if (!env.LIM) return;
-  const now = Math.floor(Date.now() / 1000),
-    days = [...Array(7)].map((_, i) => gun(Date.now() - i * 864e5)),
-    st = await lim(env, now, { op: "stats", days }),
-    t = st.days[0],
-    day = days[0];
-  if (cron == WEEKLY) {
-    const S = (k) => st.days.reduce((s, d) => s + (d[k] || 0), 0),
-      pc = (a, b) => (b ? Math.round((100 * a) / b) + "%" : "-"),
-      er = S("up") + S("ern") + S("ert") + S("erx");
-    const top =
-      (st.top || [])
-        .slice(0, 5)
-        .map((x, i) => i + 1 + ") " + x.n + " (" + x.c + ")")
-        .join("\n") || "kayıt yok";
-    await notify(
-      env,
-      "📊 Bölüm Rehberi, son 7 gün\nDeğerlendirme: " +
-        S("start") +
-        " (günlük sınır " +
-        DAILY_MAX +
-        ")\nSorulara geldi: " +
-        S("qa") +
-        " (" +
-        pc(S("qa"), S("start")) +
-        ")\nSonucu istedi: " +
-        S("fin") +
-        " (" +
-        pc(S("fin"), S("start")) +
-        ")\nSonuç gördü: " +
-        S("res") +
-        " (" +
-        pc(S("res"), S("start")) +
-        ")\nBilgi azdı: " +
-        S("low") +
-        "\nGeri bildirim: 👍" +
-        S("fy") +
-        " 🤔" +
-        S("fp") +
-        " 👎" +
-        S("fn") +
-        "\nHata: " +
-        er +
-        " (ağ " +
-        S("ern") +
-        ", zaman aşımı " +
-        S("ert") +
-        ", diğer " +
-        S("erx") +
-        ", DeepSeek " +
-        S("up") +
-        ")\nEn çok önerilen:\n" +
-        top
-    );
-    return;
-  }
+// Haftalık özet: son 7 günün toplamlarını ve en çok önerilen bölümleri bildirir.
+async function haftalikOzet(env, st) {
+  const S = (k) => st.days.reduce((s, d) => s + (d[k] || 0), 0),
+    pc = (a, b) => (b ? Math.round((100 * a) / b) + "%" : "-"),
+    er = S("up") + S("ern") + S("ert") + S("erx");
+  const top =
+    (st.top || [])
+      .slice(0, 5)
+      .map((x, i) => i + 1 + ") " + x.n + " (" + x.c + ")")
+      .join("\n") || "kayıt yok";
+  await notify(
+    env,
+    "📊 Bölüm Rehberi, son 7 gün\nDeğerlendirme: " +
+      S("start") +
+      " (günlük sınır " +
+      DAILY_MAX +
+      ")\nSorulara geldi: " +
+      S("qa") +
+      " (" +
+      pc(S("qa"), S("start")) +
+      ")\nSonucu istedi: " +
+      S("fin") +
+      " (" +
+      pc(S("fin"), S("start")) +
+      ")\nSonuç gördü: " +
+      S("res") +
+      " (" +
+      pc(S("res"), S("start")) +
+      ")\nBilgi azdı: " +
+      S("low") +
+      "\nGeri bildirim: 👍" +
+      S("fy") +
+      " 🤔" +
+      S("fp") +
+      " 👎" +
+      S("fn") +
+      "\nHata: " +
+      er +
+      " (ağ " +
+      S("ern") +
+      ", zaman aşımı " +
+      S("ert") +
+      ", diğer " +
+      S("erx") +
+      ", DeepSeek " +
+      S("up") +
+      ")\nEn çok önerilen:\n" +
+      top
+  );
+}
+// Günlük sınır uyarısı: %80'e gelince bir, dolunca bir kez (gün başına).
+async function kotaUyarisi(env, now, day, t) {
   const p = t.start / DAILY_MAX;
   if (p >= 1) {
     if (await once(env, now, "q100:" + day, 90000))
@@ -442,6 +437,9 @@ async function monitor(env, cron) {
     if (await once(env, now, "q80:" + day, 90000))
       await notify(env, "⚠️ Günlük sınıra yaklaşıldı: " + t.start + "/" + DAILY_MAX + " (%" + Math.round(p * 100) + ").");
   }
+}
+// Hata oranı uyarısı: bugün en az 5 hata ve hataların oranı %30 veya üstüyse (6 saatlik pencerede bir kez).
+async function hataOraniUyarisi(env, now, day, t) {
   const er = t.up + t.ern + t.ert + t.erx;
   if (er >= 5 && er / Math.max(t.start, er) >= 0.3 && (await once(env, now, "err:" + day + ":" + Math.floor(now / 21600), 21600 * 4)))
     await notify(
@@ -460,6 +458,9 @@ async function monitor(env, cron) {
         t.erx +
         ". DeepSeek anahtarını/bakiyesini ve Cloudflare günlüklerini kontrol et."
     );
+}
+// Site kontrolü: adres açılmıyor ya da sayfada "Bölüm Rehberi" yoksa (6 saatlik pencerede bir kez) bildirir.
+async function siteKontrolu(env, now) {
   const url = env.SITE_URL || "https://dau-rehber.pages.dev/";
   let okS = false;
   try {
@@ -467,6 +468,18 @@ async function monitor(env, cron) {
     okS = r.ok && (await r.text()).includes("Bölüm Rehberi");
   } catch {}
   if (!okS && (await once(env, now, "site:" + Math.floor(now / 21600), 21600 * 2))) await notify(env, "🔴 Site açılmıyor ya da beklenen içerik yok: " + url);
+}
+async function monitor(env, cron) {
+  if (!env.LIM) return;
+  const now = Math.floor(Date.now() / 1000),
+    days = [...Array(7)].map((_, i) => gun(Date.now() - i * 864e5)),
+    st = await lim(env, now, { op: "stats", days }),
+    t = st.days[0],
+    day = days[0];
+  if (cron == WEEKLY) return haftalikOzet(env, st);
+  await kotaUyarisi(env, now, day, t);
+  await hataOraniUyarisi(env, now, day, t);
+  await siteKontrolu(env, now);
 }
 // Atomik sayaçlar (tek Durable Object). Kayıtlar süresi dolunca günlük alarmla silinir.
 export class Limiter {
