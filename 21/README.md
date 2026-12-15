@@ -104,6 +104,15 @@ Not: komutlar `npx wrangler` kullanır; wrangler'a bir kez giriş yapmış olman
 ## Bakım mesajı
 Sayfanın üstüne uyarı şeridi koymak için `src/arayuz/duyuru.js` içindeki `DUYURU.tr` (ve istersen `en`) alanına mesajı yaz, siteyi yayınla (`npm run yayinla-site`). Boş bırakınca şerit görünmez.
 
+## Geliştirme ve yapay zekâ desteği
+Bu proje yapay zekâ desteğiyle geliştirilmiştir; bunun açıkça belirtilmesi gerekir.
+
+- **Geliştirme sırasında:** Kodun büyük bölümü, testler ve bu belge **Claude (Anthropic)** ile birlikte yazıldı: kod yazımı ve düzenleme, test yazımı, kod incelemesi ve belgelendirme.
+- **Proje sahibinin rolü:** Muhammet Kerem Sabır projenin sahibi ve sorumlusudur. Ne yapılacağına (gereksinimler, kapsam, davranış değişiklikleri) karar verir, her önemli değişikliği onaylar, testleri kendi ortamında çalıştırır ve siteyi kendisi yayınlar. Gizli anahtarları yalnızca kendisi girer; yapay zekâ yayınlama komutlarını çalıştırmaz.
+- **Uygulama çalışırken:** Öğrencinin yazdığı metni değerlendirmek için **DeepSeek** kullanılır (yurt dışında bir yapay zekâ hizmeti; ayrıntı yukarıdaki "Bilinen sınırlar" ve sitedeki aydınlatma metninde). Bölüm önerilerini hesaplayan puanlama yapay zekâ değil, sunucudaki kurallı koddur.
+- **Doğrulama:** Yapay zekânın yazdığı kod otomatik testlerle (`npm run kontrol`) ve elle denemeyle denetlenir; ayrıntı "Testler" bölümündedir. Yapay zekâ çıktısı doğruluk garantisi sayılmaz: yazılan her şey testle ve gözle denetlenmelidir.
+- **Sorumluluk:** Projenin içeriğinden ve kararlarından proje sahibi sorumludur.
+
 ## Telif
 © 2026 Muhammet Kerem Sabır. Tüm hakları saklıdır. İzinsiz kopyalanamaz.
 

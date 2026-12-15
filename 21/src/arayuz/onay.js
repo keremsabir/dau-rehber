@@ -3,7 +3,7 @@ import { yerelDepo } from "../temel/yerel-depo.js";
 import { byId } from "../temel/temel.js";
 
 // ---------- Aydınlatma ve onay ----------
-const KV_SURUM = "2"; // aydınlatma metni önemli ölçüde değişince artır: eski onay geçersiz olur, herkes yeniden onaylar
+const KV_SURUM = "3"; // aydınlatma metni önemli ölçüde değişince artır: eski onay geçersiz olur, herkes yeniden onaylar
 
 function consentOk() {
   return yerelDepo.get("dr_kvkk") == KV_SURUM;

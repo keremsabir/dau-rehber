@@ -308,7 +308,7 @@ async function calistir(personalar, { paralel = 2, ayrinti = null, ilerleme = ()
           (onload ? "setTimeout(()=>window[" + JSON.stringify(onload) + "]&&window[" + JSON.stringify(onload) + "](),0);" : ""),
       });
     });
-    await ctx.addInitScript(() => localStorage.setItem("dr_kvkk", "2"));
+    await ctx.addInitScript(() => localStorage.setItem("dr_kvkk", "3"));
     for (;;) {
       const i = sira++;
       if (i >= personalar.length) break;

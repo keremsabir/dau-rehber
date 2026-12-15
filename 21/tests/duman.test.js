@@ -81,7 +81,8 @@ async function kur(rza, ayar = {}) {
       : { v: Array(14).fill(4), avoid: [], ozet: "x" };
     r.fulfill({ status: 200, headers: H, body: JSON.stringify({ content: JSON.stringify(c), token: "t" }) });
   });
-  if (rza) await ctx.addInitScript(() => localStorage.setItem("dr_kvkk", "2"));
+  // rza: true = güncel onay sürümü ("3") verilmiş; bir metin verilirse o sürüm saklanmış olur (eski onay denemesi); false = onay yok
+  if (rza) await ctx.addInitScript((v) => localStorage.setItem("dr_kvkk", v), rza === true ? "3" : String(rza));
   const pg = await ctx.newPage(),
     hatalar = [];
   pg.on("pageerror", (e) => hatalar.push(e.message));
@@ -164,6 +165,25 @@ test("duman: rıza penceresi sayfa açılınca çıkmaz; ilk veri gönderen dü�
     assert.deepEqual(hatalar, [], "sayfa hatası");
   } finally {
     await kapat();
+  }
+});
+
+test("duman: eski sürüm onay ('2') geçersizdir; yeni veri akışı için rıza penceresi yeniden çıkar, güncel onay ('3') çıkarmaz", opt, async () => {
+  const eski = await kur("2");
+  try {
+    await eski.pg.click("#go");
+    assert.equal(await eski.pg.evaluate(() => document.getElementById("kv").classList.contains("on")), true, "eski onayla pencere yeniden çıkmalı");
+    assert.equal(await eski.pg.$("#qaw"), null, "yeniden onay verilmeden sorulara geçilmemeli");
+  } finally {
+    await eski.kapat();
+  }
+  const guncel = await kur(true);
+  try {
+    await guncel.pg.click("#go");
+    await guncel.pg.waitForSelector("#qaw", { timeout: 8000 });
+    assert.equal(await guncel.pg.evaluate(() => document.getElementById("kv").classList.contains("on")), false, "güncel onayla pencere çıkmamalı");
+  } finally {
+    await guncel.kapat();
   }
 });
 
