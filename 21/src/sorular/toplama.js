@@ -4,69 +4,67 @@ import { oturumDurumu } from "../temel/durum.js";
 import { IKILI_SORULAR, KACINILANLAR, MEZUNIYET_ONCELIKLERI, SECIMLER } from "./sorular.js";
 import { DETAY_SORULARI } from "./sihirbaz.js";
 
-function collect() {
-  const EV = (oturumDurumu.evd = {}),
-    QH = new Set(),
-    QE = {},
-    ans = [],
-    e2 = (d, p) => {
-      if (p > 0) QH.add(d);
-      QE[d] = (QE[d] || 0) + p;
-    };
-  IKILI_SORULAR.forEach(([q, a, b], i) => {
-    const c = document.querySelector(`input[name=ab${i}]:checked`);
-    if (!c) return;
-    const k = +c.value,
-      o = [a, b][k],
-      oo = [a, b][1 - k];
-    o[1].forEach(([d, w]) => {
-      e2(d, w);
-      if (w > 0) EV[d] = o[0];
-    });
-    oo[1].forEach(([d]) => e2(d, -1));
-    ans.push({ soru: q, cevap: o[0] });
+const isaretli = (ad) => [...document.querySelectorAll(`input[name=${ad}]:checked`)],
+  tek = (ad) => {
+    const c = document.querySelector(`input[name=${ad}]:checked`);
+    return c ? +c.value : null;
+  };
+
+// Sihirbazdaki işaretli cevapların HAM hâli (seçenek numaraları). Hangi cevabın hangi boyutu ne kadar etkilediği tarayıcıda bilinmez;
+// bu ham cevaplar puanlama için sunucuya gönderilir.
+function hamCevaplar() {
+  const R = {
+    sa: BOYUTLAR.map((_, i) => tek("sa" + i)),
+    ab: IKILI_SORULAR.map((_, i) => tek("ab" + i)),
+    al: isaretli("al").map((x) => x.value),
+    ch: isaretli("ch").map((x) => +x.value),
+    av: isaretli("av").map((x) => +x.value),
+    dqm: {},
+    dq: {},
+  };
+  DETAY_SORULARI.forEach((g, gi) => {
+    if (g.m) {
+      const l = isaretli("dqm" + gi).map((x) => +x.value);
+      if (l.length) R.dqm[gi] = l;
+    } else if (!g.e) {
+      g.r.forEach((_, k) => {
+        const c = tek(`dq${gi}_${k}`);
+        if (c != null) R.dq[gi + "_" + k] = c;
+      });
+    }
   });
-  oturumDurumu.al = [...document.querySelectorAll("input[name=al]:checked")].map((x) => x.value);
+  return R;
+}
+
+// Cevapları toplar: ans = yapay zekâya giden soru-cevap metinleri; R = sunucuya giden ham cevaplar.
+function collect() {
+  const R = hamCevaplar(),
+    ans = [];
+  IKILI_SORULAR.forEach(([q, a, b], i) => {
+    if (R.ab[i] == null) return;
+    ans.push({ soru: q, cevap: [a, b][R.ab[i]] });
+  });
+  oturumDurumu.al = R.al;
   if (oturumDurumu.al.length) ans.push({ soru: "İlgilendiği alanlar", cevap: oturumDurumu.al.map((id) => ALAN.find((a) => a[0] == id)[1]).join(", ") });
-  const cs = [...document.querySelectorAll("input[name=ch]:checked")].map((x) => SECIMLER[+x.value]);
-  cs.forEach((c) => c[1].forEach((d) => e2(d, 2)));
-  oturumDurumu.sk = {};
-  oturumDurumu.avc = [];
-  cs.forEach((c) => Object.entries(c[2] || {}).forEach(([k, w]) => (oturumDurumu.sk[k] = (oturumDurumu.sk[k] || 0) + w)));
-  Object.entries((oturumDurumu.pr && oturumDurumu.pr.skx) || {}).forEach(([k, w]) => (oturumDurumu.sk[k] = (oturumDurumu.sk[k] || 0) + w));
-  Object.entries(oturumDurumu.skF || {}).forEach(([k, w]) => (oturumDurumu.sk[k] = (oturumDurumu.sk[k] || 0) + w)); // ince soru cevapları (yeniden hesapta korunur)
-  [...document.querySelectorAll("input[name=av]:checked")]
-    .map((x) => KACINILANLAR[+x.value])
-    .forEach((a) => {
-      a[1].forEach((d) => oturumDurumu.avc.push(d));
-      Object.entries(a[2]).forEach(([k, w]) => (oturumDurumu.sk[k] = (oturumDurumu.sk[k] || 0) + w));
-      ans.push({ soru: "Kaçındığı iş", cevap: a[0] });
-    });
-  if (cs.length) ans.push({ soru: "Yaparken zamanın nasıl geçtiğini anlamadığın işler", cevap: cs.map((c) => c[0]).join(", ") });
-  if (!oturumDurumu.t)
-    oturumDurumu.ve = BOYUTLAR.map((_, i) => {
-      const c = document.querySelector(`input[name=sa${i}]:checked`);
-      return c ? [1, 3, 5, 7, 9][+c.value] : ((oturumDurumu.veCg || {})[i] ?? null);
-    });
+  R.av.forEach((i) => ans.push({ soru: "Kaçındığı iş", cevap: KACINILANLAR[i] }));
+  if (R.ch.length) ans.push({ soru: "Yaparken zamanın nasıl geçtiğini anlamadığın işler", cevap: R.ch.map((i) => SECIMLER[i]).join(", ") });
+  if (!oturumDurumu.t) oturumDurumu.ve = R.sa.map((v, i) => (v != null ? [1, 3, 5, 7, 9][v] : ((oturumDurumu.veCg || {})[i] ?? null)));
   oturumDurumu.en = -1;
   DETAY_SORULARI.forEach((g, gi) => {
     if (g.m) {
-      const ch = [...document.querySelectorAll(`input[name=dqm${gi}]:checked`)].map((x) => g.o[+x.value]);
-      ch.forEach((c) => c[1].forEach(([d, w]) => e2(d, w)));
-      if (ch.length) ans.push({ soru: g.q, cevap: ch.map((c) => c[0]).join(", ") });
+      const ch = R.dqm[gi] || [];
+      if (ch.length) ans.push({ soru: g.q, cevap: ch.map((i) => g.o[i]).join(", ") });
     } else if (g.e) {
-      const c = document.querySelector(`input[name=dq${gi}_0]:checked`);
-      if (c) {
-        oturumDurumu.en = +c.value;
-        ans.push({ soru: g.q, cevap: g.L[+c.value] });
+      const c = tek(`dq${gi}_0`);
+      if (c != null) {
+        oturumDurumu.en = c;
+        ans.push({ soru: g.q, cevap: g.L[c] });
       }
     } else {
       const tx = [];
-      g.r.forEach(([t, d], k) => {
-        const c = document.querySelector(`input[name=dq${gi}_${k}]:checked`);
-        if (!c) return;
-        if (g.W[+c.value]) e2(d, g.W[+c.value]);
-        tx.push(t + ": " + g.L[+c.value]);
+      g.r.forEach((t, k) => {
+        const c = R.dq[gi + "_" + k];
+        if (c != null) tx.push(t + ": " + g.L[c]);
       });
       if (tx.length) ans.push({ soru: g.q, cevap: tx.join("; ") });
     }
@@ -83,7 +81,7 @@ function collect() {
     );
     if (w) ans.push({ senaryo: q, yazili: w });
   });
-  return { ans, QH, QE };
+  return { ans, R };
 }
 
-export { collect };
+export { collect, hamCevaplar };

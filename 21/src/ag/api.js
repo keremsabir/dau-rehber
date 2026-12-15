@@ -90,13 +90,17 @@ function fail(e) {
         ? "12 saatlik 3 değerlendirme hakkını kullandın. Yaklaşık " + Math.max(1, Math.ceil((e.retry || 0) / 3600)) + " saat sonra tekrar deneyebilirsin."
         : c == "daily"
           ? "Bugünlük genel kota doldu, yarın tekrar dene."
-          : c == "timeout"
-            ? "Sunucu zamanında cevap vermedi. Biraz bekleyip tekrar dene."
-            : c == "token"
-              ? "Oturumun süresi doldu. Sayfayı yenileyip baştan başlaman gerekiyor."
-              : c == "captcha"
-                ? "Robot olmadığın doğrulanamadı. Sayfayı yenileyip tekrar dene; olmazsa başka bir tarayıcıyla dene."
-                : "Bir sorun oluştu, tekrar dene.";
+          : c == "puan_limit"
+            ? "Bu sayfa için hesaplama hakkın doldu (12 saatte en fazla 300 hesaplama). Yaklaşık " +
+              Math.max(1, Math.ceil((e.retry || 0) / 3600)) +
+              " saat sonra tekrar deneyebilirsin."
+            : c == "timeout"
+              ? "Sunucu zamanında cevap vermedi. Biraz bekleyip tekrar dene."
+              : c == "token"
+                ? "Oturumun süresi doldu. Sayfayı yenileyip baştan başlaman gerekiyor."
+                : c == "captcha"
+                  ? "Robot olmadığın doğrulanamadı. Sayfayı yenileyip tekrar dene; olmazsa başka bir tarayıcıyla dene."
+                  : "Bir sorun oluştu, tekrar dene.";
   const en = c == "net" ? "ern" : c == "timeout" ? "ert" : SUNUCU_RED_KODLARI.includes(c) ? "" : "erx";
   if (en) olayGonder(en);
   setMsg(

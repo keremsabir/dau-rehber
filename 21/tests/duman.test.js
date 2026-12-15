@@ -6,7 +6,7 @@ const test = require("node:test"),
   http = require("http"),
   fs = require("fs"),
   path = require("path");
-const { siteHazirla } = require("./yardimci");
+const { siteHazirla, sunucuYukle } = require("./yardimci");
 let pw = null;
 try {
   pw = require("playwright");
@@ -23,7 +23,7 @@ const API = "https://dau-rehber-api.kermes979.workers.dev";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "access-control-allow-methods": "POST,OPTIONS" };
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
 
-async function kur(rza) {
+async function kur(rza, ayar = {}) {
   const SITE = siteHazirla();
   const srv = http
     .createServer((q, r) => {
@@ -58,6 +58,20 @@ async function kur(rza) {
     if (q.method() == "OPTIONS") return r.fulfill({ status: 204, headers: CORS });
     const bd = JSON.parse(q.postData());
     if (bd.ev || bd.rec || bd.check) return r.fulfill({ status: 200, headers: H, body: '{"ok":true}' });
+    if (bd.puan && ayar.puanHata) {
+      ayar.puanIstekSayisi = (ayar.puanIstekSayisi || 0) + 1;
+      // sunucuya ulaşılamıyor (ağ hatası) ya da sunucu hata veriyor
+      if (ayar.puanHata == "ag") return r.abort("failed");
+      return r.fulfill({ status: 500, headers: H, body: '{"error":"server"}' });
+    }
+    if (bd.puan) {
+      // puanlama istekleri gerçek sunucu motoruna gider (Worker'daki ile aynı kod; jeton/limit katmanı burada yok, onu tests/puan.test.js sınar)
+      try {
+        return r.fulfill({ status: 200, headers: H, body: JSON.stringify({ ...sunucuYukle().I.islemYap(bd), token: "t" }) });
+      } catch (e) {
+        return r.fulfill({ status: 400, headers: H, body: JSON.stringify({ error: "bad", alan: e && e.hata }) });
+      }
+    }
     if (bd.begin || bd.step == 1) ilkIstekler.push(bd);
     if (bd.begin) return r.fulfill({ status: 200, headers: H, body: '{"token":"t"}' });
     const p = bd.prompt || "";
@@ -434,5 +448,82 @@ test("duman: robot denetimi: site anahtarı doluysa ilk istek jeton taşır (bo�
     } finally {
       await kapat();
     }
+  }
+});
+
+test(
+  "duman: puanlama sunucusuna ulaşılamazsa cevaplar kaybolmaz, 'Tekrar dene' çıkar, tarayıcıda yedek hesap yapılmaz; sunucu dönünce aynı cevaplarla sonuç gelir",
+  opt,
+  async () => {
+    const ayar = { puanHata: "ag" };
+    const { pg, hatalar, kapat } = await kur(true, ayar);
+    try {
+      await pg.fill("#t", "");
+      await pg.click("#go");
+      await pg.waitForSelector("#qaw", { timeout: 8000 });
+      await pg.evaluate(() => {
+        for (let i = 0; i < 14; i++) document.querySelector(`input[name=sa${i}][value="${i % 5}"]`).click();
+        document.getElementById("fin").click();
+      });
+      const tekrar = () => pg.waitForSelector(".tkrdene", { state: "attached", timeout: 10000 });
+      await tekrar();
+      assert.equal((await pg.$$("#out .card.pk:not(.lst)")).length, 0, "sunucu yokken tarayıcıda sonuç hesaplanmamalı");
+      const isaretli = await pg.evaluate(() => document.querySelectorAll("#qaw input:checked").length);
+      assert.ok(isaretli >= 14, "cevaplar silinmemeli");
+      const ileti = await pg.evaluate(() => document.getElementById("msg").innerText);
+      assert.match(ileti, /Cevapların silinmedi/);
+      assert.match(ileti, /ulaşılamadı|bağlanılamadı/);
+      // ikinci deneme de başarısız (bu kez sunucu hata veriyor): yine aynı ekran, cevaplar yerinde
+      ayar.puanHata = "500";
+      await pg.evaluate(() => document.querySelector(".tkrdene").click());
+      await pg.waitForFunction(() => /Bir sorun oluştu/.test(document.getElementById("msg").innerText), null, { timeout: 10000 });
+      await tekrar();
+      assert.equal((await pg.$$("#out .card.pk:not(.lst)")).length, 0);
+      assert.ok(ayar.puanIstekSayisi >= 2, "her denemede istek yeniden gönderilmeli");
+      // sunucu geri geldi: aynı cevaplarla sonuç gelir
+      ayar.puanHata = null;
+      await pg.evaluate(() => document.querySelector(".tkrdene").click());
+      await bitir(pg);
+      assert.ok((await pg.$$("#out .card.pk:not(.lst)")).length >= 1, "sunucu dönünce sonuç gelmeli");
+      assert.deepEqual(hatalar, [], "sayfa hatası");
+    } finally {
+      await kapat();
+    }
+  }
+);
+
+test("duman: sihirbaz adım kararı sunucudan gelir; sunucuya ulaşılamazsa hiçbir seçenek gizlenmez ve soru atlanmaz", opt, async () => {
+  const ayar = { puanHata: "ag" };
+  const { pg, hatalar, kapat } = await kur(true, ayar);
+  try {
+    await pg.fill("#t", "");
+    await pg.click("#go");
+    await pg.waitForSelector("#qaw", { timeout: 8000 });
+    await pg.click("#qmd");
+    await pg.evaluate(() => {
+      for (const i of [0, 5, 7]) document.querySelector(`input[name=sa${i}][value="0"]`).click();
+    });
+    for (let k = 0; k < 30; k++) {
+      if (await pg.evaluate(() => !![...document.querySelectorAll("#qaw .st")].find((s) => !s.hidden && s.offsetParent && s.querySelector("input[name=ch]"))))
+        break;
+      await pg.evaluate(() => {
+        const st = [...document.querySelectorAll("#qaw .st")].find((s) => !s.hidden && s.offsetParent),
+          g = st && st.querySelector("[data-go=next]");
+        g && g.click();
+      });
+      await pg.waitForTimeout(200);
+    }
+    await pg.waitForTimeout(400);
+    const sayim = await pg.evaluate(() => {
+      const l = [...document.querySelectorAll("#qaw input[name=ch]")].map((i) => i.closest("label"));
+      return { hepsi: l.length, gorunen: l.filter((x) => x.offsetParent).length, gizli: l.filter((x) => x.hidden).length };
+    });
+    assert.ok(sayim.hepsi > 0, "seçim adımına ulaşılmalı");
+    assert.equal(sayim.gizli, 0, "sunucu yokken seçenek gizlenmemeli");
+    assert.equal(sayim.gorunen, sayim.hepsi, "bütün seçenekler görünmeli");
+    assert.ok(ayar.puanIstekSayisi >= 1, "adım kararı sunucudan istenmeli");
+    assert.deepEqual(hatalar, [], "sayfa hatası");
+  } finally {
+    await kapat();
   }
 });

@@ -8,3 +8,5 @@ site/parca-*.js
 src/dil/sozluk-en.js
 # CSV'den üretilen dosya
 src/veri/veri.js
+# Altın kayıt: makinece üretilen büyük JSON dosyaları
+tests/altin/*.json

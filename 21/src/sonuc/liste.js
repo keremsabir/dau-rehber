@@ -1,6 +1,6 @@
 import { bolumAdi, byId, htmlKacis, PROGRAMLAR } from "../temel/temel.js";
 import { oturumDurumu } from "../temel/durum.js";
-import { tierOf, uyumBandi } from "./sonuc-kartlari.js";
+import { tierOf } from "./sonuc-kartlari.js";
 
 // ===== Tercih sepeti: "Listeme ekle", sıralama, yazdırma. Liste yalnızca bu sayfa açıkken bellekte tutulur (cihaza kaydedilmez). =====
 const kucukDugmeStili =
@@ -16,9 +16,9 @@ function listCard() {
 function pickText() {
   const l = (oturumDurumu.pick || []).map((id, i) => {
     const p = PROGRAMLAR.find((q) => q.id == id),
-      x = oturumDurumu.all.find((y) => y.p == p),
+      x = oturumDurumu.kart[id],
       t = tierOf(p);
-    return i + 1 + ". " + bolumAdi(p) + " — " + uyumBandi(x.s, x.p) + " (%" + x.s + ")" + (t ? " · " + t : "");
+    return i + 1 + ". " + bolumAdi(p) + " — " + x.band + " (%" + x.s + ")" + (t ? " · " + t : "");
   });
   return (
     "Tercih listem (" +
@@ -30,14 +30,14 @@ function pickText() {
 }
 
 function renderPick() {
-  const L = (oturumDurumu.pick = (oturumDurumu.pick || []).filter((id) => PROGRAMLAR.some((q) => q.id == id) && oturumDurumu.all.some((y) => y.p.id == id))),
+  const L = (oturumDurumu.pick = (oturumDurumu.pick || []).filter((id) => PROGRAMLAR.some((q) => q.id == id) && oturumDurumu.kart[id])),
     ol = byId("lstl");
   if (!ol) return;
   ol.innerHTML = L.map((id, i) => {
     const p = PROGRAMLAR.find((q) => q.id == id),
-      x = oturumDurumu.all.find((y) => y.p == p),
+      x = oturumDurumu.kart[id],
       t = tierOf(p);
-    return `<li style="margin:8px 0"><b>${htmlKacis(bolumAdi(p))}</b> <span class="mu">${htmlKacis(uyumBandi(x.s, x.p))} · %${x.s}${t ? " · " + htmlKacis(t) : ""}</span><span class="noprint" style="white-space:nowrap;margin-left:6px"><button type="button" class="lsb" data-a="up" data-i="${i}" aria-label="Yukarı taşı" style="${kucukDugmeStili}"${i ? "" : " disabled"}>▲</button><button type="button" class="lsb" data-a="dn" data-i="${i}" aria-label="Aşağı taşı" style="${kucukDugmeStili}"${i < L.length - 1 ? "" : " disabled"}>▼</button><button type="button" class="lsb" data-a="rm" data-i="${i}" aria-label="Listeden çıkar" style="${kucukDugmeStili}">✕</button></span></li>`;
+    return `<li style="margin:8px 0"><b>${htmlKacis(bolumAdi(p))}</b> <span class="mu">${htmlKacis(x.band)} · %${x.s}${t ? " · " + htmlKacis(t) : ""}</span><span class="noprint" style="white-space:nowrap;margin-left:6px"><button type="button" class="lsb" data-a="up" data-i="${i}" aria-label="Yukarı taşı" style="${kucukDugmeStili}"${i ? "" : " disabled"}>▲</button><button type="button" class="lsb" data-a="dn" data-i="${i}" aria-label="Aşağı taşı" style="${kucukDugmeStili}"${i < L.length - 1 ? "" : " disabled"}>▼</button><button type="button" class="lsb" data-a="rm" data-i="${i}" aria-label="Listeden çıkar" style="${kucukDugmeStili}">✕</button></span></li>`;
   }).join("");
   byId("lste").style.display = L.length ? "none" : "";
   byId("lstn").style.display = L.length ? "" : "none";

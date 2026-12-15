@@ -1,4 +1,4 @@
-import { bolumAdi, byId, htmlKacis } from "../temel/temel.js";
+import { bolumAdi, byId, htmlKacis, PROGRAMLAR } from "../temel/temel.js";
 import { oturumDurumu } from "../temel/durum.js";
 import { sihirbazKur, wnav } from "./sihirbaz.js";
 import { olayGonder } from "../sonuc/sonuc-kartlari.js";
@@ -185,37 +185,21 @@ const elemeUyarisi = (p) => {
     : "";
 };
 
-const EGMAX = 3,
-  elOut = (p) => {
-    const o = elemeCevabi(p);
-    return !!o && o.a.filter((y) => y == "1").length >= 2;
-  };
+const elOut = (p) => {
+  const o = elemeCevabi(p);
+  return !!o && o.a.filter((y) => y == "1").length >= 2;
+};
 
 const elNote = (p) => {
   const g = elemeGrubu(p);
   return g && oturumDurumu.el && !(g[1] in oturumDurumu.el) ? '<div class="mu"><small>Bu bölümün ön koşul soruları sorulmadı.</small></div>' : "";
 };
 
-// Tek tur: önerilen ilk bölümlerin en fazla 3 grubu, grup başına 2 soru (toplam en fazla 6)
-function elGate(show) {
-  if (oturumDurumu.round) return false;
-  oturumDurumu.el = oturumDurumu.el || {};
-  const gs = [];
-  show.forEach((x) => {
-    const g = elemeGrubu(x.p);
-    if (!g) return;
-    let e = gs.find((y) => y.g == g);
-    if (!e) gs.push((e = { g, ps: [] }));
-    e.ps.push(x.p);
-  });
-  const G = gs.slice(0, EGMAX);
-  if (!G.length) return false;
-  oturumDurumu.round = 1;
+// Sunucunun belirlediği Evet / Hayır sorularını çizer: spec = { ilk, gruplar: [{ g: grup kimliği, ps: [bölüm kimlikleri] }] }
+function elGate(spec) {
+  const G = spec.gruplar.map((e) => ({ g: ELEME_GRUPLARI.find((x) => x[1] == e.g), ps: e.ps.map((id) => PROGRAMLAR.find((p) => p.id == id)) }));
   if (byId("el")) byId("el").remove();
-  if (!oturumDurumu.e) {
-    oturumDurumu.e = 1;
-    olayGonder("el");
-  }
+  if (spec.ilk) olayGonder("el");
   const steps = G.flatMap((e, gi) =>
     e.g[2].map(
       (q, qi) =>
@@ -241,7 +225,6 @@ function elGate(show) {
   };
   sihirbazKur(byId("elw"), { prog: byId("elp"), onEnd: () => byId("fin2").click() });
   byId("el").scrollIntoView({ behavior: "smooth" });
-  return true;
 }
 
-export { EGMAX, ELEME_GRUPLARI, elemeCevabi, elemeGrubu, elemeUyarisi, elGate, elNote, elOut };
+export { ELEME_GRUPLARI, elemeCevabi, elemeGrubu, elemeUyarisi, elGate, elNote, elOut };

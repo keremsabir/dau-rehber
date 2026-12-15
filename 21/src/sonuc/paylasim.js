@@ -1,11 +1,12 @@
 import { DATA_SURUM } from "../veri/veri.js";
 import { bindAsk } from "./neden-yok.js";
 import { bindPick } from "./liste.js";
-import { bolumAdi, BOYUT_TURLERI, BOYUTLAR, byId, htmlKacis } from "../temel/temel.js";
+import { bolumAdi, BOYUTLAR, byId, htmlKacis, PROGRAMLAR } from "../temel/temel.js";
 import { API, istekJetonu } from "../ag/api.js";
 import { girisIhtimali } from "../bilgi/taban-puan.js";
 import { oturumDurumu } from "../temel/durum.js";
-import { duzeyEtiketi, tierOf, uyumBandi } from "./sonuc-kartlari.js";
+import { duzeyEtiketi, tierOf } from "./sonuc-kartlari.js";
+import { puanIstegi } from "../ag/puan.js";
 
 // ---------- Karşılaştırma, kaydet/paylaş, öneri sayacı ----------
 let sonSonuc = null;
@@ -16,7 +17,9 @@ const CMP_ILK = 11;
 const cmpList = (show, oth) => {
   const ilk = [...show, ...oth.slice(0, 6)],
     var_ = new Set(ilk.map((x) => x.p.id)),
-    kalan = (oturumDurumu.all || []).filter((x) => !var_.has(x.p.id)).sort((a, b) => bolumAdi(a.p).localeCompare(bolumAdi(b.p), "tr"));
+    kalan = PROGRAMLAR.filter((p) => !var_.has(p.id))
+      .map((p) => ({ p }))
+      .sort((a, b) => bolumAdi(a.p).localeCompare(bolumAdi(b.p), "tr"));
   return [...ilk, ...kalan];
 };
 
@@ -48,7 +51,7 @@ function summaryText() {
   if (!sonSonuc) return "";
   const l = sonSonuc.show.map((x, i) => {
     const t = tierOf(x.p);
-    return i + 1 + ". " + bolumAdi(x.p) + " — " + uyumBandi(x.s, x.p) + " (%" + x.s + ")" + (t ? " · " + t : "");
+    return i + 1 + ". " + bolumAdi(x.p) + " — " + x.band + " (%" + x.s + ")" + (t ? " · " + t : "");
   });
   return (
     "Bölüm Rehberi özeti (" +
@@ -61,34 +64,42 @@ function summaryText() {
   );
 }
 
-function cmpRender() {
+// İki bölümün puanları ve en çok ayrışan boyutların ham değerleri sunucudan gelir (bölüm profilleri tarayıcıda yoktur).
+async function cmpRender() {
   const L = sonSonuc.list,
     a = L[+byId("cm1").value],
     b = L[+byId("cm2").value],
-    v = sonSonuc.v,
-    kn = sonSonuc.kn;
+    v = sonSonuc.v;
   if (!a || !b) return;
   if (a == b) {
     byId("cmx").innerHTML = '<p class="mu">İki farklı bölüm seç.</p>';
     return;
   }
-  const rows = BOYUTLAR.map((n, i) => ({ n, i, a: a.p.v[i] ?? 4, b: b.p.v[i] ?? 4, d: Math.abs((a.p.v[i] ?? 4) - (b.p.v[i] ?? 4)) }))
-    .filter((r) => BOYUT_TURLERI[r.i] != "T" && (!kn || kn[r.i]))
-    .sort((x, y) => y.d - x.d)
-    .slice(0, 8);
-  const bar = (x) =>
-    `<div style="height:6px;border-radius:3px;background:var(--bd)"><div style="height:6px;border-radius:3px;background:var(--btn);width:${Math.max(4, Math.min(100, x * 11))}%"></div></div>`;
-  const ch = (x) => {
-    const o = girisIhtimali(x.p, oturumDurumu.pn, oturumDurumu.pt, oturumDurumu.sr);
-    return o ? htmlKacis(o.x) : "Puan/sıra girilmedi";
-  };
-  byId("cmx").innerHTML =
+  const cmx = byId("cmx");
+  cmx.setAttribute("aria-busy", "true");
+  let d;
+  try {
+    d = await puanIstegi("karsilastir", { g: oturumDurumu.sonGirdi, a: a.p.id, b: b.p.id });
+  } catch {
+    cmx.innerHTML = '<p class="err">Hesaplama sunucusuna ulaşılamadı. Biraz sonra tekrar dene.</p>';
+    cmx.removeAttribute("aria-busy");
+    return;
+  }
+  if (byId("cm1").value != L.indexOf(a) || byId("cm2").value != L.indexOf(b)) return cmx.removeAttribute("aria-busy"); // bu arada seçim değişti: eski cevap gösterilmez
+  const rows = d.rows.map((r) => ({ ...r, n: BOYUTLAR[r.i] })),
+    bar = (x) =>
+      `<div style="height:6px;border-radius:3px;background:var(--bd)"><div style="height:6px;border-radius:3px;background:var(--btn);width:${Math.max(4, Math.min(100, x * 11))}%"></div></div>`,
+    ch = (x) => {
+      const o = girisIhtimali(x.p, oturumDurumu.pn, oturumDurumu.pt, oturumDurumu.sr);
+      return o ? htmlKacis(o.x) : "Puan/sıra girilmedi";
+    };
+  cmx.innerHTML =
     '<div style="overflow-x:auto;margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:.88rem"><tr><th style="text-align:left;padding:4px">&nbsp;</th><th style="text-align:left;padding:4px">' +
     htmlKacis(bolumAdi(a.p)) +
     '</th><th style="text-align:left;padding:4px">' +
     htmlKacis(bolumAdi(b.p)) +
     "</th></tr>" +
-    `<tr><td style="padding:4px;border-top:1px solid var(--bd)">Uyum</td><td style="padding:4px;border-top:1px solid var(--bd)">${uyumBandi(a.s, a.p)} (%${a.s})</td><td style="padding:4px;border-top:1px solid var(--bd)">${uyumBandi(b.s)} (%${b.s})</td></tr>` +
+    `<tr><td style="padding:4px;border-top:1px solid var(--bd)">Uyum</td><td style="padding:4px;border-top:1px solid var(--bd)">${d.a.band} (%${d.a.s})</td><td style="padding:4px;border-top:1px solid var(--bd)">${d.b.band0} (%${d.b.s})</td></tr>` +
     `<tr><td style="padding:4px;border-top:1px solid var(--bd)">Yeterlilik</td><td style="padding:4px;border-top:1px solid var(--bd)">${ch(a)}</td><td style="padding:4px;border-top:1px solid var(--bd)">${ch(b)}</td></tr>` +
     rows
       .map(
@@ -97,6 +108,7 @@ function cmpRender() {
       )
       .join("") +
     '</table></div><p class="mu"><small>En çok ayrışan boyutlar gösterilir. "Yüksek" bölümün o özelliği çok istediği anlamına gelir.</small></p>';
+  cmx.removeAttribute("aria-busy");
 }
 
 function bindExtras(show, oth, v, kn) {

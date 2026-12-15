@@ -4,21 +4,22 @@ import { snapClear } from "../arayuz/devam.js";
 import { bindExtras, cmpCard, cmpList, recEv, shareCard } from "./paylasim.js";
 import { askCard, exclNote } from "./neden-yok.js";
 import { listCard, pickBtn } from "./liste.js";
-import { ALAN_BONUS, alanOf, alanTag } from "../sorular/alan.js";
+import { alanTag } from "../sorular/alan.js";
 import { dreamCard } from "./hayal-karti.js";
-import { coreGate, coreNote, corePen, coreState, flatNote } from "../sorular/cekirdek.js";
-import { skAdj, SKREQ, skState, skVal, YETENEKLER } from "../sorular/yetenek.js";
-import { ctxAdj, fineGate } from "../sorular/baglam.js";
+import { coreGate, coreNote, flatNote } from "../sorular/cekirdek.js";
+import { YETENEKLER } from "../sorular/yetenek.js";
+import { fineGate } from "../sorular/baglam.js";
 import { scenGate, skNote } from "../sorular/senaryo.js";
-import { bolumAdi, BOYUT_TURLERI, BOYUTLAR, byId, htmlKacis, PROGRAMLAR, SUNUCU_RED_KODLARI, tirnakTemizle, uyrukaUygun } from "../temel/temel.js";
-import { negDims, score, setKacinilanBoyutlar, warn, weakDims } from "../analiz/analiz.js";
+import { bolumAdi, BOYUTLAR, byId, htmlKacis, PROGRAMLAR, SUNUCU_RED_KODLARI, tirnakTemizle } from "../temel/temel.js";
+import { warn } from "../analiz/analiz.js";
 import { fail } from "../ag/api.js";
+import { puanIstegi } from "../ag/puan.js";
 import { acTags, INDIRIM_BILGISI, infoBox, ingilizceNotu, kaynakMetni, OKUL_GENEL, sureYil } from "../bilgi/okul-bilgisi.js";
-import { BARAJ, barajDurumu, barajEtiketi, chance } from "../bilgi/taban-puan.js";
+import { BARAJ, barajEtiketi, chance } from "../bilgi/taban-puan.js";
 import { boyutVektoru, listeOgeleri, oturumDurumu, setMsg, setYapayZekaKapali, yapayZekayaSor } from "../temel/durum.js";
 import { aktifSihirbaz, setQuick } from "../sorular/sihirbaz.js";
 import { collect } from "../sorular/toplama.js";
-import { elemeCevabi, elemeUyarisi, elGate, elNote, elOut } from "../sorular/eleme.js";
+import { elemeUyarisi, elGate, elNote } from "../sorular/eleme.js";
 import {
   bandTag,
   bindFb,
@@ -26,7 +27,6 @@ import {
   bkHtml,
   bolumAilesi,
   closeCard,
-  dispS,
   fbCard,
   ocard,
   olayGonder,
@@ -56,47 +56,56 @@ async function profilCevaplari({ t, pr, ans }) {
   return r2;
 }
 
-// Yapay zekâ profilini, yazıdaki olumsuz ifadeleri, çubukları ve cevapları birleştirip son boyut vektörünü (v), kaçınılan boyutları (av) ve bilinen boyutları (kn) çıkarır.
-function profilVektoru({ t, pr, v1, ans, QH, QE, r2 }) {
-  const txtAll = [t, ...ans.map((a) => a.yazili || "")].join(". "),
-    low = negDims(txtAll),
-    wk = weakDims(txtAll),
-    hi = new Set();
-  QH.forEach((i) => hi.add(i));
-  const v = boyutVektoru(r2.v).map((x, i) => Math.max(v1[i] - 5, Math.min(v1[i] + 5, x)));
-  (oturumDurumu.avc || []).forEach((i) => low.add(i));
-  low.forEach((i) => (v[i] = Math.min(v[i], 2)));
-  hi.forEach((i) => {
-    if (!low.has(i)) v[i] = Math.max(v[i], Math.min(9, 4 + (QE[i] || 2)));
-  });
-  const soft = new Set();
-  Object.keys(QE).forEach((i) => {
-    if (QE[i] < 0 && !hi.has(+i) && !low.has(+i)) {
-      v[i] = Math.max(2, Math.min(v[i], 4 + QE[i]));
-      if (QE[i] > -2) soft.add(+i);
-    }
-  }); // tek seferlik zayıf işaret puanı hafif çeker ama "biliniyor" saymaz
-  wk.forEach((i) => {
-    if (!low.has(i)) v[i] = Math.min(v[i], 3);
-  });
-  (oturumDurumu.ve || []).forEach((x, i) => {
-    if (x != null) {
-      v[i] = x;
-      low.delete(i);
-      if (x <= 2 && BOYUT_TURLERI[i] != "Y") low.add(i);
-    }
-  }); // öğrenci çubuğu elle düşürdüyse (yetenek hariç) bunu "istemiyorum" say
-  const av = [...new Set([...(r2.avoid || []).map(Number).filter((i) => Number.isInteger(i) && i >= 0 && i < 14), ...low])];
-  setKacinilanBoyutlar(av);
-  const avN = av.map((i) => BOYUTLAR[i]).join(", ");
-  const kn = v.map(
-      (x, i) => (pr.g && pr.g[i] > 0) || low.has(i) || hi.has(i) || (x != 4 && !soft.has(i)) || QE[i] <= -2 || (oturumDurumu.ve && oturumDurumu.ve[i] != null)
-    ),
-    nkn = kn.filter(Boolean).length,
-    guv = nkn >= 13 ? "yüksek" : nkn >= 8 ? "orta" : "düşük";
-  const bv = v.filter((x, i) => kn[i]),
-    duz = nkn >= 8 && Math.max(...bv) - Math.min(...bv) <= 1 && !av.length && !ans.some((x) => x.soru == "Kaçındığı iş"); // neredeyse bütün cevaplar aynı: ayırt edici bilgi yok
-  return { txtAll, v, av, avN, kn, nkn, guv, duz };
+// Sunucuya giden tek girdi: ham cevaplar, yapay zekâ profili ve ek soru cevapları. Puan ağırlıkları ve bölüm profilleri tarayıcıda yoktur;
+// bütün hesap sunucuda yapılır ve sunucu hiçbir şeyi saklamaz, bu yüzden her istek girdinin tamamını taşır.
+const tamListe = (l) =>
+  (Array.isArray(l) ? l : [])
+    .map(Number)
+    .filter((i) => Number.isInteger(i) && i >= 0 && i < 14)
+    .slice(0, 14);
+
+function girdiKur({ ans, R, r2 }) {
+  const { t, u, lv, wants, pr, v1, pt, sr, ve } = oturumDurumu,
+    txtAll = [t, ...ans.map((a) => a.yazili || "")].join(". ").slice(0, 20000);
+  return {
+    kimlik: { u, lv, wants: wants.map((p) => p.id), pt: pt || "", sr: Number.isInteger(sr) && sr >= 1 ? sr : 0 },
+    yazili: !!t,
+    txtAll,
+    v1,
+    r2: { v: boyutVektoru(r2.v), avoid: tamListe(r2.avoid) },
+    pr: {
+      g: Array.isArray(pr.g) ? Array.from({ length: 14 }, (_, i) => (pr.g[i] > 0 ? 1 : 0)) : null,
+      avoid: tamListe(pr.avoid),
+      skx: pr.skx || {},
+      sqxW: (pr.sqx || []).map((s) => s.o.map((x) => x.w)),
+    },
+    R,
+    ve: ve ? Array.from({ length: 14 }, (_, i) => ve[i] ?? null) : null,
+    G: {
+      coreRound: oturumDurumu.coreRound || 0,
+      fineDone: oturumDurumu.fineDone || 0,
+      scenDone: oturumDurumu.scenDone || 0,
+      round: oturumDurumu.round || 0,
+      e: oturumDurumu.e || 0,
+      ctx: oturumDurumu.ctx || {},
+      ctxDone: oturumDurumu.ctxDone || [],
+      fqDone: oturumDurumu.fqDone || [],
+      sqDone: oturumDurumu.sqDone || [],
+      fqA: oturumDurumu.fqA || {},
+      sqA: oturumDurumu.sqA || {},
+      sqaA: oturumDurumu.sqaA || {},
+      el: oturumDurumu.el || null,
+    },
+    kapiYok: !!oturumDurumu.noGate,
+  };
+}
+
+// Sunucunun bildirdiği kapı sayaçlarını saklar (bir sonraki isteğe geri gönderilir).
+function sayaclariKaydet(d) {
+  if (!d.durum) return;
+  const { coreRound, fineDone, scenDone, round, e, elVar } = d.durum;
+  Object.assign(oturumDurumu, { coreRound, fineDone, scenDone, round, e });
+  if (elVar) oturumDurumu.el = oturumDurumu.el || {};
 }
 
 // Bilgi azsa ya da bütün cevaplar aynıysa uyarı gösterir; gösterdiyse true döner (sonuç hesaplanmaz).
@@ -132,151 +141,73 @@ function yetersizBilgiYonet({ kn, nkn, guv, duz }) {
   return false;
 }
 
-// Her programa uyum puanı verir: x.u sıralama puanı (kırpılmamış), x.s ekranda gösterilen puan.
-function programlariPuanla({ wants, v, av, kn, nkn }) {
-  const cf = Math.min(1, (nkn + 3) / 13);
-  // olmazsa olmaz kontrolü için "biliniyor": yazısız modda yalnız öğrencinin doğrudan cevapladığı boyutlar
-  const kc = oturumDurumu.t ? kn : kn.map((k, i) => k && !!(oturumDurumu.ve && oturumDurumu.ve[i] != null));
-  const all = PROGRAMLAR.map((p) => {
-    const cs = coreState(p, v, kc),
-      s = Math.round(score(p, v, av, kn) * cf + 50 * (1 - cf));
-    return { p, cs, sk: skState(p), raw: s, s: Math.max(1, Math.round(s - corePen(cs) + skAdj(p) + (typeof ctxAdj == "function" ? ctxAdj(p) : 0))) };
-  });
-  all.forEach((x) => {
-    // x.u: kırpılmamış puan (sıralama bununla yapılır, yakın bölümlerin sırası kaybolmasın); x.s: ekranda gösterilen, en çok SMAX
-    x.u = x.s;
-    if (alanOf(x.p).some((id) => (oturumDurumu.al || []).includes(id))) x.u += ALAN_BONUS;
-    else if ((oturumDurumu.al || []).length && !wants.includes(x.p)) x.u -= 3; // seçtiği alanların dışındaki bölümler biraz geriye düşer
-    const o = elemeCevabi(x.p);
-    if (o) {
-      const no = o.a.filter((y) => y == "1").length,
-        ye = o.a.filter((y) => y == "0").length;
-      x.u += -22 * no + 3 * ye;
-    }
-    x.u = Math.max(1, x.u);
-    x.s = Math.max(1, dispS(x.u));
-  });
-  return { kc, all };
-}
-
-// Uygun programlar havuzunu çıkarır; hayal bölümleri ve çeşitliliği gözeterek gösterilecek bölümleri (show) ve "diğer" listesini (oth) seçer.
-function adaylariSec({ u, lv, wants, pt, sr, all }) {
-  const pool = all.filter((x) => lv.includes(x.p.l) && uyrukaUygun(x.p, u) && !barajDurumu(x.p, sr, pt) && !elOut(x.p)).sort((a, b) => b.u - a.u);
-  const wxs = wants.map((w) => all.find((x) => x.p == w)),
-    cand = pool.filter((x) => !wants.includes(x.p)),
-    strict = cand.filter((x) => !x.cs.low.length && !x.sk.low.length),
-    // olmazsa olmazı eksik bölümler önerilmez; ama hiç bölüm kalmazsa boş ekran yerine "en az riskli" olanlar uyarıyla gösterilir
-    rest = strict.length >= 5 ? strict : [...strict, ...cand.filter((x) => x.cs.low.length || x.sk.low.length)];
-  const nk = wxs.length > 1 ? 4 : 5,
-    fc = {},
-    dv = [],
-    lf = [];
-  wxs.forEach((x) => (fc[bolumAilesi(x.p)] = (fc[bolumAilesi(x.p)] || 0) + 1));
-  rest.forEach((x) => {
-    const f = bolumAilesi(x.p);
-    if ((fc[f] || 0) < 3 && dv.length < nk) {
-      fc[f] = (fc[f] || 0) + 1;
-      dv.push(x);
-    } else lf.push(x);
-  });
-  while (dv.length < nk && lf.length) dv.push(lf.shift());
-  // Seçilen her alandan (en çok 3) en az bir program öne çıksın: yoksa en iyi eşleşeni, en düşük puanlının yerine koy.
-  (oturumDurumu.al || []).slice(0, 3).forEach((id) => {
-    if ([...wxs, ...dv].some((x) => alanOf(x.p).includes(id))) return;
-    const i = lf.findIndex((x) => alanOf(x.p).includes(id));
-    if (i < 0 || !dv.length) return;
-    const [yeni] = lf.splice(i, 1),
-      dusuk = dv.reduce((m, x, j) => (x.u < dv[m].u ? j : m), 0);
-    lf.unshift(dv[dusuk]);
-    dv[dusuk] = yeni;
-  });
-  dv.sort((a, b) => b.u - a.u);
-  const show = [...wxs, ...dv],
-    oth = lf.slice(0, 20);
-  return { pool, wxs, strict, rest, show, oth };
-}
-
-// Sonuçtan önce ek soru gerekiyorsa (çekirdek, ince, senaryo, Evet/Hayır) mesaj gösterir ve true döner.
-function soruKapilari({ wants, v, kc, rest, show }) {
-  if (!oturumDurumu.noGate && coreGate(show, v, kc)) {
+// Sonuçtan önce ek soru gerekiyorsa (sunucu karar verir: çekirdek, ince, senaryo, Evet/Hayır) soruları çizer ve mesaj gösterir.
+function kapiGoster(k) {
+  if (k.tur == "cekirdek") {
+    coreGate(k);
     setMsg("Birkaç şeyi netleştirelim. Aşağıdaki soruları cevapla ve Devam'a bas.");
-    return true;
-  }
-  const w0 = wants[0],
-    fdist = (a) => a.v.reduce((t, x, i) => t + Math.abs(x - w0.v[i]), 0),
-    fcand = w0
-      ? [
-          ...wants,
-          ...PROGRAMLAR.filter((q) => !wants.includes(q))
-            .sort((a, b) => fdist(a) - fdist(b))
-            .slice(0, 5),
-        ]
-      : rest
-          .filter((x) => x.u >= rest[0].u - 15)
-          .slice(0, 8)
-          .map((x) => x.p);
-  if (!oturumDurumu.noGate && fineGate(fcand, wants)) {
+  } else if (k.tur == "ince") {
+    fineGate(k);
     setMsg("Son birkaç ince soru var. Cevapla ve Devam'a bas.");
-    return true;
-  }
-  if (!oturumDurumu.noGate && scenGate(fcand, wants)) {
+  } else if (k.tur == "senaryo") {
+    scenGate(k);
     setMsg("Birkaç kısa senaryo var. Cevapla ve Devam'a bas.");
-    return true;
-  }
-  if (!oturumDurumu.noGate && elGate(show)) {
+  } else {
+    elGate(k);
     setMsg("Aşağıda birkaç Evet / Hayır sorusu çıktı. Hepsini cevapla; son soruyu cevaplayınca sonuç kendiliğinden gelir.");
-    return true;
   }
-  return false;
 }
 
-// Sonuç ekranının ve sonraki işlemlerin ihtiyaç duyduğu değerleri oturum durumuna yazar.
-function sonucDurumunuKaydet({ v, kn, all, pool, show }) {
-  {
-    const a = pool.map((x) => x.s).sort((p, q) => p - q),
-      m = a[Math.floor(a.length / 2)] || 50;
-    oturumDurumu.bm = m;
-    oturumDurumu.bsd = Math.sqrt(a.reduce((q, x) => q + (x - m) ** 2, 0) / (a.length || 1));
-  }
+// Sunucunun gönderdiği hazır sonucu ekranın kullandığı nesnelere çevirir ve oturum durumuna yazar.
+// Her bölüm: { p: program (ad, düzey, kimlik), s, u, band, cs, sk, ... } — profil sayıları tarayıcıya hiç gelmez.
+function sonucDurumunuKaydet({ S, profil, girdi }) {
+  const bul = (id) => PROGRAMLAR.find((p) => p.id == id),
+    x = (id) => ({ p: bul(id), ...S.kart[id] }),
+    show = S.show.map(x),
+    oth = S.oth.map(x),
+    wxs = show.slice(0, S.wxs.length);
+  oturumDurumu.kart = Object.fromEntries([...show, ...oth].map((y) => [y.p.id, y]));
+  oturumDurumu.bm = S.bm;
+  oturumDurumu.bsd = S.bsd;
   oturumDurumu.show = show;
-  oturumDurumu.all = all;
-  oturumDurumu.pool = pool;
-  oturumDurumu.v = v;
-  oturumDurumu.kn = kn;
-  oturumDurumu.fm = new Map(show.map((x) => [bolumAilesi(x.p), x.p]));
+  oturumDurumu.oth = oth;
+  oturumDurumu.v = profil.v;
+  oturumDurumu.kn = profil.kn;
+  oturumDurumu.fm = new Map(show.map((y) => [bolumAilesi(y.p), y.p]));
+  oturumDurumu.dream = S.dream;
+  oturumDurumu.exclNote = S.exclNote;
+  oturumDurumu.yakin = S.yakin;
+  oturumDurumu.havuzSayi = S.havuzSayi;
+  oturumDurumu.havuzSira = S.havuzSira;
+  oturumDurumu.bolumV = { ...(oturumDurumu.bolumV || {}), [S.bolum0.id]: S.bolum0.v };
+  oturumDurumu.sonGirdi = JSON.parse(JSON.stringify(girdi)); // "neden çıkmadı", karşılaştırma ve etiket istekleri aynı girdiyle yeniden hesaplanır
+  return { show, oth, wxs };
 }
 
 // Sonuç sayfasının HTML'ini yazar.
-function sonucuCiz({ u, lv, wants, pn, pt, sr, ans, r2, txtAll, v, kn, nkn, guv, all, pool, wxs, show, oth }) {
-  const bar2 = [
-    ...all
-      .filter((x) => lv.includes(x.p.l) && uyrukaUygun(x.p, u))
-      .sort((a, b) => b.u - a.u)
-      .slice(0, 5)
-      .map((x) => x.p),
-    ...wants,
-  ].filter((p) => barajDurumu(p, sr, pt));
+function sonucuCiz({ pn, pt, sr, ans, r2, txtAll, v, kn, nkn, guv, S, wxs, show, oth }) {
+  const bar2 = S.bar2.map((id) => PROGRAMLAR.find((p) => p.id == id));
   byId("out").innerHTML =
-    `<div class="card noprint"><h2>Seni böyle gördüm</h2><div>${htmlKacis(aiTxt(r2.ozet, txtAll + " " + JSON.stringify(ans), 700) || "Cevaplarına ve yazına göre ilgi profilin çıkarıldı. Aşağıdaki öneriler bu profile göre sıralandı.")}</div><details style="margin-top:10px"><summary>Profilini düzelt (isteğe bağlı)</summary>${profHtml(v, kn, show[0].p)}</details>${oturumDurumu.bsd < 8 ? '<p class="mu"><small><b>Not:</b> Cevapların bölümler arasında belirgin fark yaratmadı, bu yüzden "Çok uyumlu" etiketi verilmedi. Kaydırıcılarda ve seçimlerde net tercihlerini işaretlemek sonucu netleştirir.</small></p>' : ""}<p class="mu"><small>Güven düzeyi: <b>${guv}</b> (${nkn}/14 boyutta yeterli bilgi var).</small></p>${oturumDurumu.en > 0 ? '<p class="mu"><small><b>Eğitim dili:</b> Bazı programların dersleri İngilizce olabilir. Önerilen programların eğitim dilini ve hazırlık sınıfı şartını okuldan doğrula.</small></p>' : ""}${((pn && pt) || sr) && !PUAN.trim() ? '<p class="mu">Okulun puan ve sıralama tablosu henüz eklenmediği için yeterlilik karşılaştırması yapılamıyor.</p>' : ""}</div>${(() => {
+    `<div class="card noprint"><h2>Seni böyle gördüm</h2><div>${htmlKacis(aiTxt(r2.ozet, txtAll + " " + JSON.stringify(ans), 700) || "Cevaplarına ve yazına göre ilgi profilin çıkarıldı. Aşağıdaki öneriler bu profile göre sıralandı.")}</div><details style="margin-top:10px"><summary>Profilini düzelt (isteğe bağlı)</summary>${profHtml(v, kn, S.bolum0)}</details>${oturumDurumu.bsd < 8 ? '<p class="mu"><small><b>Not:</b> Cevapların bölümler arasında belirgin fark yaratmadı, bu yüzden "Çok uyumlu" etiketi verilmedi. Kaydırıcılarda ve seçimlerde net tercihlerini işaretlemek sonucu netleştirir.</small></p>' : ""}<p class="mu"><small>Güven düzeyi: <b>${guv}</b> (${nkn}/14 boyutta yeterli bilgi var).</small></p>${oturumDurumu.en > 0 ? '<p class="mu"><small><b>Eğitim dili:</b> Bazı programların dersleri İngilizce olabilir. Önerilen programların eğitim dilini ve hazırlık sınıfı şartını okuldan doğrula.</small></p>' : ""}${((pn && pt) || sr) && !PUAN.trim() ? '<p class="mu">Okulun puan ve sıralama tablosu henüz eklenmediği için yeterlilik karşılaştırması yapılamıyor.</p>' : ""}</div>${(() => {
       const fl = sr ? BARAJ.filter((b) => bar2.some((p) => b[0](p))) : [];
       return fl.length
         ? `<div class="card"><h2>Başarı sırası uyarısı</h2><p>${htmlKacis(sr.toLocaleString("tr-TR"))}. başarı sırası ve puan türünle şu alanlardaki şartı karşılamıyorsun: ${htmlKacis(fl.map(([, m, a, t]) => a + " (" + ({ SAY: "Sayısal, ", EA: "Eşit Ağırlık, " }[t] || "") + "en fazla " + m.toLocaleString("tr-TR") + ". sıra)").join(", "))}. Bu alanlardaki programlar önerilerden çıkarıldı.</p></div>`
         : "";
-    })()}<p class="mu pk"><small>Yüzde, profilinle örtüşmeyi gösterir; kabul edilme ihtimali değildir.</small></p>${tierCard([...show, ...oth])}${closeCard(show, kn)}<div id="cmp"></div>${flatNote()}${ingilizceNotu(oturumDurumu.en)}${wxs.map(dreamCard).join("")}` +
+    })()}<p class="mu pk"><small>Yüzde, profilinle örtüşmeyi gösterir; kabul edilme ihtimali değildir.</small></p>${tierCard([...show, ...oth])}${closeCard(show, S.yakin)}<div id="cmp"></div>${flatNote()}${ingilizceNotu(oturumDurumu.en)}${wxs.map(dreamCard).join("")}` +
     show
       .map(
         (x, i) =>
-          `<div class="card pk"><div class="top"><div class="gt"><h2>${htmlKacis(bolumAdi(x.p))}</h2>${bandTag(x.s, x.p)}${alanTag(x.p)}${tierTag(x.p)}${barajEtiketi(x.p, sr, pt)}${wxs.includes(x) ? '<span class="tag w">istediğin bölüm</span>' : ""}${/y/.test(x.p.f) ? '<span class="tag">yetenek sınavı</span>' : ""}${
-            wxs.includes(x)
+          `<div class="card pk"><div class="top"><div class="gt"><h2>${htmlKacis(bolumAdi(x.p))}</h2>${bandTag(x)}${alanTag(x)}${tierTag(x.p)}${barajEtiketi(x.p, sr, pt)}${i < wxs.length ? '<span class="tag w">istediğin bölüm</span>' : ""}${/y/.test(x.p.f) ? '<span class="tag">yetenek sınavı</span>' : ""}${
+            i < wxs.length
               ? (() => {
-                  const r = pool.indexOf(x) + 1;
-                  return `<div class="mu">${r ? `Uygun ${pool.length} program arasında ${r}. sırada.` : "Uyruk veya program türü seçimine göre başvuru açık olmayabilir."}</div>`;
+                  const r = S.havuzSira[i];
+                  return `<div class="mu">${r ? `Uygun ${S.havuzSayi} program arasında ${r}. sırada.` : "Uyruk veya program türü seçimine göre başvuru açık olmayabilir."}</div>`;
                 })()
               : ""
-          }</div></div>${INDIRIM_BILGISI[x.p.id] ? "" : `<div class="mu" style="margin-top:8px">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>`}${warn(x.p)}${elemeUyarisi(x.p)}${elNote(x.p)}${coreNote(x)}${skNote(x)}${ovHtml(x.p)}${pickBtn(x.p)}<div id="dt${i}" class="mu" style="margin-top:10px">Avantajlar, dezavantajlar ve iş potansiyeli hazırlanıyor...</div>${bkHtml(x.p)}${chance(x.p, pn, pt, sr)}${infoBox(x.p)}</div>`
+          }</div></div>${INDIRIM_BILGISI[x.p.id] ? "" : `<div class="mu" style="margin-top:8px">2026 yerleştirme tablosunda bu programı göremedim; kontenjanını okuldan doğrula.</div>`}${warn(x)}${elemeUyarisi(x.p)}${elNote(x.p)}${coreNote(x)}${skNote(x)}${ovHtml(x)}${pickBtn(x.p)}<div id="dt${i}" class="mu" style="margin-top:10px">Avantajlar, dezavantajlar ve iş potansiyeli hazırlanıyor...</div>${bkHtml(x.p)}${chance(x.p, pn, pt, sr)}${infoBox(x.p)}</div>`
       )
       .join("") +
-    `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${htmlKacis(bolumAdi(x.p))}</b> ${bandTag(x.s, x.p)}${simTag(x.p)}${tierTag(x.p)}${barajEtiketi(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x.p)}</details>`).join("")}</details>${exclNote()}${cmpCard(cmpList(show, oth))}${listCard()}${shareCard()}${askCard()}${fbCard()}`;
+    `<details class="card" open><summary>Diğer bölümler: sana göre olabilir mi, olmayabilir mi? <small>(ayrıntı için bölüme dokun)</small></summary>${oth.map((x) => `<details class="qb"><summary style="font-weight:400;color:var(--tx)"><b>${htmlKacis(bolumAdi(x.p))}</b> ${bandTag(x)}${simTag(x.p)}${tierTag(x.p)}${barajEtiketi(x.p, sr, pt)}${acTags(x.p)}</summary>${ocard(x)}</details>`).join("")}</details>${exclNote()}${cmpCard(cmpList(show, oth))}${listCard()}${shareCard()}${askCard()}${fbCard()}`;
 }
 
 // Sonuç sayfasını gösterir, düğmeleri bağlar ve açıklamalar için bekleme mesajı koyar.
@@ -297,32 +228,17 @@ function sonucuBagla({ v, kn, show, oth }) {
   setMsg("Bölümler kaynak notlarıyla yorumlanıyor...");
 }
 
-// Yapay zekâya verilecek gerçekleri (çekirdek eksikler, yetenek açıkları) ve hayal bölüm için yakın alternatifleri hazırlar.
-function gercekleriHazirla({ u, lv, wxs, strict, show }) {
+// Yapay zekâya verilecek gerçekleri (çekirdek eksikler, yetenek açıkları) hazırlar. Eksikleri sunucu hesaplar; metni burada yazılır.
+function gercekleriHazirla({ S, wxs, show }) {
   // Yapay zekâya verilen gerçekler: kartla çelişmesin, eksikleri uydurmasın
   const lc = (x) => String(x).toLocaleLowerCase("tr"),
-    gaps = (x) => ({
-      cek: (x.cs && x.cs.low ? x.cs.low : []).map((i) => lc(BOYUTLAR[i])),
-      yet: Object.entries(SKREQ[x.p.n] || {})
-        .filter(([s, r]) => skVal(+s) != null && r - skVal(+s) >= 2)
-        .map(([s]) => lc(YETENEKLER[s])),
-    }),
+    gaps = (b) => ({ cek: b.cek.map((i) => lc(BOYUTLAR[i])), yet: b.yet.map((s) => lc(YETENEKLER[s])) }),
     facts = show.map((x, i) => {
-      const g = gaps(x);
+      const g = gaps(S.bosluk[i]);
       return `uyum %${x.s}${g.cek.length ? "; çekirdek eksik: " + g.cek.join(", ") : ""}${g.yet.length ? "; yetenek açığı: " + g.yet.join(", ") : ""}${i < wxs.length ? "; HAYAL BÖLÜM" : ""}`;
     }),
-    altOf = (x) =>
-      strict
-        .filter((c) => c.p != x.p && uyrukaUygun(c.p, u) && lv.includes(c.p.l))
-        .map((c) => [c.p.n, x.p.v.reduce((s2, y, k) => s2 + Math.abs(y - c.p.v[k]), 0)])
-        .sort((p1, p2) => p1[1] - p2[1])
-        .slice(0, 4)
-        .map((z) => z[0]);
-  const yolOn = wxs.map((x) => {
-    const g = gaps(x);
-    return g.cek.length + g.yet.length > 0 ? altOf(x) : null;
-  });
-  oturumDurumu.yol = { yolOn, wxs, gaps: wxs.map(gaps) };
+    yolOn = S.yolOn;
+  oturumDurumu.yol = { yolOn, wxs, gaps: S.wxsBosluk.map(gaps) };
   return { facts, yolOn };
 }
 
@@ -431,26 +347,50 @@ function sonucuBitir({ er }) {
   }
 }
 
+// Sunucuya ulaşılamazsa ya da sunucu hata verirse: cevaplar kaybolmaz, tarayıcıda yedek hesap yapılmaz; "Tekrar dene" düğmesi aynı isteği yeniden gönderir.
+function puanHatasi(e) {
+  e.label = "puan";
+  byId("fin").disabled = false;
+  fail(e);
+  if (!["net", "timeout", "err"].includes(e.code)) return;
+  setMsg(
+    byId("msg").innerHTML +
+      '<br><span class="err">Cevapların silinmedi.</span> <button type="button" class="tkrdene" style="width:auto;margin-top:8px;padding:8px 16px">Tekrar dene</button>'
+  );
+  document.querySelectorAll(".tkrdene").forEach((b) => (b.onclick = () => finish()));
+}
+
 async function finish() {
-  const { t, u, lv, wants, pr, v1, pn, pt, sr } = oturumDurumu;
+  const { t, pn, pt, sr, pr } = oturumDurumu;
   byId("fin").disabled = true;
   if (!oturumDurumu.f) {
     oturumDurumu.f = 1;
     olayGonder("fin");
   }
-  const { ans, QH, QE } = oturumDurumu.C || (oturumDurumu.C = collect());
+  const { ans, R } = oturumDurumu.C || (oturumDurumu.C = collect());
   setMsg("Cevapların dikkatle değerlendiriliyor...");
   try {
     const r2 = await profilCevaplari({ t, pr, ans });
-    const { txtAll, v, av, avN, kn, nkn, guv, duz } = profilVektoru({ t, pr, v1, ans, QH, QE, r2 });
-    if (yetersizBilgiYonet({ kn, nkn, guv, duz })) return;
-    const { kc, all } = programlariPuanla({ wants, v, av, kn, nkn });
-    const { pool, wxs, strict, rest, show, oth } = adaylariSec({ u, lv, wants, pt, sr, all });
-    if (soruKapilari({ wants, v, kc, rest, show })) return;
-    sonucDurumunuKaydet({ v, kn, all, pool, show });
-    sonucuCiz({ u, lv, wants, pn, pt, sr, ans, r2, txtAll, v, kn, nkn, guv, all, pool, wxs, show, oth });
+    const girdi = girdiKur({ ans, R, r2 });
+    let d;
+    try {
+      d = await puanIstegi("sonuc", { g: girdi });
+    } catch (e) {
+      if (e && e.puan) return puanHatasi(e);
+      throw e;
+    }
+    sayaclariKaydet(d);
+    const { txtAll } = girdi,
+      { profil } = d,
+      { kn, nkn, guv, v } = profil,
+      avN = profil.av.map((i) => BOYUTLAR[i]).join(", ");
+    if (d.yetersiz) return yetersizBilgiYonet(profil);
+    if (d.kapi) return kapiGoster(d.kapi);
+    const S = d.sonuc,
+      { show, oth, wxs } = sonucDurumunuKaydet({ S, profil, girdi });
+    sonucuCiz({ pn, pt, sr, ans, r2, txtAll, v, kn, nkn, guv, S, wxs, show, oth });
     sonucuBagla({ v, kn, show, oth });
-    const { facts, yolOn } = gercekleriHazirla({ u, lv, wxs, strict, show });
+    const { facts, yolOn } = gercekleriHazirla({ S, wxs, show });
     if (oturumDurumu.recalc) {
       tekrarHesaplamaBitir({ show });
       return;

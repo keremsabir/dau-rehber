@@ -159,11 +159,15 @@ test("yönetici aşama grafiği: düşüşü yüzde olarak gösterir, veri yoksa
   assert.match(h, /önceki aşamadan %50 düştü/);
 });
 
-test("neden çıkmadı: eleme, baraj ve düzey nedenlerini söyler", () => {
+test("neden çıkmadı: eleme, baraj ve düzey nedenlerini söyler", async () => {
   const { T } = appYukle();
   const p = T.P.find((q) => /^Tıp/.test(q.n)) || T.P[0];
-  T.S = { show: [], all: [{ p, s: 30 }], pool: [], lv: "O", u: "TC", sr: 900000, pt: "SAY", v: Array(14).fill(5), kn: Array(14).fill(true) };
-  const m = T.whyNot(p);
+  // Bölüm profilleri tarayıcıda olmadığı için neden sunucudan istenir: gerçek sunucu motoru, gerçek bir değerlendirme girdisiyle çağrılır
+  const g = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "altin", "ornek-girdi.json"), "utf8"));
+  g.kimlik = { ...g.kimlik, lv: "O", u: "TC", sr: 900000, pt: "SAY", wants: [] };
+  T.setIstekJetonu("t");
+  T.S = { show: [], lv: "O", u: "TC", sr: 900000, pt: "SAY", sonGirdi: g };
+  const m = await T.whyNot(p);
   assert.match(m, /<li>/);
   assert.ok(/düzeyde|başarı sırası|puan türü/.test(m), m);
 });

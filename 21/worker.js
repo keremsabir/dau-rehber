@@ -3,12 +3,15 @@
 // Kısa adlar (okumayı kolaylaştırmak için): b = istek gövdesi, h = CORS başlıkları, org = isteğin geldiği adres, okO = adres izinli mi,
 // ip/ipk = istemci IP'si / IP'nin imzalı (düz metin olmayan) anahtarı, own = yönetici oturumu mu, st = adım sayısı (1 = ilk istek),
 // day = gün anahtarı (Türkiye saati), lim(...) = Limiter sayacına istek, J(...) = JSON yanıtı, EVN = izlenen aşama adları, PRE = izinli prompt başlangıçları, cf = Turnstile (robot denetimi) jetonu.
+import { islemYap as puanIslemi } from "./sunucu/islemler.js";
 const WINDOW = 43200,
   MAX_EVAL = 3,
   MAX_CALLS = 8,
   DAILY_MAX = 400, // günlük toplam değerlendirme sınırı (herkes birlikte); %80'de ve %100'de bildirim gider
   OWNER_MAX_EVAL = 1000, // yönetici oturumu: sınırsız değil, çok yüksek sınır (parola sızsa bile maliyet sınırlı kalır)
   OWNER_MAX_CALLS = 100,
+  PUAN_MAX = 300, // puanlama istekleri (sonuç, neden çıkmadı, karşılaştır, adım kararı): IP başına 12 saatte; yapay zekâ hakkından AYRI sayılır
+  OWNER_PUAN_MAX = 3000,
   PW_MAX = 10,
   PW_WINDOW = 21600,
   MODEL = "deepseek-v4-flash"; // model adını DeepSeek dokümanından doğrula
@@ -302,6 +305,25 @@ async function yapayZekaIstegi(c) {
   return deepseekYaniti(c, st, prompt, token);
 }
 
+// Puanlama isteği ("puan": 1): öğrencinin cevaplarından sonuç, ek soru, "neden çıkmadı", karşılaştırma ve adım kararı hesaplanır.
+// Hesap tamamen saf fonksiyonlarla (sunucu/ klasörü) yapılır; cevaplar saklanmaz ve kaydedilmez. Geçerli jeton ister, yapay zekâ hakkı harcamaz (ayrı sayaç).
+// Her yanıtla yenilenmiş jeton döner: sayfa uzun süre açık kalsa da sonuç hesabı çalışmaya devam eder.
+async function puanlamaIstegi(c) {
+  const { env, b, h, now, ip, own, k } = c;
+  if (b.puan !== 1) return null;
+  if (!(await jetonGecerli(env, "", ip, now, b.token))) return J({ error: "token" }, 403, h);
+  const x = await lim(env, now, { op: "puan", k: "pn:" + k, window: WINDOW, max: own ? OWNER_PUAN_MAX : PUAN_MAX });
+  if (x.err) return J({ error: "puan_limit", retry: x.retry }, 429, h);
+  let yanit;
+  try {
+    yanit = puanIslemi(b);
+  } catch (e) {
+    if (e && typeof e.hata == "string") return J({ error: "bad", alan: e.hata }, 400, h); // geçersiz alan: yalnızca alan adı döner, içerik dönmez
+    throw e;
+  }
+  return J({ ...yanit, token: await jetonYaz(env, "", ip, now) }, 200, h);
+}
+
 async function handle(req, env) {
   const on = await istegiOku(req, env);
   if (on.yanit) return on.yanit;
@@ -309,7 +331,14 @@ async function handle(req, env) {
   const giris = await yoneticiGirisi(c);
   if (giris) return giris;
   await yoneticiyiBelirle(c);
-  return (await istatistik(c)) || (await oneriSayaci(c)) || (await asamaSayaci(c)) || (await yazisizBaslangic(c)) || (await yapayZekaIstegi(c));
+  return (
+    (await puanlamaIstegi(c)) ||
+    (await istatistik(c)) ||
+    (await oneriSayaci(c)) ||
+    (await asamaSayaci(c)) ||
+    (await yazisizBaslangic(c)) ||
+    (await yapayZekaIstegi(c))
+  );
 }
 // ===== İzleme: Cloudflare cron ile çalışır (wrangler.toml [triggers]). Bildirim: Telegram ve/veya ntfy =====
 const WEEKLY = "0 6 * * 1"; // her pazartesi 06:00 UTC (Türkiye saatiyle 09:00)
@@ -465,6 +494,8 @@ export class Limiter {
         return this.baslat(a);
       case "call":
         return this.cagri(a);
+      case "puan":
+        return this.puan(a);
       case "refund":
         return this.iade(a);
       case "pw":
@@ -508,6 +539,15 @@ export class Limiter {
     const r = (await this.oku(a.k, now)) || { n: 0, c: 0, t: now, x: now + a.window };
     if (r.c >= a.maxCalls) return { err: "limit", retry: r.t + a.window - now };
     r.c++;
+    await this.yaz(a.k, r);
+    return { ok: 1 };
+  }
+  // Puanlama istekleri: kişi başına pencere içinde en çok a.max istek (yapay zekâ ve değerlendirme sayaçlarından ayrı anahtar).
+  async puan(a) {
+    const now = a.now;
+    const r = (await this.oku(a.k, now)) || { n: 0, t: now, x: now + a.window };
+    if (r.n >= a.max) return { err: "limit", retry: r.t + a.window - now };
+    r.n++;
     await this.yaz(a.k, r);
     return { ok: 1 };
   }

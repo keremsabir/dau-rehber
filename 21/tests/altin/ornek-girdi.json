@@ -1,0 +1,188 @@
+{
+ "kimlik": {
+  "u": "TC",
+  "lv": "LO",
+  "wants": [],
+  "pt": "",
+  "sr": 0
+ },
+ "yazili": true,
+ "txtAll": "İnsanlara yardım etmek beni mutlu eder. Resim yapmayı ve tasarım yapmayı severim. Fizikte biraz zayıfım. Henüz ne okumak istediğimi tam bilmiyorum.. Bilgisayarlarla ve insanlarla ilgilenmeyi seviyorum, ama emin değilim.",
+ "v1": [
+  5,
+  9,
+  8,
+  7,
+  2,
+  1,
+  0,
+  2,
+  8,
+  9,
+  0,
+  5,
+  6,
+  9
+ ],
+ "r2": {
+  "v": [
+   3,
+   9,
+   7,
+   6,
+   1,
+   0,
+   2,
+   3,
+   8,
+   9,
+   1,
+   7,
+   6,
+   8
+  ],
+  "avoid": [],
+  "ozet": "Cevaplarına göre teknik ve sayısal alanlara yakınsın."
+ },
+ "pr": {
+  "g": [
+   2,
+   2,
+   2,
+   0,
+   2,
+   2,
+   0,
+   0,
+   1,
+   2,
+   1,
+   0,
+   1,
+   0
+  ],
+  "avoid": [],
+  "skx": {},
+  "sqxW": []
+ },
+ "R": {
+  "sa": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "ab": [
+   1,
+   1,
+   0,
+   1,
+   null,
+   0,
+   null,
+   null
+  ],
+  "al": [
+   "isl",
+   "bilm"
+  ],
+  "ch": [
+   1,
+   7,
+   25
+  ],
+  "av": [
+   3,
+   5,
+   6
+  ],
+  "dqm": {},
+  "dq": {}
+ },
+ "ve": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  2,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "G": {
+  "coreRound": 3,
+  "fineDone": 1,
+  "scenDone": 1,
+  "round": 1,
+  "e": 1,
+  "ctx": {
+   "isletme": 0
+  },
+  "ctxDone": [
+   "isletme"
+  ],
+  "fqDone": [
+   18,
+   2,
+   19,
+   22
+  ],
+  "sqDone": [
+   24,
+   23,
+   22,
+   9,
+   13,
+   0
+  ],
+  "fqA": {
+   "2": 4,
+   "18": 1,
+   "19": 0,
+   "22": 0
+  },
+  "sqA": {
+   "0": 2,
+   "9": 1,
+   "13": 1,
+   "22": 1,
+   "23": 0,
+   "24": 1
+  },
+  "sqaA": {},
+  "veCg": {
+   "7": 2
+  },
+  "el": {
+   "isl": [
+    "0",
+    "1"
+   ],
+   "tur": [
+    "0",
+    "0"
+   ],
+   "fiz": [
+    "0",
+    "0"
+   ]
+  }
+ },
+ "kapiYok": false
+}

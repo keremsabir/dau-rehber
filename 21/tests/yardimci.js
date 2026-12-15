@@ -38,6 +38,27 @@ function siteHazirla() {
   return (_site = dizin);
 }
 
+// sunucu/ klasörünü (Worker'ın puanlama kodu) Node'da kullanılabilir tek pakete çevirir: { V: veri, Pz: puanlama, M: motor, I: islemler }
+let _sunucu = null;
+function sunucuYukle() {
+  if (_sunucu) return _sunucu;
+  const kod = esbuildAl().buildSync({
+    stdin: {
+      contents:
+        'import * as V from "./sunucu/veri.js"; import * as Pz from "./sunucu/puanlama.js"; import * as M from "./sunucu/motor.js"; import * as I from "./sunucu/islemler.js"; module.exports = { V, Pz, M, I };',
+      resolveDir: KOK,
+    },
+    bundle: true,
+    format: "cjs",
+    write: false,
+    target: "es2022",
+    logLevel: "silent",
+  }).outputFiles[0].text;
+  const m = { exports: {} };
+  new Function("module", "exports", "require", kod)(m, m.exports, require);
+  return (_sunucu = m.exports);
+}
+
 // --- Tarayıcı ortamını taklit eden basit bir DOM ---
 function sahteEl() {
   const f = function () {};
@@ -87,7 +108,24 @@ function appYukle() {
     },
     location: { origin: "http://test", hostname: "dau-rehber.pages.dev" },
     navigator: {},
-    fetch: async () => ({ ok: true, status: 200, json: async () => ({}) }),
+    // Puanlama istekleri ("puan": 1) gerçek sunucu motoruna yönlendirilir (ağ yok, aynı kod); diğer istekler boş cevap alır
+    fetch: async (u, o) => {
+      let b = null;
+      try {
+        b = JSON.parse((o && o.body) || "null");
+      } catch {
+        b = null;
+      }
+      if (b && b.puan === 1) {
+        try {
+          const y = sunucuYukle().I.islemYap(b);
+          return { ok: true, status: 200, json: async () => ({ ...y, token: "t" }) };
+        } catch (e) {
+          return { ok: false, status: 400, json: async () => ({ error: "bad", alan: e && e.hata }) };
+        }
+      }
+      return { ok: true, status: 200, json: async () => ({}) };
+    },
     AbortSignal: { timeout: () => ({}) },
     setTimeout: () => 0,
     console,
@@ -116,8 +154,17 @@ function sahteDepo() {
     _m: m,
   };
 }
+let _workerKodu = null;
 async function workerYukle() {
-  const kod = fs.readFileSync(path.join(KOK, "worker.js"), "utf8");
+  // worker.js artık sunucu/ klasöründen içe aktarır; gerçek yayında wrangler'ın yaptığı gibi tek dosyada paketlenir
+  const kod = (_workerKodu ??= esbuildAl().buildSync({
+    entryPoints: [path.join(KOK, "worker.js")],
+    bundle: true,
+    format: "esm",
+    write: false,
+    target: "es2022",
+    logLevel: "silent",
+  }).outputFiles[0].text);
   const mod = await import("data:text/javascript;base64," + Buffer.from(kod).toString("base64"));
   const depo = sahteDepo();
   const lim = new mod.Limiter({ storage: depo });
@@ -190,4 +237,4 @@ async function workerYukle() {
     ORG,
   };
 }
-module.exports = { appYukle, workerYukle, siteHazirla, dilPaketi, KOK };
+module.exports = { appYukle, workerYukle, sunucuYukle, siteHazirla, dilPaketi, KOK };

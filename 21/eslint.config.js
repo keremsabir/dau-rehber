@@ -24,8 +24,13 @@ module.exports = [
   },
   {
     // Playwright testlerinde page.evaluate(() => ...) içindeki kod Node'da değil tarayıcıda çalışır; document gibi adlar orada tanımlıdır
-    files: ["tests/duman.test.js", "tests/en.test.js"],
+    files: ["tests/duman.test.js", "tests/en.test.js", "tests/altin/surucu.js"],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
+    // Sunucu (Worker) tarafı puanlama modülleri: saf fonksiyonlar, tarayıcıya (DOM) bağımlı değil
+    files: ["sunucu/**/*.js"],
+    languageOptions: { ecmaVersion: 2022, sourceType: "module", globals: { ...globals.serviceworker } },
   },
   {
     // Cloudflare Worker: ES modülü, Worker (service worker benzeri) ortamında çalışır

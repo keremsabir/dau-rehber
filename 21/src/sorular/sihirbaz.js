@@ -64,60 +64,41 @@ function sihirbazKur(root, o) {
   };
 }
 
-// Detaylı yolda eklenen sorular. Hepsi dokunarak cevaplanır; her seçenek [boyut, ağırlık] çiftlerine bağlıdır.
-// m: çoklu seçim; L/W: satır başına 3 seçenek ve her birinin ağırlığı; r: [satır metni, boyut]; e: yalnızca bilgi (puana girmez).
+// Detaylı yolda eklenen sorular (yalnızca metinler; ağırlıklar sunucudadır). Hepsi dokunarak cevaplanır.
+// m: çoklu seçim (o: seçenek metinleri); L/r: satır başına 3 seçenek (L) ve satır metinleri (r); e: yalnızca bilgi (puana girmez).
 const DETAY_SORULARI = [
   {
     m: 1,
     q: "Okulda hangi dersleri seviyorsun?",
     h: "Birden fazla seçebilirsin.",
     o: [
-      ["Matematik", [[0, 2]]],
-      [
-        "Fizik",
-        [
-          [0, 2],
-          [7, 1],
-        ],
-      ],
-      ["Kimya veya Biyoloji", [[7, 2]]],
-      ["Edebiyat veya Türkçe", [[4, 2]]],
-      ["Tarih, coğrafya veya felsefe", [[4, 2]]],
-      [
-        "Yabancı dil",
-        [
-          [4, 1],
-          [11, 1],
-        ],
-      ],
-      ["Bilişim", [[5, 2]]],
-      ["Resim veya müzik", [[1, 2]]],
-      ["Beden eğitimi", [[13, 2]]],
+      "Matematik",
+      "Fizik",
+      "Kimya veya Biyoloji",
+      "Edebiyat veya Türkçe",
+      "Tarih, coğrafya veya felsefe",
+      "Yabancı dil",
+      "Bilişim",
+      "Resim veya müzik",
+      "Beden eğitimi",
     ],
   },
   {
     q: "Şu konularda ne kadar iyisin?",
     h: "Her satırda sana en yakın olanı seç.",
     L: ["İyiyim", "Orta", "Zorlanırım"],
-    W: [3, 0, -2],
-    r: [
-      ["Matematik ve problem çözme", 0],
-      ["Yazı yazma ve anlatma", 4],
-      ["Çizim, tasarım, hayal gücü", 1],
-      ["Elle ve teknik işler", 3],
-    ],
+    r: ["Matematik ve problem çözme", "Yazı yazma ve anlatma", "Çizim, tasarım, hayal gücü", "Elle ve teknik işler"],
   },
   {
     q: "Şunları yapmak sana nasıl gelir?",
     h: "Her satırda birini seç.",
     L: ["Sorun değil", "Olur", "İstemem"],
-    W: [3, 0, -2],
     r: [
-      ["Kalabalık önünde konuşmak", 11],
-      ["Yoğun ders ve sınav temposu", 8],
-      ["Gün boyu ayakta veya fiziksel iş", 13],
-      ["Hasta, çocuk gibi insanlarla birebir ilgilenmek", 2],
-      ["Çok titiz çalışıp hata bırakmamak", 12],
+      "Kalabalık önünde konuşmak",
+      "Yoğun ders ve sınav temposu",
+      "Gün boyu ayakta veya fiziksel iş",
+      "Hasta, çocuk gibi insanlarla birebir ilgilenmek",
+      "Çok titiz çalışıp hata bırakmamak",
     ],
   },
   {
@@ -125,55 +106,13 @@ const DETAY_SORULARI = [
     q: "Mezun olunca nerede çalıştığını hayal edersin?",
     h: "Birden fazla seçebilirsin.",
     o: [
-      [
-        "Ofiste, ekran başında",
-        [
-          [12, 1],
-          [5, 1],
-        ],
-      ],
-      [
-        "Hastane veya klinikte",
-        [
-          [2, 2],
-          [12, 1],
-        ],
-      ],
-      [
-        "Okulda, sınıfta",
-        [
-          [2, 2],
-          [11, 1],
-        ],
-      ],
-      [
-        "Laboratuvar veya atölyede",
-        [
-          [7, 2],
-          [3, 1],
-        ],
-      ],
-      [
-        "Sahada, şantiyede, dışarıda",
-        [
-          [10, 2],
-          [13, 1],
-        ],
-      ],
-      [
-        "Otel, restoran, havalimanında",
-        [
-          [2, 2],
-          [9, 1],
-        ],
-      ],
-      [
-        "Stüdyo, sahne, medyada",
-        [
-          [1, 2],
-          [11, 1],
-        ],
-      ],
+      "Ofiste, ekran başında",
+      "Hastane veya klinikte",
+      "Okulda, sınıfta",
+      "Laboratuvar veya atölyede",
+      "Sahada, şantiyede, dışarıda",
+      "Otel, restoran, havalimanında",
+      "Stüdyo, sahne, medyada",
     ],
   },
   {
@@ -188,10 +127,10 @@ const dqHtml = (rd, q) =>
   DETAY_SORULARI.map((g, gi) => {
     const hd = q(g.q) + (g.h ? `<p class="mu"><small>${htmlKacis(g.h)}</small></p>` : "");
     if (g.m)
-      return `<div class="st" data-d="1">${hd}<div class="opts" style="grid-template-columns:repeat(2,1fr)">${g.o.map(([t], i) => `<label class="rd"><input type="checkbox" name="dqm${gi}" value="${i}">${htmlKacis(t)}</label>`).join("")}</div>${wnav("Devam")}</div>`;
+      return `<div class="st" data-d="1">${hd}<div class="opts" style="grid-template-columns:repeat(2,1fr)">${g.o.map((t, i) => `<label class="rd"><input type="checkbox" name="dqm${gi}" value="${i}">${htmlKacis(t)}</label>`).join("")}</div>${wnav("Devam")}</div>`;
     if (g.e)
       return `<div class="st" data-d="1" data-auto="1">${hd}<div class="opts" style="grid-template-columns:1fr">${g.L.map((t, i) => rd("dq" + gi + "_0", i, t)).join("")}</div>${wnav("Atla")}</div>`;
-    return `<div class="st" data-d="1">${hd}${g.r.map(([t], k) => `<div class="qb" style="margin-bottom:8px"><div style="font-weight:600;margin-bottom:6px">${htmlKacis(t)}</div><div class="opts" style="grid-template-columns:repeat(3,1fr)">${g.L.map((l, i) => rd("dq" + gi + "_" + k, i, l)).join("")}</div></div>`).join("")}${wnav("Devam")}</div>`;
+    return `<div class="st" data-d="1">${hd}${g.r.map((t, k) => `<div class="qb" style="margin-bottom:8px"><div style="font-weight:600;margin-bottom:6px">${htmlKacis(t)}</div><div class="opts" style="grid-template-columns:repeat(3,1fr)">${g.L.map((l, i) => rd("dq" + gi + "_" + k, i, l)).join("")}</div></div>`).join("")}${wnav("Devam")}</div>`;
   }).join("");
 
 const QUICK = [0, 1, 2, 3, 5]; // hızlı yolda sorulan ikili sorular: 14 boyutun hepsini kapsar
@@ -245,18 +184,18 @@ const qaHtml = () => {
         `${wnav("Devam")}</div>`) +
     IKILI_SORULAR.map(
       ([t, a, b], i) =>
-        `<div class="st" data-auto="1"${QUICK.includes(i) ? "" : ' data-d="1"'}>${q(t)}<div class="opts" style="grid-template-columns:1fr">${rd("ab" + i, 0, a[0])}${rd("ab" + i, 1, b[0])}</div>${wnav("Atla")}</div>`
+        `<div class="st" data-auto="1"${QUICK.includes(i) ? "" : ' data-d="1"'}>${q(t)}<div class="opts" style="grid-template-columns:1fr">${rd("ab" + i, 0, a)}${rd("ab" + i, 1, b)}</div>${wnav("Atla")}</div>`
     ).join("") +
     `<div class="st">${q("Zamanın nasıl geçtiğini anlamadığın işler hangileri?")}<p class="mu"><small>En fazla ${CH_MAX} tane seç. <b id="chn">0/${CH_MAX}</b></small></p>` +
     SECIM_GRUPLARI.map(
-      ([g, o]) =>
-        `<h3 class="chg">${htmlKacis(g)}</h3><div class="opts" style="grid-template-columns:repeat(2,1fr)">` +
-        o.map(([t]) => `<label class="rd"><input type="checkbox" name="ch" value="${SECIMLER.findIndex((c) => c[0] == t)}">${htmlKacis(t)}</label>`).join("") +
+      ([g, o], gi) =>
+        `<h3 class="chg" data-gi="${gi}">${htmlKacis(g)}</h3><div class="opts" style="grid-template-columns:repeat(2,1fr)">` +
+        o.map((t) => `<label class="rd"><input type="checkbox" name="ch" value="${SECIMLER.indexOf(t)}">${htmlKacis(t)}</label>`).join("") +
         "</div>"
     ).join("") +
     `${wnav("Devam")}</div>` +
     `<div class="st">${q("Bunlardan hangilerinden kaçınırsın?")}<p class="mu"><small>En fazla ${AV_MAX} seç, seçmek zorunda değilsin. Sana uymayan bölümleri elememize yardım eder. <b id="avn">0/${AV_MAX}</b></small></p><div class="opts" style="grid-template-columns:1fr">` +
-    KACINILANLAR.map(([t], i) => `<label class="rd"><input type="checkbox" name="av" value="${i}">${htmlKacis(t)}</label>`).join("") +
+    KACINILANLAR.map((t, i) => `<label class="rd"><input type="checkbox" name="av" value="${i}">${htmlKacis(t)}</label>`).join("") +
     `</div>${wnav("Atla")}</div>` +
     `<div class="st" data-auto="1" data-d="1">${q("Mezun olunca en çok neyi önemsiyorsun?")}<p class="mu"><small>Bu cevap puanı değiştirmez; yapay zekâ yorumunda dikkate alınabilir.</small></p><div class="opts" style="grid-template-columns:repeat(2,1fr)">` +
     MEZUNIYET_ONCELIKLERI.map((t, i) => rd("hd", i, t)).join("") +

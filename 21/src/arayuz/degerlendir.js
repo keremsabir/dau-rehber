@@ -4,7 +4,7 @@ import { snapSave } from "./devam.js";
 import { YETENEKLER } from "../sorular/yetenek.js";
 import { adaptStep } from "../sorular/soru-akisi.js";
 import { bolumAdi, BOYUTLAR, byId, htmlKacis, PROGRAMLAR, SUNUCU_RED_KODLARI, tirnakTemizle } from "../temel/temel.js";
-import { beginApi, fail, setIstekAdimi, setIstekJetonu } from "../ag/api.js";
+import { beginApi, fail, istekJetonu, setIstekAdimi, setIstekJetonu } from "../ag/api.js";
 import { barajDurumu } from "../bilgi/taban-puan.js";
 import { boyutVektoru, oturumDurumu, setMsg, setOturumDurumu, setYapayZekaKapali, yapayZekayaSor } from "../temel/durum.js";
 import { NOTEXT } from "../sorular/sorular.js";
@@ -200,6 +200,7 @@ byId("go").onclick = async () => {
     if (!t) await beginApi();
     const { yazi, pr: ham, aiFb } = await profilAl(t),
       pr = { ...ham };
+    if (!istekJetonu) await beginApi(); // yapay zekâ profili alınamadıysa oturum jetonu yoktur; puanlama sunucusu için gerekir
     pr.skx = yetenekKanitlari(pr, yazi);
     pr.sqx = senaryolariTemizle(pr, yazi);
     oturumuKur(yazi, pr);
