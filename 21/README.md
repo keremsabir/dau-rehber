@@ -106,3 +106,5 @@ Sayfanın üstüne uyarı şeridi koymak için `src/arayuz/duyuru.js` içindeki 
 
 ## Telif
 © 2026 Muhammet Kerem Sabır. Tüm hakları saklıdır. İzinsiz kopyalanamaz.
+
+Kullanım koşulları için [LICENSE](LICENSE) dosyasına bak.
