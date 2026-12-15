@@ -97,7 +97,7 @@ test("EN: dil düğmesi sayfayı İngilizceye çevirir, geri TR'ye döner", { sk
       return o;
     });
     assert.deepEqual(
-      JSON.parse(JSON.stringify(kalan)).filter((x) => x && x != "MİAK"),
+      JSON.parse(JSON.stringify(kalan)).filter((x) => x && x != "MİAK" && !x.startsWith("© 2026 Muhammet Kerem Sabır.")), // özel adlar Türkçe harf içerir
       [],
       "ana sayfada Türkçe metin kalmış"
     );

@@ -86,3 +86,6 @@ Not: komutlar `npx wrangler` kullanır; wrangler'a bir kez giriş yapmış olman
 
 ## Bakım mesajı
 Sayfanın üstüne uyarı şeridi koymak için `src/arayuz/duyuru.js` içindeki `DUYURU.tr` (ve istersen `en`) alanına mesajı yaz, siteyi yayınla (`npm run yayinla-site`). Boş bırakınca şerit görünmez.
+
+## Telif
+© 2026 Muhammet Kerem Sabır. Tüm hakları saklıdır. İzinsiz kopyalanamaz.

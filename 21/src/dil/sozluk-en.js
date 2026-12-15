@@ -946,6 +946,7 @@ export const EN_S = {
 "Bu program okulun yerleştirme tablosunda yer almıyor, yeni açılmış olabilir. Güncel bilgi için okula danış.": "This program is not in the university's placement table; it may be newly opened. Ask the university for current information.",
 "Bu site resmi olmayan bir yönlendirme aracıdır": "This site is an unofficial guidance tool",
 ", kesin karar vermez; bölüm yorumlarını yapay zekâ yazar. Kontenjan, ücret ve müfredat için okulun resmi sayfalarına ve Tanıtım Ofisi’ne başvur. Yazdıkların değerlendirme için yapay zekâ hizmetine gönderilir.": ", it does not make final decisions; the program comments are written by artificial intelligence. For quotas, fees and curriculum, contact the university's official pages and the Promotion Office. What you write is sent to an AI service for evaluation.",
+"© 2026 Muhammet Kerem Sabır. Tüm hakları saklıdır. İzinsiz kopyalanamaz.": "© 2026 Muhammet Kerem Sabır. All rights reserved. May not be copied without permission.",
 "Akreditasyon": "Accreditation",
 "Uydu": "It fit",
 "Uymadı": "It didn't fit",
