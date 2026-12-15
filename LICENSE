@@ -1,0 +1,80 @@
+DAÜ Bölüm Rehberi - Kaynak Kod Lisansı / Source Code License
+
+© 2026 Muhammet Kerem Sabır. Tüm hakları saklıdır.
+© 2026 Muhammet Kerem Sabır. All rights reserved.
+
+-------------------------------------------------------------------------
+TÜRKÇE
+-------------------------------------------------------------------------
+
+Bu depodaki kaynak kod, veri dosyaları, soru ve açıklama metinleri, tasarım
+ve belgeler ("Yazılım") Muhammet Kerem Sabır'a aittir. Yazılım açık kaynak
+DEĞİLDİR. Aşağıda açıkça verilen izinler dışında hiçbir hak verilmemiştir.
+
+1. İzin verilen: Yazılıma (e-posta dahil) yazılı olarak erişim izni verilen
+   kişiler, Yazılımı yalnızca incelemek ve değerlendirmek amacıyla okuyabilir.
+
+2. İzin verilmeyen (yazılı izin olmadan):
+   a) Yazılımın tamamını veya bir bölümünü kopyalamak, çoğaltmak, değiştirmek,
+      türev eser üretmek, yeniden yayımlamak veya dağıtmak;
+   b) Yazılımı veya ondan türetilen bir hizmeti kendi adına çalıştırmak,
+      barındırmak veya sunmak;
+   c) Yazılımı ticari amaçla kullanmak, satmak, kiralamak veya lisanslamak;
+   d) Yazılımdaki puanlama mantığını, bölüm profillerini, soru ağırlıklarını
+      veya başka verileri ayıklamak, çözümlemek ya da kopyalamak; bu amaçla
+      yayındaki hizmete otomatik araçlarla toplu veya tekrarlı istek
+      göndermek;
+   e) Yazılımı veya içeriğini yapay zekâ ya da makine öğrenmesi modellerini
+      eğitmek, ince ayar yapmak veya bu modellerin verisini oluşturmak için
+      kullanmak;
+   f) Telif hakkı bildirimini veya bu lisansı kaldırmak.
+
+3. Üçüncü taraf bilgileri: Bölüm adları, taban puanlar, başarı sıraları ve
+   üniversiteye ilişkin diğer bilgiler ilgili kurumlara ait olabilir ve bu
+   lisansın kapsamı dışındadır. "DAÜ" adı ve logosu üniversiteye aittir;
+   bu proje üniversitenin resmî bir hizmeti değildir.
+
+4. Yazılım "OLDUĞU GİBİ" sunulur. Doğruluk, uygunluk veya belirli bir amaca
+   elverişlilik konusunda hiçbir garanti verilmez. Yazılımın ürettiği
+   öneriler bilgilendirme amaçlıdır; resmî tercih ve karar yerine geçmez.
+
+5. Bu izinlerin dışına çıkmak için yazılı izin gerekir. İzin talepleri için
+   eser sahibiyle iletişime geçiniz.
+
+-------------------------------------------------------------------------
+ENGLISH
+-------------------------------------------------------------------------
+
+The source code, data files, question and explanation texts, design and
+documentation in this repository (the "Software") are owned by Muhammet
+Kerem Sabır. The Software is NOT open source. No rights are granted other
+than those expressly stated below.
+
+1. Permitted: People who have been given access to the Software in writing
+   (including by e-mail) may read it solely to inspect and evaluate it.
+
+2. Not permitted (without prior written permission):
+   a) copying, reproducing, modifying, creating derivative works from,
+      republishing or distributing all or part of the Software;
+   b) running, hosting or offering the Software, or a service derived from
+      it, in your own name;
+   c) using, selling, renting or licensing the Software commercially;
+   d) extracting, analysing or copying the scoring logic, program profiles,
+      question weights or other data, including by sending bulk, repeated or
+      automated requests to the live service for that purpose;
+   e) using the Software or its content to train, fine-tune or build data
+      for artificial-intelligence or machine-learning models;
+   f) removing the copyright notice or this license.
+
+3. Third-party information: Program names, cutoff scores, ranks and other
+   university-related information may belong to their respective owners and
+   are outside the scope of this license. The name and logo "DAÜ" belong to
+   the university; this project is not an official service of the
+   university.
+
+4. The Software is provided "AS IS", without warranty of any kind, express or
+   implied. The recommendations it produces are for information only and do
+   not replace official choices or decisions.
+
+5. Any use beyond these permissions requires written permission. Please
+   contact the copyright owner for permission requests.
