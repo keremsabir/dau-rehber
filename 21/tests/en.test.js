@@ -77,7 +77,7 @@ test("EN: dil düğmesi sayfayı İngilizceye çevirir, geri TR'ye döner", { sk
     pg.on("pageerror", (e) => errs.push(e.message));
     await pg.addInitScript(() => {
       try {
-        localStorage.setItem("dr_kvkk", "3");
+        localStorage.setItem("dr_kvkk", "4");
       } catch {}
     });
     await pg.goto("http://localhost:" + srv.address().port + "/");

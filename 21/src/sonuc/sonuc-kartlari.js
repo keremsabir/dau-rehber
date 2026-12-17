@@ -10,6 +10,7 @@ import { chance, girisIhtimali } from "../bilgi/taban-puan.js";
 import { oturumDurumu } from "../temel/durum.js";
 import { elemeGrubu, elemeUyarisi, elNote } from "../sorular/eleme.js";
 import { finish } from "./sonuc.js";
+import { kayitIzni } from "../arayuz/onay.js";
 
 // ===== Uyum yardımcıları: bant, örtüşme/çatışma, profil düzenleme, tercih katmanları =====
 const bolumAilesi = (p) => {
@@ -127,7 +128,8 @@ const olayGonder = (n) => {
     fetch(API, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ev: n, token: istekJetonu }),
+      // uydu/kısmen/uymadı: izinli kayıt varsa numarası da gider, sunucu seçimi o kayda ekler
+      body: JSON.stringify({ ev: n, token: istekJetonu, ...(/^f[ypn]$/.test(n) && oturumDurumu.kid ? { kid: oturumDurumu.kid } : {}) }),
     }).catch(() => {});
   } catch {
     // sayaç isteği başarısız olursa kullanıcıya yansımaz
@@ -142,7 +144,11 @@ const bkHtml = (p) => {
 };
 
 const fbCard = () =>
-  '<div class="card" id="fbc"><h2>Bu öneriler sana uydu mu?</h2><p class="mu">Tek dokunuşla cevapla; sadece bu seçim sayılır, yazdıkların veya cevapların gönderilmez.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="fbb" data-f="fy" style="flex:1;min-width:90px;margin-top:8px">Uydu</button><button class="fbb" data-f="fp" style="flex:1;min-width:90px;margin-top:8px">Kısmen</button><button class="fbb" data-f="fn" style="flex:1;min-width:90px;margin-top:8px">Uymadı</button></div></div>';
+  '<div class="card" id="fbc"><h2>Bu öneriler sana uydu mu?</h2><p class="mu">' +
+  (kayitIzni() && oturumDurumu.kid
+    ? "Tek dokunuşla cevapla. Kayıt izni verdiğin için bu seçim, bu sonucunla birlikte (yazdıkların olmadan) saklanır."
+    : "Tek dokunuşla cevapla; sadece bu seçim sayılır, yazdıkların veya cevapların gönderilmez.") +
+  '</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="fbb" data-f="fy" style="flex:1;min-width:90px;margin-top:8px">Uydu</button><button class="fbb" data-f="fp" style="flex:1;min-width:90px;margin-top:8px">Kısmen</button><button class="fbb" data-f="fn" style="flex:1;min-width:90px;margin-top:8px">Uymadı</button></div></div>';
 
 const bindFb = () => {
   document.querySelectorAll("#fbc .fbb").forEach((b) => {

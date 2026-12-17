@@ -57,6 +57,21 @@ async function kur(rza, ayar = {}) {
       H = { ...CORS, "content-type": "application/json" };
     if (q.method() == "OPTIONS") return r.fulfill({ status: 204, headers: CORS });
     const bd = JSON.parse(q.postData());
+    if (ayar.yonetici) {
+      // sahte yönetici sunucusu: giriş, istatistik, kayıt listesi (tek sayfa) ve silme
+      const y = ayar.yonetici,
+        cevap = (d) => r.fulfill({ status: 200, headers: H, body: JSON.stringify(d) });
+      if (bd.login) return cevap({ ok: true, ses: "oturum" });
+      if (bd.stats) return cevap({ days: [{ day: "2026-12-17", start: 1, people: 1 }], top: [], max: 400 });
+      if (bd.kayitlar) return ((y.listeIstekleri = (y.listeIstekleri || 0) + 1), cevap({ items: y.items, next: "" }));
+      if (bd.kayitSil)
+        return (
+          (y.silmeIstekleri = (y.silmeIstekleri || 0) + 1),
+          bd.onay === "SIL" ? cevap({ silinen: y.items.length }) : r.fulfill({ status: 400, headers: H, body: "{}" })
+        );
+    }
+    if (bd.puan) (ayar.puanGovdeler = ayar.puanGovdeler || []).push(bd); // testlerin gönderilen istekleri incelemesi için
+    if (bd.ev) (ayar.olaylar = ayar.olaylar || []).push(bd);
     if (bd.ev || bd.rec || bd.check) return r.fulfill({ status: 200, headers: H, body: '{"ok":true}' });
     if (bd.puan && ayar.puanHata) {
       ayar.puanIstekSayisi = (ayar.puanIstekSayisi || 0) + 1;
@@ -67,7 +82,10 @@ async function kur(rza, ayar = {}) {
     if (bd.puan) {
       // puanlama istekleri gerçek sunucu motoruna gider (Worker'daki ile aynı kod; jeton/limit katmanı burada yok, onu tests/puan.test.js sınar)
       try {
-        return r.fulfill({ status: 200, headers: H, body: JSON.stringify({ ...sunucuYukle().I.islemYap(bd), token: "t" }) });
+        const y = sunucuYukle().I.islemYap(bd);
+        // izinli kayıt açıksa gerçek Worker kayıt numarası da döner (kayıt mantığı tests/kayit.test.js'te sınanır)
+        const kid = bd.kayit === true && y.sonuc ? { kid: "20261217-0123456789abcdef" } : {};
+        return r.fulfill({ status: 200, headers: H, body: JSON.stringify({ ...y, ...kid, token: "t" }) });
       } catch (e) {
         return r.fulfill({ status: 400, headers: H, body: JSON.stringify({ error: "bad", alan: e && e.hata }) });
       }
@@ -81,13 +99,13 @@ async function kur(rza, ayar = {}) {
       : { v: Array(14).fill(4), avoid: [], ozet: "x" };
     r.fulfill({ status: 200, headers: H, body: JSON.stringify({ content: JSON.stringify(c), token: "t" }) });
   });
-  // rza: true = güncel onay sürümü ("3") verilmiş; bir metin verilirse o sürüm saklanmış olur (eski onay denemesi); false = onay yok
-  if (rza) await ctx.addInitScript((v) => localStorage.setItem("dr_kvkk", v), rza === true ? "3" : String(rza));
+  // rza: true = güncel onay sürümü ("4") verilmiş; bir metin verilirse o sürüm saklanmış olur (eski onay denemesi); false = onay yok
+  if (rza) await ctx.addInitScript((v) => localStorage.setItem("dr_kvkk", v), rza === true ? "4" : String(rza));
   const pg = await ctx.newPage(),
     hatalar = [];
   pg.on("pageerror", (e) => hatalar.push(e.message));
   await pg.goto("http://localhost:" + srv.address().port + "/");
-  return { pg, hatalar, cagrilar, ilkIstekler, kapat: async () => (await b.close(), srv.close()) };
+  return { pg, hatalar, cagrilar, ilkIstekler, ayar, kapat: async () => (await b.close(), srv.close()) };
 }
 // sonuç gelene kadar çıkan ek soruları (ince soru, Evet/Hayır) cevapla
 async function bitir(pg) {
@@ -168,8 +186,8 @@ test("duman: rıza penceresi sayfa açılınca çıkmaz; ilk veri gönderen dü�
   }
 });
 
-test("duman: eski sürüm onay ('2') geçersizdir; yeni veri akışı için rıza penceresi yeniden çıkar, güncel onay ('3') çıkarmaz", opt, async () => {
-  const eski = await kur("2");
+test("duman: eski sürüm onay ('3') geçersizdir; yeni veri akışı için rıza penceresi yeniden çıkar, güncel onay ('4') çıkarmaz", opt, async () => {
+  const eski = await kur("3");
   try {
     await eski.pg.click("#go");
     assert.equal(await eski.pg.evaluate(() => document.getElementById("kv").classList.contains("on")), true, "eski onayla pencere yeniden çıkmalı");
@@ -542,6 +560,131 @@ test("duman: sihirbaz adım kararı sunucudan gelir; sunucuya ulaşılamazsa hi�
     assert.equal(sayim.gizli, 0, "sunucu yokken seçenek gizlenmemeli");
     assert.equal(sayim.gorunen, sayim.hepsi, "bütün seçenekler görünmeli");
     assert.ok(ayar.puanIstekSayisi >= 1, "adım kararı sunucudan istenmeli");
+    assert.deepEqual(hatalar, [], "sayfa hatası");
+  } finally {
+    await kapat();
+  }
+});
+
+test("duman: kayıt kutusu işaretsiz başlar; 'Kabul ediyorum' ile saklanır, sonradan kaldırılınca silinir, onaysız kapatılırsa saklanmaz", opt, async () => {
+  const kayit = (pg) => pg.evaluate(() => localStorage.getItem("dr_kayit"));
+  const { pg, hatalar, kapat } = await kur(false);
+  try {
+    await pg.click("#go");
+    assert.equal(await pg.isChecked("#kvy"), false, "kayıt kutusu işaretsiz başlamalı");
+    await pg.check("#kvy");
+    await pg.keyboard.press("Escape"); // ana onay verilmeden kapatıldı
+    assert.equal(await kayit(pg), null, "ana onay yokken kayıt izni saklanmamalı");
+    await pg.click("#go");
+    assert.equal(await pg.isChecked("#kvy"), false, "kapatılınca işaret kalmamalı");
+    await pg.check("#kvy");
+    await pg.check("#kvx");
+    await pg.click("#kvb");
+    await pg.waitForSelector("#qaw", { timeout: 8000 });
+    assert.equal(await kayit(pg), "4", "kabulle birlikte saklanmalı");
+    await pg.evaluate(() => document.getElementById("kva").click()); // aydınlatma metnini yeniden aç
+    assert.equal(await pg.isChecked("#kvy"), true);
+    await pg.uncheck("#kvy");
+    assert.equal(await kayit(pg), null, "kutu kaldırılınca hemen silinmeli");
+    await pg.check("#kvy");
+    assert.equal(await kayit(pg), "4");
+    assert.deepEqual(hatalar, [], "sayfa hatası");
+  } finally {
+    await kapat();
+  }
+});
+
+test("duman: kayıt izni varsa sonuç isteği 'kayit' taşır ve geri bildirim kayıt numarasıyla gider; izin yoksa ikisi de gitmez", opt, async () => {
+  const tamamla = async (pg) => {
+    await pg.click("#go");
+    await pg.waitForSelector("#qaw", { timeout: 8000 });
+    await pg.evaluate(() => {
+      for (let i = 0; i < 14; i++) {
+        const x = document.querySelector(`input[name=sa${i}][value="${i % 5}"]`);
+        if (x) x.click();
+      }
+      document.getElementById("fin").click();
+    });
+    await bitir(pg);
+    await pg.waitForSelector("#fbc .fbb", { timeout: 8000 });
+  };
+  const izinli = await kur(true);
+  try {
+    await izinli.pg.evaluate(() => localStorage.setItem("dr_kayit", "4"));
+    await tamamla(izinli.pg);
+    const s = izinli.ayar.puanGovdeler.filter((b) => b.islem == "sonuc");
+    assert.ok(s.length && s.every((b) => b.kayit === true), "her sonuç isteğinde kayit: true olmalı");
+    assert.match(await izinli.pg.evaluate(() => document.getElementById("fbc").innerText), /saklanır/);
+    await izinli.pg.click('#fbc .fbb[data-f="fn"]');
+    await izinli.pg.waitForTimeout(200);
+    const e = izinli.ayar.olaylar.filter((b) => b.ev == "fn");
+    assert.equal(e.length, 1);
+    assert.equal(e[0].kid, "20261217-0123456789abcdef");
+    assert.deepEqual(izinli.hatalar, [], "sayfa hatası");
+  } finally {
+    await izinli.kapat();
+  }
+  const izinsiz = await kur(true);
+  try {
+    await tamamla(izinsiz.pg);
+    assert.ok(izinsiz.ayar.puanGovdeler.length > 0);
+    assert.ok(
+      izinsiz.ayar.puanGovdeler.every((b) => !("kayit" in b)),
+      "izin yokken kayit alanı hiç gitmemeli"
+    );
+    assert.match(await izinsiz.pg.evaluate(() => document.getElementById("fbc").innerText), /gönderilmez/);
+    await izinsiz.pg.click('#fbc .fbb[data-f="fy"]');
+    await izinsiz.pg.waitForTimeout(200);
+    assert.ok(izinsiz.ayar.olaylar.filter((b) => b.ev == "fy").every((b) => !("kid" in b)));
+  } finally {
+    await izinsiz.kapat();
+  }
+});
+
+test("duman: yönetici paneli: kayıtlar yüklenir, doğruluk tablosu görünür, silme iki adımlıdır ve yazı eklentileri kaçışlanır", opt, async () => {
+  const items = [
+    {
+      id: "20261217-aaaaaaaaaaaaaaaa",
+      d: "2026-12-17",
+      g: { kimlik: { u: "TC", lv: "LO", pt: "SAY", sr: 12345 } },
+      p: { v: [8, 2, 3, 4, 5, 6, 7, 8, 9, 1, 2, 3, 4, 5], k: "11111111111111", a: [] },
+      o: [
+        ["RekreasyonL", 71.2, "Uyumlu"],
+        ["<img src=x onerror=alert(1)>", 60, "x"],
+      ],
+      f: "n",
+    },
+    {
+      id: "20261216-bbbbbbbbbbbbbbbb",
+      d: "2026-12-16",
+      g: { kimlik: { u: "<b>TC</b>", lv: "L", pt: "EA", sr: 0 } },
+      p: { v: [1, 2, 3, 4, 5, 6, 7, 8, 9, 1, 2, 3, 4, 5], k: "11111111111111", a: [] },
+      o: [["RekreasyonL", 80, "Çok uyumlu"]],
+      f: "y",
+      tk: 1,
+    },
+  ];
+  const { pg, ayar, hatalar, kapat } = await kur(true, { yonetici: { items } });
+  try {
+    await pg.evaluate(() => document.getElementById("ow").click());
+    await pg.fill("#pw", "sifre");
+    await pg.click("#pws");
+    await pg.waitForSelector("#kytyukle", { timeout: 8000 });
+    await pg.click("#kytyukle");
+    await pg.waitForSelector("#kytic table", { timeout: 8000 });
+    const metin = await pg.evaluate(() => document.getElementById("kytic").innerText);
+    assert.match(metin, /2 kayıt yüklendi/);
+    assert.match(metin, /Geri bildirim veren: 2 \(uydu 1, kısmen 0, uymadı 1\)/);
+    assert.match(metin, /Rekreasyon/);
+    assert.equal(await pg.evaluate(() => !!document.querySelector("#kytic img")), false, "kayıttaki yazılar HTML olarak yorumlanmamalı");
+    assert.match(metin, /<b>TC<\/b>/, "etiket yazısı olduğu gibi (metin olarak) görünmeli");
+    assert.match(metin, /<img src=x onerror=alert\(1\)>/, "olduğu gibi (metin olarak) görünmeli");
+    await pg.click("#kytsil");
+    assert.match(await pg.evaluate(() => document.getElementById("kytsil").innerText), /Emin misin/);
+    assert.equal(ayar.yonetici.silmeIstekleri || 0, 0, "ilk tıklamada silinmemeli");
+    await pg.click("#kytsil");
+    await pg.waitForFunction(() => /kayıt silindi/.test(document.getElementById("kytic").innerText), null, { timeout: 8000 });
+    assert.equal(ayar.yonetici.silmeIstekleri, 1);
     assert.deepEqual(hatalar, [], "sayfa hatası");
   } finally {
     await kapat();

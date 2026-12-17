@@ -2,6 +2,7 @@ import { admCsv, admHtml } from "./yonetici-yardimci.js";
 import { byId } from "../temel/temel.js";
 import { API, setYoneticiOturumu, yoneticiOturumu } from "../ag/api.js";
 import { HAK_METNI } from "../arayuz/kktc.js";
+import { KAYIT_PANELI_HTML, kayitPaneliBagla } from "./kayit-paneli.js";
 
 async function admLoad() {
   const a = byId("adm");
@@ -31,8 +32,9 @@ async function admLoad() {
       return;
     }
     if (!r.ok || !d.days) throw 0;
-    byId("admt").innerHTML = admHtml(d);
+    byId("admt").innerHTML = admHtml(d) + KAYIT_PANELI_HTML;
     byId("admcsv").onclick = admCsv;
+    kayitPaneliBagla();
   } catch {
     byId("admt").textContent = "İstatistik alınamadı.";
   }

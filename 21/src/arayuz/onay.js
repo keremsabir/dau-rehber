@@ -3,10 +3,16 @@ import { yerelDepo } from "../temel/yerel-depo.js";
 import { byId } from "../temel/temel.js";
 
 // ---------- Aydınlatma ve onay ----------
-const KV_SURUM = "3"; // aydınlatma metni önemli ölçüde değişince artır: eski onay geçersiz olur, herkes yeniden onaylar
+const KV_SURUM = "4"; // aydınlatma metni önemli ölçüde değişince artır: eski onay geçersiz olur, herkes yeniden onaylar
 
 function consentOk() {
   return yerelDepo.get("dr_kvkk") == KV_SURUM;
+}
+
+// İsteğe bağlı kayıt izni (ana onaydan ayrı kutu): işaretliyse seçilen cevaplar ve öneriler, doğruluk testi için sunucuda 365 gün saklanır.
+// Ana onay yoksa geçersizdir; metin yeni sürüme geçince (KV_SURUM artınca) yeniden işaretlenmesi gerekir.
+function kayitIzni() {
+  return consentOk() && yerelDepo.get("dr_kayit") == KV_SURUM;
 }
 
 let kvOnce = null,
@@ -33,6 +39,7 @@ function showKvkk() {
   }, 30);
   byId("kvk").style.display = "";
   byId("kvx").checked = consentOk();
+  byId("kvy").checked = kayitIzni();
   byId("kvb").disabled = !byId("kvx").checked;
   byId("kvb").style.display = consentOk() ? "none" : "";
 }
@@ -45,9 +52,13 @@ function initKvkk() {
   const m = byId("kv");
   if (!m) return;
   byId("kvx").onchange = () => (byId("kvb").disabled = !byId("kvx").checked);
+  // Kayıt kutusu: ana onay zaten verilmişse hemen kaydedilir (kutuyu kaldırmak yeni değerlendirmelerin kaydını durdurur); verilmemişse "Kabul ediyorum" ile birlikte kaydedilir
+  const kayitKaydet = () => (byId("kvy").checked ? yerelDepo.set("dr_kayit", KV_SURUM) : yerelDepo.del("dr_kayit"));
+  byId("kvy").onchange = () => consentOk() && kayitKaydet();
   byId("kvb").onclick = () => {
     if (!byId("kvx").checked) return;
     yerelDepo.set("dr_kvkk", KV_SURUM);
+    kayitKaydet();
     kvKapat();
     if (kvBekle) {
       kvBekle = false;
@@ -86,4 +97,4 @@ export function setKvBekle(v) {
   return (kvBekle = v);
 }
 
-export { consentOk, initKvkk, KV_SURUM, kvBekle, showKvkk, wipeLocal };
+export { consentOk, initKvkk, kayitIzni, KV_SURUM, kvBekle, showKvkk, wipeLocal };

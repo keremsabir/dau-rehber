@@ -147,8 +147,16 @@ function sahteDepo() {
   return {
     get: async (k) => m.get(k),
     put: async (k, v) => void m.set(k, v),
-    delete: async (k) => m.delete(k),
-    list: async (o = {}) => new Map([...m].filter(([k]) => !o.prefix || k.startsWith(o.prefix)).sort(([a], [b]) => (a < b ? -1 : 1))),
+    delete: async (k) => (Array.isArray(k) ? k.filter((x) => m.delete(x)).length : m.delete(k)),
+    // Durable Object list() gibi: prefix, start (dahil), end (hariç), reverse, limit
+    list: async (o = {}) => {
+      let l = [...m]
+        .filter(([k]) => (!o.prefix || k.startsWith(o.prefix)) && (o.start === undefined || k >= o.start) && (o.end === undefined || k < o.end))
+        .sort(([a], [b]) => (a < b ? -1 : 1));
+      if (o.reverse) l.reverse();
+      if (o.limit) l = l.slice(0, o.limit);
+      return new Map(l);
+    },
     getAlarm: async () => alarm,
     setAlarm: async (t) => void (alarm = t),
     _m: m,
@@ -166,14 +174,15 @@ async function workerYukle() {
     logLevel: "silent",
   }).outputFiles[0].text);
   const mod = await import("data:text/javascript;base64," + Buffer.from(kod).toString("base64"));
-  const depo = sahteDepo();
-  const lim = new mod.Limiter({ storage: depo });
+  const depo = sahteDepo(),
+    kdepo = sahteDepo(); // izinli kayıtların ayrı deposu ("kayit" örneği)
+  const limiterler = { main: new mod.Limiter({ storage: depo }), kayit: new mod.Limiter({ storage: kdepo }) };
   const env = {
     TOKEN_SECRET: "test-gizli",
     DEEPSEEK_API_KEY: "x",
     OWNER_KEY: "sahip-sifre",
     ALLOWED_ORIGIN: "https://dau-rehber.pages.dev",
-    LIM: { idFromName: () => "main", get: () => ({ fetch: (url, init) => lim.fetch(new Request(url, init)) }) },
+    LIM: { idFromName: (ad) => ad, get: (ad) => ({ fetch: (url, init) => limiterler[ad].fetch(new Request(url, init)) }) },
   };
   const ORG = "https://dau-rehber.pages.dev";
   let deepseek = "ok",
@@ -227,6 +236,8 @@ async function workerYukle() {
     cagir,
     env,
     depo,
+    kdepo,
+    limiterler,
     ds: (x) => (deepseek = x),
     site: (x) => (siteDurum = x),
     ts: (x) => (turnstile = x),

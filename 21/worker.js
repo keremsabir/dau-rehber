@@ -4,6 +4,7 @@
 // ip/ipk = istemci IP'si / IP'nin imzalı (düz metin olmayan) anahtarı, own = yönetici oturumu mu, st = adım sayısı (1 = ilk istek),
 // day = gün anahtarı (Türkiye saati), lim(...) = Limiter sayacına istek, J(...) = JSON yanıtı, EVN = izlenen aşama adları, PRE = izinli prompt başlangıçları, cf = Turnstile (robot denetimi) jetonu.
 import { islemYap as puanIslemi } from "./sunucu/islemler.js";
+import { kayitOlustur } from "./sunucu/kayit.js";
 const WINDOW = 43200,
   MAX_EVAL = 3,
   MAX_CALLS = 8,
@@ -14,6 +15,9 @@ const WINDOW = 43200,
   OWNER_PUAN_MAX = 3000,
   PW_MAX = 10,
   PW_WINDOW = 21600,
+  KAYIT_SN = 365 * 86400, // izinli kayıt (öğrenci ayrıca izin verirse): saklama süresi. Aydınlatma metni (site/index.html) ve README'deki "365 gün" ile aynı olmalı
+  KAYIT_IP_GUNLUK = 20, // bir IP'nin günde yazabileceği en çok kayıt (sahte kayıtla depoyu doldurmayı zorlaştırır)
+  KAYIT_GUNLUK = 150, // herkes için günlük toplam kayıt sınırı
   MODEL = "deepseek-v4-flash"; // model adını DeepSeek dokümanından doğrula
 const EVN = ["qa", "fin", "el", "res", "low", "fy", "fp", "fn", "ern", "ert", "erx", "up", "yz", "sg", "sa"]; // yz: yazı yazdı; sg: senaryo adımı gösterildi; sa: en az bir senaryo cevaplandı; fy/fp/fn: geri bildirim; ern/ert/erx: tarayıcı tarafı ağ/zaman aşımı/diğer hata; up: DeepSeek tarafı hata // yönetici sayacında izlenen aşamalar
 const PRE = [
@@ -53,8 +57,10 @@ const allow = (env, org) =>
     .map((x) => x.trim())
     .filter(Boolean)
     .includes(org) || /^https:\/\/([a-z0-9-]+\.)?dau-rehber\.pages\.dev$/.test(org); // ALLOWED_ORIGIN virgülle birden fazla adres alabilir; projenin tüm Pages adresleri (main., önizleme) de kabul
-const lim = (env, now, o) =>
-  env.LIM.get(env.LIM.idFromName("main"))
+const KID = /^\d{8}-[0-9a-f]{16}$/; // kayıt numarası: gün + imzadan kısaltma (tahmin edilemez)
+// depo: "main" = sayaçlar, "kayit" = izinli kayıtlar (ayrı Durable Object örneği; sayaçlarla karışmaz, ayrı temizlenir)
+const lim = (env, now, o, depo = "main") =>
+  env.LIM.get(env.LIM.idFromName(depo))
     .fetch("https://limiter/", { method: "POST", body: JSON.stringify({ now, ...o }) })
     .then((r) => r.json());
 export default {
@@ -189,7 +195,17 @@ async function oneriSayaci(c) {
 async function asamaSayaci(c) {
   const { env, b, h, now, ip, day } = c;
   if (typeof b.ev != "string") return null;
-  if ((await jetonGecerli(env, "", ip, now, b.token)) && EVN.includes(b.ev)) await lim(env, now, { op: "ev", day, name: b.ev });
+  if ((await jetonGecerli(env, "", ip, now, b.token)) && EVN.includes(b.ev)) {
+    await lim(env, now, { op: "ev", day, name: b.ev });
+    // Geri bildirim (uydu/kısmen/uymadı) kayıt numarası da getirdiyse, izin verilmiş kayda eklenir; hata öğrenciyi etkilemez
+    if (["fy", "fp", "fn"].includes(b.ev) && typeof b.kid == "string" && KID.test(b.kid)) {
+      try {
+        await lim(env, now, { op: "kgeri", kid: b.kid, f: b.ev.slice(1) }, "kayit");
+      } catch (e) {
+        console.error("kayit_geri_hata", String((e && e.message) || e));
+      }
+    }
+  }
   return J({ ok: 1 }, 200, h);
 }
 
@@ -321,7 +337,36 @@ async function puanlamaIstegi(c) {
     if (e && typeof e.hata == "string") return J({ error: "bad", alan: e.hata }, 400, h); // geçersiz alan: yalnızca alan adı döner, içerik dönmez
     throw e;
   }
-  return J({ ...yanit, token: await jetonYaz(env, "", ip, now) }, 200, h);
+  const kid = b.kayit === true ? await kayitSakla(c, yanit) : null;
+  return J({ ...yanit, ...(kid ? { kid } : {}), token: await jetonYaz(env, "", ip, now) }, 200, h);
+}
+
+// İzinli kayıt: öğrenci aydınlatma penceresindeki ayrı kutuyu işaretlediyse ("kayit": true) ve sonuç ekranı hesaplandıysa, doğrulanmış cevaplar ve öneriler
+// (serbest yazı hariç) ayrı depoya yazılır. Her koşulda öğrencinin sonucu etkilenmez: kayıt hatası ya da dolu sınır yalnızca "kayıt yok" demektir.
+async function kayitSakla(c, yanit) {
+  const { env, b, now, day, ipk } = c;
+  try {
+    const kayit = kayitOlustur(b, yanit);
+    if (!kayit) return null;
+    const x = await lim(env, now, { op: "puan", k: "ky:" + day + ":" + ipk, window: 86400, max: KAYIT_IP_GUNLUK });
+    if (x.err) return null;
+    const kid = day.replace(/-/g, "") + "-" + (await sign(env, "kayit:" + JSON.stringify(kayit.g))).slice(0, 16);
+    const y = await lim(env, now, { op: "kayit", kid, day, rec: { ...kayit, d: day }, ttl: KAYIT_SN, dayMax: KAYIT_GUNLUK }, "kayit");
+    return y.ok ? kid : null;
+  } catch (e) {
+    console.error("kayit_hata", String((e && e.message) || e));
+    return null;
+  }
+}
+
+// Yönetici: kayıtları listele ({ kayitlar: 1, n, once }) ya da hepsini sil ({ kayitSil: 1, onay: "SIL" }). Yalnızca yönetici oturumu.
+async function kayitYonetimi(c) {
+  const { env, b, h, now, own } = c;
+  if (!b.kayitlar && !b.kayitSil) return null;
+  if (!own) return J({ error: "forbidden" }, 403, h);
+  if (b.kayitSil) return b.onay === "SIL" ? J(await lim(env, now, { op: "ksil" }, "kayit"), 200, h) : J({ error: "bad" }, 400, h);
+  const once = typeof b.once == "string" && KID.test(b.once) ? b.once : "";
+  return J(await lim(env, now, { op: "klist", n: Math.min(Math.max(+b.n || 100, 1), 200), once }, "kayit"), 200, h);
 }
 
 async function handle(req, env) {
@@ -334,6 +379,7 @@ async function handle(req, env) {
   return (
     (await puanlamaIstegi(c)) ||
     (await istatistik(c)) ||
+    (await kayitYonetimi(c)) ||
     (await oneriSayaci(c)) ||
     (await asamaSayaci(c)) ||
     (await yazisizBaslangic(c)) ||
@@ -521,6 +567,14 @@ export class Limiter {
         return this.oneri(a);
       case "stats":
         return this.istatistik(a);
+      case "kayit":
+        return this.kayitYaz(a);
+      case "kgeri":
+        return this.kayitGeriBildirim(a);
+      case "klist":
+        return this.kayitListele(a);
+      case "ksil":
+        return this.kayitSil();
       default:
         return { err: "bad" };
     }
@@ -652,8 +706,56 @@ export class Limiter {
     }
     return { days: o, top };
   }
+  // ---- İzinli kayıtlar (yalnızca "kayit" örneğinde): anahtar "k:" + gün + imza; süresi x alanında. Sayaç anahtarlarıyla karışmaz ("k:" ile "k;" arası). ----
+  // Yeni kayıt: aynı girdi aynı gün tekrar gelirse yenisi açılmaz; günlük toplam sınır dolunca yazılmaz.
+  async kayitYaz(a) {
+    const now = a.now,
+      k = "k:" + a.kid;
+    if (await this.oku(k, now)) return { ok: 1 };
+    const c = (await this.oku("kn:" + a.day, now)) || { n: 0, x: now + 864000 };
+    if (c.n >= a.dayMax) return { err: "dolu" };
+    c.n++;
+    await this.yaz("kn:" + a.day, c);
+    await this.yaz(k, { ...a.rec, x: now + a.ttl });
+    return { ok: 1 };
+  }
+  // Geri bildirim (y = uydu, p = kısmen, n = uymadı): yalnızca var olan kayda yazılır, son seçim geçerlidir.
+  async kayitGeriBildirim(a) {
+    const r = await this.oku("k:" + a.kid, a.now);
+    if (!r || !["y", "p", "n"].includes(a.f)) return { err: "yok" };
+    r.f = a.f;
+    await this.s.put("k:" + a.kid, r);
+    return { ok: 1 };
+  }
+  // Yönetici listesi: en yeniden eskiye, sayfa sayfa. once = bu numaradan öncekiler; next boş değilse sonraki sayfa için kullanılır.
+  async kayitListele(a) {
+    const ham = [...(await this.s.list({ start: "k:", end: a.once ? "k:" + a.once : "k;", reverse: true, limit: a.n }))];
+    const items = ham.filter(([, v]) => v.x > a.now).map(([k, v]) => ({ id: k.slice(2), ...v, x: undefined }));
+    return { items, next: ham.length == a.n ? ham[ham.length - 1][0].slice(2) : "" };
+  }
+  // Yönetici: bütün kayıtları siler (geri alınamaz).
+  async kayitSil() {
+    let n = 0;
+    for (;;) {
+      const ks = [...(await this.s.list({ start: "k:", end: "k;", limit: 128 })).keys()];
+      if (!ks.length) break;
+      await this.s.delete(ks);
+      n += ks.length;
+    }
+    return { silinen: n };
+  }
   async alarm() {
     const now = Math.floor(Date.now() / 1000);
-    for (const [k, v] of await this.s.list()) if (v.x <= now) await this.s.delete(k);
+    // Kayıtlar eskiden yeniye sıralıdır: süresi dolanlar baştan silinir, dolmamışa gelince durulur (hepsi belleğe okunmaz)
+    for (;;) {
+      const e = [...(await this.s.list({ start: "k:", end: "k;", limit: 128 }))],
+        eski = e.filter(([, v]) => v.x <= now).map(([k]) => k);
+      if (eski.length) await this.s.delete(eski);
+      if (eski.length < e.length || e.length < 128) break;
+    }
+    // Sayaçlar ve diğerleri ("k:" aralığının dışı)
+    for (const o of [{ end: "k:" }, { start: "k;" }]) for (const [k, v] of await this.s.list(o)) if (v.x <= now) await this.s.delete(k);
+    // Kayıt kaldıysa alarm yeniden kurulur: yeni kayıt gelmese bile süresi dolanlar zamanında silinir (saklama süresi sözü)
+    if ((await this.s.list({ start: "k:", end: "k;", limit: 1 })).size) await this.s.setAlarm(Date.now() + 864e5);
   }
 }

@@ -380,6 +380,7 @@ async function finish() {
       throw e;
     }
     sayaclariKaydet(d);
+    oturumDurumu.kid = d.kid || ""; // izinli kayıt numarası (yoksa boş): geri bildirim bu kayda bağlanır
     const { txtAll } = girdi,
       { profil } = d,
       { kn, nkn, guv, v } = profil,

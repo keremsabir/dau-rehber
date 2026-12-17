@@ -27,7 +27,10 @@ import { BOYUTLAR, BOYUT_TURLERI, PROGRAMLAR, bolumAdi, htmlKacis } from "../src
 import { DATA_SURUM, PUAN } from "../src/veri/veri.js";
 import { bolumKartlari } from "../src/veri/kartlar.js";
 import { closeCard, tierOf } from "../src/sonuc/sonuc-kartlari.js";
-import { KV_SURUM } from "../src/arayuz/onay.js";
+import { KV_SURUM, kayitIzni } from "../src/arayuz/onay.js";
+import { puanIstegi } from "../src/ag/puan.js";
+import { kayitHtml, kayitOzeti } from "../src/yonetim/kayit-paneli.js";
+import { fbCard, olayGonder } from "../src/sonuc/sonuc-kartlari.js";
 import { oturumDurumu, setOturumDurumu } from "../src/temel/durum.js";
 import { setIstekJetonu } from "../src/ag/api.js";
 
@@ -140,6 +143,12 @@ globalThis.__T = {
   esc: htmlKacis,
   nm: bolumAdi,
   KV_SURUM,
+  kayitIzni,
+  puanIstegi,
+  fbCard,
+  olayGonder,
+  kayitHtml,
+  kayitOzeti,
   DATA_SURUM,
   setIstekJetonu,
   // tarayıcıdaki ham soru tabloları (yalnız metinler); sunucu tablolarıyla boyut uyumu tests/sunucu-veri.test.js'te sınanır
