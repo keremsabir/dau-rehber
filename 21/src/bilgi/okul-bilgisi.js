@@ -2,6 +2,7 @@ import { INF_RAW } from "../veri/veri.js";
 import { bolumAdi, byId, htmlKacis, PROGRAMLAR } from "../temel/temel.js";
 import { kktcModu } from "../arayuz/kktc.js";
 import { TABAN_PUANLARI } from "./taban-puan.js";
+import { dauSayfalari } from "./dau-sayfalari.js";
 import { bkHtml } from "../sonuc/sonuc-kartlari.js";
 
 const OKUL_GENEL =
@@ -146,11 +147,21 @@ const tabanSatirlari = (e) => {
   return `<div style="margin-top:8px"><b>Taban puan ve başarı sırası</b></div>${bloklar.join("")}<small><span>Okul %50 indirimli ve ücretli kontenjanı tek sütunda yayınlıyor.</span></small>`;
 };
 
+// Okulun kendi program sayfasına bağlantı (yeni sekmede açılır). Adres her zaman dau-sayfalari.js'ten gelir, kullanıcı girdisinden değil.
+const sayfaBaglantilari = (q) => {
+  const s = dauSayfalari(q);
+  if (!s.length) return "";
+  const baglanti = (x) =>
+    `<a href="${htmlKacis(x.adres)}" target="_blank" rel="noopener noreferrer">${htmlKacis(x.d ? x.d + " programı" : "Program sayfasını aç")}</a>`;
+  return `<div style="margin-top:8px"><b>DAÜ'nün resmi program sayfası</b></div><div>${s.map(baglanti).join(" · ")}</div>`;
+};
+
 const infoBox = (q) => {
   const r = INDIRIM_BILGISI[q.n + q.l],
-    a = bolumAkreditasyonlari(q);
-  if (!r && !a.length) return "";
-  return `<div class="is" style="margin-top:10px">${r ? `<b>İndirim ve burs</b><div>${INDIRIM_METINLERI[r.c[0]]}${r.c[1] ? " %50 indirimli kontenjana ilk 3 tercihle yerleşirsen %25 ek indirimle toplam %75, sonraki tercihlerde %50 olur." : ""}</div><small>${sureYil(q)} yıllık · ${PUAN_TURU_ADLARI[r.t]} puan türü</small>${kktcModu ? "" : tabanSatirlari(TABAN_PUANLARI[q.n + q.l])}` : ""}${a.length ? `<div style="margin-top:8px"><b>Akreditasyon</b></div><div>${a.map((x) => htmlKacis(x) + " (" + htmlKacis(AKREDITASYONLAR[x]) + ")").join(" · ")}</div>` : ""}<div class="mu"><small>Bilgiler okulun yayınladığı tablo ve akreditasyon listesinden aktarıldı; akreditasyonlar alana göre eşleştirildi. Kesin bilgi için okula danış.</small></div></div>`;
+    a = bolumAkreditasyonlari(q),
+    sayfa = sayfaBaglantilari(q);
+  if (!r && !a.length && !sayfa) return "";
+  return `<div class="is" style="margin-top:10px">${r ? `<b>İndirim ve burs</b><div>${INDIRIM_METINLERI[r.c[0]]}${r.c[1] ? " %50 indirimli kontenjana ilk 3 tercihle yerleşirsen %25 ek indirimle toplam %75, sonraki tercihlerde %50 olur." : ""}</div><small>${sureYil(q)} yıllık · ${PUAN_TURU_ADLARI[r.t]} puan türü</small>${kktcModu ? "" : tabanSatirlari(TABAN_PUANLARI[q.n + q.l])}` : ""}${a.length ? `<div style="margin-top:8px"><b>Akreditasyon</b></div><div>${a.map((x) => htmlKacis(x) + " (" + htmlKacis(AKREDITASYONLAR[x]) + ")").join(" · ")}</div>` : ""}${sayfa}<div class="mu"><small>Bilgiler okulun yayınladığı tablo ve akreditasyon listesinden aktarıldı; akreditasyonlar alana göre eşleştirildi. Kesin bilgi için okula danış.</small></div></div>`;
 };
 
 const bolumBilgiSecimi = byId("ib");

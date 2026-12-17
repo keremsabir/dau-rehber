@@ -9,6 +9,7 @@ import * as V from "../sunucu/veri.js";
 import * as Pz from "../sunucu/puanlama.js";
 import * as M from "../sunucu/motor.js";
 import { INDIRIM_BILGISI, infoBox, ingilizceNotu } from "../src/bilgi/okul-bilgisi.js";
+import { BAGLANTISIZ, DAU_SAYFALARI, TEMEL as DAU_TEMEL, dauSayfalari } from "../src/bilgi/dau-sayfalari.js";
 import { TABAN_PUANLARI, barajDurumu, girisIhtimali } from "../src/bilgi/taban-puan.js";
 import { ELEME_GRUPLARI, elOut, elemeGrubu } from "../src/sorular/eleme.js";
 import { SENARYO_SORULARI, scenGate } from "../src/sorular/senaryo.js";
@@ -63,6 +64,7 @@ const yakinHesapla = (show, kn) => {
 
 globalThis.__T = {
   infoBox,
+  DAUS: { BAGLANTISIZ, DAU_SAYFALARI, DAU_TEMEL, dauSayfalari },
   PT: TABAN_PUANLARI,
   INF: INDIRIM_BILGISI,
   EG: ELEME_GRUPLARI,
